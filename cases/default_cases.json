@@ -1,0 +1,65 @@
+[
+  {
+    "name": "codex_context_reducers",
+    "repo": "codex",
+    "prompt": "Improve Codex context reducers, first_moves, search_text, scout, replacement shadow operations, and token-saving docs.",
+    "required_paths": [
+      "codex-rs/core/src/tools/handlers/context_ops/search_text.rs",
+      "codex-rs/core/src/tools/handlers/replacement_shadow.rs",
+      "codex-rs/repo-context-scout/src/rank.rs",
+      "codex-rs/first-moves/src/predict.rs",
+      "docs/token-saving-tools/codex-fork-token-saving-plan.md"
+    ],
+    "patterns": [
+      "first_moves",
+      "replacement_shadow",
+      "repo_context_scout"
+    ]
+  },
+  {
+    "name": "serial_cpp_facades",
+    "repo": "Serial_to_Google_Doc_topdown",
+    "prompt": "Inspect C++ Python facade imports and improve generated wrapper discovery for Serial_to_Google_Doc_topdown.",
+    "required_paths": [
+      "c_core/src/c_core_facade_helpers.cpp",
+      "c_core/src/c_core_uncertainty_wrappers.cpp",
+      "c_core/src/c_core_module_setup_facades.cpp"
+    ],
+    "patterns": [
+      "PyImport_ImportModule",
+      "PyOwnedRef",
+      "pandas"
+    ]
+  },
+  {
+    "name": "session_discovery",
+    "repo": "codex",
+    "prompt": "Find latest active Codex sessions and logs for codex and Serial projects without broad JSONL scans.",
+    "required_paths": [
+      ".codex/skills/codex-session-discovery/SKILL.md",
+      "docs/token-saving-tools/operation-replacement-study.md"
+    ],
+    "patterns": [
+      "session_find",
+      "session_tail",
+      "state_5.sqlite"
+    ]
+  },
+  {
+    "name": "token_saving_research",
+    "repo": "codex",
+    "prompt": "Summarize token-saving tools, graphify, gsd2, bmad, serena, scout, artifacts, and operation replacements.",
+    "required_paths": [
+      "docs/token-saving-tools/README.md",
+      "docs/token-saving-tools/gsd2.md",
+      "docs/token-saving-tools/bmad.md",
+      "docs/token-saving-tools/serena.md",
+      "docs/token-saving-tools/repo-context-scout-shadow-2026-05-07.md"
+    ],
+    "patterns": [
+      "artifact",
+      "distillate",
+      "repo_context_scout"
+    ]
+  }
+]
