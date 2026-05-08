@@ -1,1 +1,4 @@
 /target
+/.first_moves.db
+/reports/*/
+/reports/*.jsonl

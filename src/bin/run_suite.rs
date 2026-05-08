@@ -2,8 +2,9 @@ use anyhow::Context;
 use clap::Parser;
 use context_reducer_lab::{
     append_jsonl, approx_tokens, current_lab_root, git_changed_paths, is_generated_path,
-    language_for_path, normalize_slashes, prompt_terms, read_text_lossy, run_command,
-    timestamp_label, truncate, write_json_report, write_markdown_report,
+    language_for_path, normalize_slashes, operation_intent, path_list_from_plain_lines,
+    path_set_from_reducer_output, prompt_terms, read_text_lossy, render_compact_path_list,
+    run_command, timestamp_label, truncate, write_json_report, write_markdown_report,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -15,6 +16,27 @@ const DEFAULT_CODEX_REPO: &str = "C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\c
 const DEFAULT_SERIAL_REPO: &str =
     "C:\\Users\\Oleh\\Documents\\GitHub\\Serial_to_Google_Doc_topdown";
 const DEFAULT_CODEX_HOME: &str = "C:\\Users\\Oleh\\.codex";
+const BASELINE_SUMMARY_LIMIT: usize = 80;
+const CODEX_SHADOW_OPERATIONS: &[&str] = &[
+    "git_diffstat_compact",
+    "git_changed_files",
+    "rg_files_compact",
+    "diff_hunk_summary",
+    "run_check_digest",
+    "file_excerpt_digest",
+    "select_string_digest",
+    "rg_count_digest",
+    "rg_file_set_digest",
+    "rg_json_digest",
+    "git_name_status_compact",
+    "git_numstat_compact",
+    "git_filtered_diff_digest",
+    "git_history_digest",
+    "directory_listing_compact",
+    "process_table_compact",
+    "search_text",
+    "file_outline",
+];
 
 #[derive(Parser, Debug)]
 struct Args {
@@ -62,6 +84,12 @@ struct CandidateRecord {
     family: String,
     operation: String,
     variant: String,
+    intent: String,
+    useful_when: String,
+    not_for: String,
+    direct_replacement_safe: bool,
+    replacement_policy: String,
+    unsafe_to_replace_reason: String,
     repo: String,
     case_name: String,
     verdict: String,
@@ -82,6 +110,8 @@ struct SuiteReport {
     schema: &'static str,
     timestamp: String,
     cases_path: String,
+    max_candidates: usize,
+    max_packet_tokens: usize,
     repos: Vec<String>,
     records: Vec<CandidateRecord>,
     decisions: Vec<DecisionSummary>,
@@ -136,7 +166,7 @@ fn main() -> anyhow::Result<()> {
             ));
             continue;
         }
-        let cache_key = repo.path.display().to_string();
+        let cache_key = file_cache_key(&repo.path, &case.prompt);
         if !file_cache.contains_key(&cache_key) {
             file_cache.insert(cache_key.clone(), collect_files(&repo.path, &case.prompt)?);
         }
@@ -150,6 +180,8 @@ fn main() -> anyhow::Result<()> {
         ));
         records.extend(repo_map_records(repo, case, files));
         records.extend(search_records(repo, case));
+        records.extend(file_listing_records(repo, case));
+        records.extend(directory_listing_records(repo, case, files));
         records.extend(read_records(repo, case));
         records.extend(git_records(repo, case));
         records.extend(diff_records(repo, case));
@@ -161,11 +193,14 @@ fn main() -> anyhow::Result<()> {
     records.extend(session_records());
     records.extend(process_records());
     records.extend(artifact_chain_records(&repos));
+    records.extend(codex_shadow_matrix_records(&records));
 
     let report = SuiteReport {
         schema: "context_reducer_lab.suite.v1",
         timestamp: timestamp_label(),
         cases_path: cases_path.display().to_string(),
+        max_candidates: args.max_candidates,
+        max_packet_tokens: args.max_packet_tokens,
         repos: repos
             .iter()
             .map(|repo| format!("{}={}", repo.label, repo.path.display()))
@@ -258,11 +293,12 @@ fn collect_files(repo: &Path, prompt: &str) -> anyhow::Result<Vec<FileInfo>> {
     Ok(files)
 }
 
+fn file_cache_key(repo: &Path, prompt: &str) -> String {
+    format!("{}\n{}", repo.display(), prompt)
+}
+
 fn is_candidate_file(path: &str) -> bool {
-    matches!(
-        language_for_path(path),
-        "rust" | "powershell" | "cpp" | "python" | "typescript" | "toml" | "markdown" | "json"
-    )
+    context_reducer_lab::is_candidate_file(path)
 }
 
 fn first_moves_records(
@@ -338,9 +374,6 @@ fn rank_files(
             let mut score = 0i64;
             score += file.prompt_hits as i64 * 120;
             score += file.anchors.len() as i64 * 12;
-            if case.required_paths.contains(&file.path) {
-                score += 700;
-            }
             if important_repo_file(&file.path) {
                 score += 80;
             }
@@ -351,7 +384,7 @@ fn rank_files(
                     }
                 }
                 RankVariant::ChangedFirst => {
-                    if file.changed || case.required_paths.contains(&file.path) {
+                    if file.changed {
                         score += 10_000;
                     }
                 }
@@ -543,11 +576,7 @@ fn search_records(repo: &RepoSpec, case: &SuiteCase) -> Vec<CandidateRecord> {
             ("rg_json_digest", render_rg_json_digest(pattern, &baseline)),
         ] {
             let tokens = approx_tokens(&output);
-            let coverage = if operation == "rg_count_digest" {
-                0.0
-            } else {
-                file_coverage(&baseline_files, &path_set_from_output(&output))
-            };
+            let coverage = file_coverage(&baseline_files, &path_set_from_output(&output));
             records.push(record(
                 "search",
                 operation,
@@ -574,6 +603,82 @@ fn search_records(repo: &RepoSpec, case: &SuiteCase) -> Vec<CandidateRecord> {
         }
     }
     records
+}
+
+fn file_listing_records(repo: &RepoSpec, case: &SuiteCase) -> Vec<CandidateRecord> {
+    let start = Instant::now();
+    let baseline = rg(repo, &["--files"]).unwrap_or_default();
+    let baseline_paths = path_list_from_lines(&baseline);
+    let output =
+        render_path_list_compact("rg_files_compact", &baseline_paths, BASELINE_SUMMARY_LIMIT);
+    let candidate_paths = path_set_from_output(&output);
+    let fallback = output.contains("fallback_required: true");
+    let baseline_tokens = approx_tokens(&baseline);
+    let tokens = approx_tokens(&output);
+    vec![record(
+        "search",
+        "rg_files_compact",
+        "baseline_digest",
+        repo,
+        case,
+        baseline_tokens,
+        tokens,
+        file_coverage(&baseline_paths, &candidate_paths),
+        fallback,
+        fallback.then(|| "max_paths".to_string()),
+        if fallback {
+            "shadow_only"
+        } else if saves_enough(baseline_tokens, tokens) {
+            "promote_candidate"
+        } else {
+            "shadow_only"
+        },
+        start.elapsed().as_millis(),
+        vec!["rg --files compact baseline_digest shape".to_string()],
+        output,
+    )]
+}
+
+fn directory_listing_records(
+    repo: &RepoSpec,
+    case: &SuiteCase,
+    files: &[FileInfo],
+) -> Vec<CandidateRecord> {
+    let start = Instant::now();
+    let baseline_paths = files
+        .iter()
+        .map(|file| file.path.clone())
+        .collect::<BTreeSet<_>>();
+    let baseline = baseline_paths
+        .iter()
+        .cloned()
+        .collect::<Vec<_>>()
+        .join("\n");
+    let output = render_path_list_compact(
+        "directory_listing_compact",
+        &baseline_paths,
+        BASELINE_SUMMARY_LIMIT,
+    );
+    let candidate_paths = path_set_from_output(&output);
+    let fallback = output.contains("fallback_required: true");
+    let baseline_tokens = approx_tokens(&baseline);
+    let tokens = approx_tokens(&output);
+    vec![record(
+        "listing",
+        "directory_listing_compact",
+        "grouped_path_digest",
+        repo,
+        case,
+        baseline_tokens,
+        tokens,
+        file_coverage(&baseline_paths, &candidate_paths),
+        fallback,
+        fallback.then(|| "max_paths".to_string()),
+        "shadow_only",
+        start.elapsed().as_millis(),
+        vec!["recursive file inventory surrogate for directory listing output".to_string()],
+        output,
+    )]
 }
 
 fn read_records(repo: &RepoSpec, case: &SuiteCase) -> Vec<CandidateRecord> {
@@ -635,30 +740,18 @@ fn read_records(repo: &RepoSpec, case: &SuiteCase) -> Vec<CandidateRecord> {
 
 fn git_records(repo: &RepoSpec, case: &SuiteCase) -> Vec<CandidateRecord> {
     let mut records = Vec::new();
-    for (operation, args, rejected) in [
-        ("git_diffstat_compact", vec!["diff", "--stat"], false),
-        ("git_changed_files", vec!["diff", "--name-only"], false),
-        (
-            "git_name_status_compact",
-            vec!["diff", "--name-status"],
-            false,
-        ),
-        ("git_numstat_compact", vec!["diff", "--numstat"], false),
-        ("git_status_compact", vec!["status", "--short"], true),
-        ("git_worktree_summary", vec!["status", "--short"], true),
+    for (operation, args) in [
+        ("git_diffstat_compact", vec!["diff", "--stat"]),
+        ("git_changed_files", vec!["diff", "--name-only"]),
+        ("git_name_status_compact", vec!["diff", "--name-status"]),
+        ("git_numstat_compact", vec!["diff", "--numstat"]),
     ] {
         let start = Instant::now();
         let baseline = git(repo, &args).unwrap_or_default();
-        let output = if operation == "git_worktree_summary" {
-            render_git_worktree_summary(&baseline)
-        } else {
-            render_git_digest(operation, &baseline)
-        };
+        let output = render_git_digest(operation, &baseline);
         let baseline_tokens = approx_tokens(&baseline);
         let tokens = approx_tokens(&output);
-        let verdict = if rejected {
-            "discard"
-        } else if baseline.trim().is_empty() {
+        let verdict = if baseline.trim().is_empty() {
             "needs_more_data"
         } else if saves_enough(baseline_tokens, tokens) {
             "promote_candidate"
@@ -682,6 +775,31 @@ fn git_records(repo: &RepoSpec, case: &SuiteCase) -> Vec<CandidateRecord> {
             output,
         ));
     }
+    let start = Instant::now();
+    let baseline = git(repo, &["log", "--stat", "--max-count=5"]).unwrap_or_default();
+    let output = render_git_history_digest(&baseline);
+    let baseline_tokens = approx_tokens(&baseline);
+    let tokens = approx_tokens(&output);
+    records.push(record(
+        "git",
+        "git_history_digest",
+        "baseline_digest",
+        repo,
+        case,
+        baseline_tokens,
+        tokens,
+        100.0,
+        !baseline.trim().is_empty(),
+        (!baseline.trim().is_empty()).then(|| "lossy_git_history".to_string()),
+        if baseline.trim().is_empty() {
+            "needs_more_data"
+        } else {
+            "shadow_only"
+        },
+        start.elapsed().as_millis(),
+        vec!["git log --stat --max-count=5".to_string()],
+        output,
+    ));
     records
 }
 
@@ -691,7 +809,7 @@ fn diff_records(repo: &RepoSpec, case: &SuiteCase) -> Vec<CandidateRecord> {
     let output = render_diff_hunks(&baseline, 40);
     let baseline_tokens = approx_tokens(&baseline);
     let tokens = approx_tokens(&output);
-    vec![record(
+    let mut records = vec![record(
         "diff",
         "diff_hunk_summary",
         "hunk_headers_counts",
@@ -710,7 +828,31 @@ fn diff_records(repo: &RepoSpec, case: &SuiteCase) -> Vec<CandidateRecord> {
         start.elapsed().as_millis(),
         Vec::new(),
         output,
-    )]
+    )];
+    let start = Instant::now();
+    let output = render_git_filtered_diff_digest(&baseline);
+    let tokens = approx_tokens(&output);
+    records.push(record(
+        "diff",
+        "git_filtered_diff_digest",
+        "baseline_digest",
+        repo,
+        case,
+        baseline_tokens,
+        tokens,
+        100.0,
+        !baseline.trim().is_empty(),
+        (!baseline.trim().is_empty()).then(|| "lossy_diff_filter".to_string()),
+        if baseline.trim().is_empty() {
+            "needs_more_data"
+        } else {
+            "shadow_only"
+        },
+        start.elapsed().as_millis(),
+        Vec::new(),
+        output,
+    ));
+    records
 }
 
 fn run_check_records(repo: &RepoSpec, case: &SuiteCase) -> Vec<CandidateRecord> {
@@ -952,6 +1094,35 @@ fn process_records() -> Vec<CandidateRecord> {
     )]
 }
 
+fn codex_shadow_matrix_records(records: &[CandidateRecord]) -> Vec<CandidateRecord> {
+    let represented = records
+        .iter()
+        .map(|record| record.operation.as_str())
+        .collect::<BTreeSet<_>>();
+    CODEX_SHADOW_OPERATIONS
+        .iter()
+        .map(|&operation| {
+            let present = represented.contains(operation);
+            record_by_labels(
+                "codex_shadow_matrix",
+                operation,
+                if present { "represented" } else { "missing" },
+                "codex",
+                "all_cases",
+                0,
+                0,
+                if present { 100.0 } else { 0.0 },
+                !present,
+                (!present).then(|| "missing_lab_variant".to_string()),
+                if present { "shadow_only" } else { "skipped" },
+                0,
+                vec!["static Codex ReplacementCandidate coverage matrix".to_string()],
+                String::new(),
+            )
+        })
+        .collect()
+}
+
 fn artifact_chain_records(repos: &[RepoSpec]) -> Vec<CandidateRecord> {
     repos
         .iter()
@@ -1110,6 +1281,81 @@ fn render_rg_json_digest(pattern: &str, raw: &str) -> String {
     lines.join("\n")
 }
 
+fn render_path_list_compact(operation: &str, paths: &BTreeSet<String>, limit: usize) -> String {
+    render_compact_path_list(operation, paths, limit)
+}
+
+fn render_git_history_digest(baseline: &str) -> String {
+    let raw_lines = baseline.lines().collect::<Vec<_>>();
+    let mut lines = vec![
+        "git_history_digest".to_string(),
+        format!(
+            "commits: {}",
+            raw_lines
+                .iter()
+                .filter(|line| line.starts_with("commit "))
+                .count()
+        ),
+        format!("lines_total: {}", raw_lines.len()),
+    ];
+    for line in raw_lines
+        .iter()
+        .filter(|line| git_history_line_is_signal(line))
+        .take(80)
+    {
+        lines.push(truncate(line, 180));
+    }
+    if !baseline.trim().is_empty() {
+        lines.push("fallback_required: true".to_string());
+        lines.push("fallback_reason: lossy_git_history".to_string());
+    }
+    lines.join("\n")
+}
+
+fn render_git_filtered_diff_digest(baseline: &str) -> String {
+    let raw_lines = baseline.lines().collect::<Vec<_>>();
+    let mut lines = vec![
+        "git_filtered_diff_digest".to_string(),
+        format!("lines_total: {}", raw_lines.len()),
+        format!(
+            "diff_headers: {}",
+            raw_lines
+                .iter()
+                .filter(|line| line.starts_with("diff --git "))
+                .count()
+        ),
+        format!(
+            "hunk_headers: {}",
+            raw_lines
+                .iter()
+                .filter(|line| line.starts_with("@@"))
+                .count()
+        ),
+    ];
+    for line in raw_lines
+        .iter()
+        .filter(|line| line.starts_with("diff --git ") || line.starts_with("@@"))
+        .take(80)
+    {
+        lines.push(truncate(line, 180));
+    }
+    if !baseline.trim().is_empty() {
+        lines.push("fallback_required: true".to_string());
+        lines.push("fallback_reason: lossy_diff_filter".to_string());
+    }
+    lines.join("\n")
+}
+
+fn git_history_line_is_signal(line: &str) -> bool {
+    let trimmed = line.trim_start();
+    line.starts_with("commit ")
+        || trimmed.starts_with("Author:")
+        || trimmed.starts_with("Date:")
+        || trimmed.contains(" file changed")
+        || trimmed.contains(" files changed")
+        || trimmed.contains(" | ")
+}
+
 fn render_outline(path: &str, language: &str, text: &str, max_items: usize) -> String {
     let anchors = anchors_for_content(text, language, max_items + 1);
     let mut lines = vec![
@@ -1184,28 +1430,6 @@ fn render_git_digest(operation: &str, baseline: &str) -> String {
         output.push(format!("lines_omitted_lower_bound: {}", lines.len() - 80));
     }
     output.join("\n")
-}
-
-fn render_git_worktree_summary(baseline: &str) -> String {
-    let mut staged = 0usize;
-    let mut unstaged = 0usize;
-    let mut untracked = 0usize;
-    for line in baseline.lines() {
-        let bytes = line.as_bytes();
-        if bytes.first().is_some_and(|ch| *ch != b' ' && *ch != b'?') {
-            staged += 1;
-        }
-        if bytes.get(1).is_some_and(|ch| *ch != b' ') {
-            unstaged += 1;
-        }
-        if line.starts_with("??") {
-            untracked += 1;
-        }
-    }
-    format!(
-        "git_worktree_summary\nchanged: {}\nstaged: {staged}\nunstaged: {unstaged}\nuntracked: {untracked}",
-        baseline.lines().count()
-    )
 }
 
 fn render_diff_hunks(diff: &str, max_hunks: usize) -> String {
@@ -1417,10 +1641,17 @@ fn record_by_labels(
     notes: Vec<String>,
     output: String,
 ) -> CandidateRecord {
+    let intent = operation_intent(operation);
     CandidateRecord {
         family: family.to_string(),
         operation: operation.to_string(),
         variant: variant.to_string(),
+        intent: intent.intent.to_string(),
+        useful_when: intent.useful_when.to_string(),
+        not_for: intent.not_for.to_string(),
+        direct_replacement_safe: intent.direct_replacement_safe(),
+        replacement_policy: intent.replacement_policy.to_string(),
+        unsafe_to_replace_reason: intent.unsafe_to_replace_reason.to_string(),
         repo: repo.to_string(),
         case_name: case_name.to_string(),
         verdict: verdict.to_string(),
@@ -1546,13 +1777,29 @@ fn markdown_report(report: &SuiteReport) -> String {
         format!("- schema: `{}`", report.schema),
         format!("- timestamp: `{}`", report.timestamp),
         format!("- cases: `{}`", report.cases_path),
+        format!("- max_candidates: {}", report.max_candidates),
+        format!("- max_packet_tokens: {}", report.max_packet_tokens),
         format!("- records: {}", report.records.len()),
+        String::new(),
+        "## Intent Policy".to_string(),
+        String::new(),
+        "| operation | intent | replacement policy | useful when | not for |".to_string(),
+        "| --- | --- | --- | --- | --- |".to_string(),
+    ];
+    for operation in unique_operations(&report.records) {
+        let intent = operation_intent(&operation);
+        lines.push(format!(
+            "| `{}` | `{}` | `{}` | {} | {} |",
+            operation, intent.intent, intent.replacement_policy, intent.useful_when, intent.not_for
+        ));
+    }
+    lines.extend([
         String::new(),
         "## Decisions".to_string(),
         String::new(),
         "| family | operation | variant | verdict | records | avg saved tokens | avg saved % | avg coverage % | reason |".to_string(),
         "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |".to_string(),
-    ];
+    ]);
     for decision in &report.decisions {
         lines.push(format!(
             "| `{}` | `{}` | `{}` | `{}` | {} | {:.1} | {:.1} | {:.1} | {} |",
@@ -1592,6 +1839,15 @@ fn markdown_report(report: &SuiteReport) -> String {
     lines.join("\n")
 }
 
+fn unique_operations(records: &[CandidateRecord]) -> Vec<String> {
+    records
+        .iter()
+        .map(|record| record.operation.clone())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect()
+}
+
 fn rg(repo: &RepoSpec, args: &[&str]) -> anyhow::Result<String> {
     let args = args.iter().map(ToString::to_string).collect::<Vec<_>>();
     let output = run_command(&repo.path, "rg", &args)?;
@@ -1627,42 +1883,12 @@ fn rg_files_from_text(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-fn path_set_from_output(text: &str) -> BTreeSet<String> {
-    text.lines()
-        .filter_map(|line| {
-            let trimmed = line.trim();
-            if trimmed.is_empty()
-                || trimmed.contains(':') && !trimmed.starts_with("file:")
-                || trimmed.starts_with("pattern:")
-                || trimmed.starts_with("files:")
-                || trimmed.starts_with("matches")
-                || trimmed.starts_with("search_text")
-                || trimmed.starts_with("rg_")
-                || trimmed.starts_with("select_string")
-            {
-                return split_rg_line(trimmed).map(|(path, _)| path);
-            }
-            if let Some(path) = trimmed.strip_prefix("file: ") {
-                return Some(normalize_slashes(path.trim()));
-            }
-            if let Some(path) = trimmed.strip_prefix("- ") {
-                return Some(normalize_slashes(path.trim()));
-            }
-            if looks_like_path(trimmed) {
-                return Some(normalize_slashes(trimmed));
-            }
-            None
-        })
-        .collect()
+fn path_list_from_lines(text: &str) -> BTreeSet<String> {
+    path_list_from_plain_lines(text)
 }
 
-fn looks_like_path(text: &str) -> bool {
-    let lower = text.to_ascii_lowercase();
-    (lower.contains('/') || lower.contains('\\'))
-        && matches!(
-            language_for_path(&lower),
-            "rust" | "powershell" | "cpp" | "python" | "typescript" | "toml" | "markdown" | "json"
-        )
+fn path_set_from_output(text: &str) -> BTreeSet<String> {
+    path_set_from_reducer_output(text)
 }
 
 fn latest_log_file(dir: &Path) -> Option<PathBuf> {
@@ -1723,8 +1949,184 @@ fn first_heading_or_line(content: &str) -> String {
 }
 
 fn important_repo_file(path: &str) -> bool {
-    matches!(
-        path,
-        "AGENTS.md" | "Cargo.toml" | "package.json" | "pyproject.toml" | "README.md"
-    )
+    context_reducer_lab::important_repo_file(path)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn suite_case(required_paths: Vec<&str>) -> SuiteCase {
+        SuiteCase {
+            name: "case".to_string(),
+            repo: "repo".to_string(),
+            prompt: "inspect reducer code".to_string(),
+            required_paths: required_paths
+                .into_iter()
+                .map(ToString::to_string)
+                .collect(),
+            patterns: Vec::new(),
+        }
+    }
+
+    fn file(path: &str, prompt_hits: usize, changed: bool) -> FileInfo {
+        FileInfo {
+            path: path.to_string(),
+            language: "rust".to_string(),
+            tokens: 10,
+            anchors: Vec::new(),
+            prompt_hits,
+            changed,
+        }
+    }
+
+    #[test]
+    fn first_moves_ranking_does_not_use_required_paths_as_signal() {
+        let case = suite_case(vec!["src/required.rs"]);
+        let files = vec![
+            file("src/required.rs", 0, false),
+            file("src/prompt_hit.rs", 1, false),
+        ];
+
+        let ranked = rank_files(&case, &files, RankVariant::ChangedFirst, 1);
+
+        assert_eq!(ranked[0].path, "src/prompt_hit.rs");
+    }
+
+    #[test]
+    fn path_set_counts_digest_path_count_lines() {
+        let paths = path_set_from_output(
+            "rg_json_digest\nsrc/bin/run_suite.rs: 12\ncodex-rs/core/src/lib.rs: 1\n",
+        );
+
+        assert!(paths.contains("src/bin/run_suite.rs"));
+        assert!(paths.contains("codex-rs/core/src/lib.rs"));
+    }
+
+    #[test]
+    fn rg_count_digest_path_lines_cover_baseline_files() {
+        let baseline_files = BTreeSet::from([
+            "src/bin/run_suite.rs".to_string(),
+            "codex-rs/core/src/lib.rs".to_string(),
+        ]);
+        let output = "rg_count_digest\npattern: reducer\nfiles: 2\nsrc/bin/run_suite.rs: 12\ncodex-rs/core/src/lib.rs: 1\nfallback_required: true\n";
+
+        assert_eq!(
+            file_coverage(&baseline_files, &path_set_from_output(output)),
+            100.0
+        );
+    }
+
+    #[test]
+    fn file_cache_key_is_prompt_scoped() {
+        let repo = Path::new("repo");
+
+        assert_ne!(
+            file_cache_key(repo, "inspect reducer code"),
+            file_cache_key(repo, "inspect session crash")
+        );
+    }
+
+    #[test]
+    fn path_set_counts_top_level_count_digest_paths() {
+        let paths = path_set_from_output("rg_count_digest\nCargo.toml: 3\nREADME.md: 1\n");
+
+        assert!(paths.contains("Cargo.toml"));
+        assert!(paths.contains("README.md"));
+    }
+
+    #[test]
+    fn path_set_counts_plain_top_level_file_set_paths() {
+        let paths = path_set_from_output("rg_file_set_digest\nfiles: 2\nCargo.toml\nbuild.rs\n");
+
+        assert!(paths.contains("Cargo.toml"));
+        assert!(paths.contains("build.rs"));
+    }
+
+    #[test]
+    fn path_set_keeps_real_paths_with_rg_prefix() {
+        let paths =
+            path_set_from_output("rg_file_set_digest\nfiles: 2\nrg_helper.rs\nrg_tools/lib.rs\n");
+
+        assert!(paths.contains("rg_helper.rs"));
+        assert!(paths.contains("rg_tools/lib.rs"));
+    }
+
+    #[test]
+    fn compact_path_list_reports_cap_and_parseable_paths() {
+        let paths = BTreeSet::from([
+            "src/a.rs".to_string(),
+            "src/b.rs".to_string(),
+            "src/c.rs".to_string(),
+        ]);
+
+        let output = render_path_list_compact("rg_files_compact", &paths, 2);
+        let parsed = path_set_from_output(&output);
+
+        assert!(output.contains("fallback_required: true"));
+        assert_eq!(
+            parsed,
+            BTreeSet::from(["src/a.rs".to_string(), "src/b.rs".to_string()])
+        );
+    }
+
+    #[test]
+    fn compact_path_list_samples_across_groups() {
+        let paths = BTreeSet::from([
+            "AGENTS.md".to_string(),
+            "alpha/one.rs".to_string(),
+            "alpha/two.rs".to_string(),
+            "beta/one.rs".to_string(),
+            "beta/two.rs".to_string(),
+            "gamma/one.rs".to_string(),
+        ]);
+
+        let output = render_path_list_compact("rg_files_compact", &paths, 4);
+        let parsed = path_set_from_output(&output);
+
+        assert!(output.contains("top_dirs:"));
+        assert_eq!(
+            parsed,
+            BTreeSet::from([
+                "AGENTS.md".to_string(),
+                "alpha/one.rs".to_string(),
+                "beta/one.rs".to_string(),
+                "gamma/one.rs".to_string(),
+            ])
+        );
+    }
+
+    #[test]
+    fn codex_shadow_matrix_marks_missing_operations() {
+        let records = vec![record_by_labels(
+            "search",
+            "rg_file_set_digest",
+            "baseline_digest",
+            "repo",
+            "case",
+            0,
+            0,
+            100.0,
+            false,
+            None,
+            "shadow_only",
+            0,
+            Vec::new(),
+            String::new(),
+        )];
+
+        let matrix = codex_shadow_matrix_records(&records);
+        let represented = matrix
+            .iter()
+            .find(|record| record.operation == "rg_file_set_digest")
+            .expect("represented operation");
+        let missing = matrix
+            .iter()
+            .find(|record| record.operation == "rg_files_compact")
+            .expect("missing operation");
+
+        assert_eq!(represented.variant, "represented");
+        assert_eq!(missing.variant, "missing");
+        assert!(missing.fallback_required);
+    }
 }
