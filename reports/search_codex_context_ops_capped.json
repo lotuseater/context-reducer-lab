@@ -1,0 +1,35 @@
+{
+  "schema": "context_reducer_lab.search_text.v1",
+  "timestamp": "1778188094",
+  "repo": "codex",
+  "pattern": "context_ops",
+  "paths": [
+    "codex-rs"
+  ],
+  "globs": [],
+  "max_files": 5,
+  "max_matches_per_file": 2,
+  "baseline_tokens": 1209,
+  "candidate_tokens": 275,
+  "saved_tokens": 934,
+  "saved_percent": 77.2539288668321,
+  "baseline_file_count": 13,
+  "candidate_file_count": 5,
+  "missing_baseline_files": [
+    "codex-rs/features/src/tests.rs",
+    "codex-rs/tools/src/context_ops.rs",
+    "codex-rs/tools/src/context_ops_tests.rs",
+    "codex-rs/tools/src/lib.rs",
+    "codex-rs/tools/src/tool_config.rs",
+    "codex-rs/tools/src/tool_config_tests.rs",
+    "codex-rs/tools/src/tool_registry_plan.rs",
+    "codex-rs/tools/src/tool_registry_plan_tests.rs"
+  ],
+  "fallback_required": true,
+  "fallback_reasons": [
+    "max_files",
+    "max_matches_per_file"
+  ],
+  "verdict": "fallback_required",
+  "candidate_output": "search_text_lab\nrepo: codex\npattern: context_ops\nfiles: 5\nmatches: 10\nmax_matches_per_file: 2\npaths: codex-rs\nfallback_required: true\nfallback_reason: max_files,max_matches_per_file\nmatches_omitted_lower_bound: 3\nfiles_omitted_lower_bound: 8\nfile: codex-rs/core/src/tools/handlers/mod.rs\nL3 mod context_ops;\nL45 pub use context_ops::ContextOpsHandler;\nfile: codex-rs/core/src/tools/handlers/replacement_shadow.rs\nL8 use super::context_ops;\nL159             } => context_ops::search_text::search_text(\nfile: codex-rs/core/src/tools/handlers/replacement_shadow/classify.rs\nL598             classify_promoted_replacement(\"rg -n --glob '*.rs' context_ops codex-rs/core\"),\nL627             classify_shell_replacement(\"rg -n --glob '*.rs' context_ops codex-rs/core\"),\nfile: codex-rs/core/src/tools/handlers/shell.rs\nL756             && can_use_context_ops_replace(turn.as_ref(), exec_params.cwd.as_path())\nL788 fn can_use_context_ops_replace(turn: &TurnContext, cwd: &std::path::Path) -> bool {\nfile: codex-rs/features/src/lib.rs\nL1186         key: \"context_ops\",\nL1192         key: \"context_ops_shadow\","
+}

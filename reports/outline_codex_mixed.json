@@ -1,0 +1,57 @@
+{
+  "schema": "context_reducer_lab.file_outline.v1",
+  "timestamp": "1778188215",
+  "repo": "codex",
+  "max_items": 180,
+  "files": [
+    {
+      "path": "codex-rs/core/src/tools/handlers/context_ops/search_text.rs",
+      "language": "rust",
+      "raw_tokens": 4653,
+      "outline_tokens": 457,
+      "compression_percent": 9.821620459918332,
+      "item_count": 41,
+      "omitted_items_lower_bound": 0,
+      "fallback_required": true,
+      "verdict": "lossy_needs_fallback",
+      "outline": "file_outline_lab\npath: codex-rs/core/src/tools/handlers/context_ops/search_text.rs\nlanguage: rust\nlines: 629\nitems: 41\nfallback_required: true\nfallback_reason: outline_is_lossy\nL1 use serde::Deserialize;\nL2 use serde_json::Value;\nL3 use std::collections::HashMap;\nL4 use std::path::Path;\nL5 use std::process::Stdio;\nL6 use tokio::io::AsyncBufReadExt;\nL7 use tokio::io::AsyncReadExt;\nL8 use tokio::io::BufReader;\nL9 use tokio::process::Command;\nL11 use crate::function_tool::FunctionCallError;\nL12 use crate::session::turn_context::TurnEnvironment;\nL13 use crate::tools::context::FunctionToolOutput;\nL14 use crate::tools::context::ToolInvocation;\nL15 use crate::tools::handlers::parse_arguments;\nL17 use super::execution;\nL28 struct SearchTextArgs {\nL45 struct SearchMatch {\nL52 struct SearchFileMatches {\nL58 struct SearchTextResult {\nL63 pub(super) async fn handle(\nL122 pub(crate) async fn search_text(\nL151 async fn run_rg_search(\nL219 async fn run_rg_search_in_environment(\nL256 fn rg_args(\nL283 fn parse_rg_json_output<'a>(\nL305 fn search_match_from_json_line(line: &str) -> Option<SearchMatch> {\nL326 fn record_search_match(\nL349 fn render_search_text(\nL448 fn search_fallback_reasons(\nL466 fn combined_globs(glob: Option<&str>, globs: &[String]) -> Vec<String> {\nL474 fn truncate_text(text: &str, max_chars: usize) -> String {\nL487 mod tests {\nL488 use super::*;\nL489 use pretty_assertions::assert_eq;\nL492 fn parses_rg_json_match_lines() {\nL494 r#\"{\"type\":\"match\",\"data\":{\"path\":{\"text\":\"src/lib.rs\"},\"line_number\":7,\"lines\":{\"text\":\"pub fn run() {}\\n\"}}}\"#,\nL503 line: \"pub fn run() {}\".to_string(),\nL509 fn record_search_match_caps_new_files() {\nL539 fn rg_args_pass_paths_after_pattern() {\nL570 fn render_does_not_mark_exact_match_cap_as_fallback() {\nL597 fn render_marks_actual_file_and_match_caps_as_fallback() {"
+    },
+    {
+      "path": "scripts/context-scout-map.ps1",
+      "language": "powershell",
+      "raw_tokens": 15646,
+      "outline_tokens": 708,
+      "compression_percent": 4.525118241083983,
+      "item_count": 99,
+      "omitted_items_lower_bound": 0,
+      "fallback_required": true,
+      "verdict": "lossy_needs_fallback",
+      "outline": "file_outline_lab\npath: scripts/context-scout-map.ps1\nlanguage: powershell\nlines: 1720\nitems: 99\nfallback_required: true\nfallback_reason: outline_is_lossy\nL1 param(\nL29 function Resolve-FullPath {\nL30 param([string]$Path)\nL43 function ConvertTo-ApproxTokens {\nL44 param([string]$Text)\nL52 function Get-OutputTokenLimit {\nL59 function Get-ShortHash {\nL60 param([string]$Text)\nL72 function ConvertTo-SafeName {\nL73 param([string]$Text)\nL82 function Resolve-ProcessCommand {\nL83 param(\nL117 function Resolve-PowerShellExecutable {\nL129 function Invoke-CapturedCommand {\nL130 param(\nL215 function Invoke-GitText {\nL216 param(\nL244 function Resolve-RepoRoot {\nL245 param([string]$ProjectPath)\nL259 function Get-RelativePath {\nL260 param(\nL270 function ConvertTo-SlashPath {\nL271 param([string]$Path)\nL276 function Get-RepoKey {\nL277 param([string]$RepoRoot)\nL283 function Get-CachePaths {\nL284 param(\nL304 function Test-SkippedPath {\nL305 param([string]$RelPath)\nL311 function Get-Language {\nL312 param([string]$RelPath)\nL337 function Get-AnchorPattern {\nL338 param([string]$Language)\nL353 function Get-FileAnchors {\nL354 param(\nL392 function Count-FileLines {\nL393 param(\nL414 function Get-FileRecord {\nL415 param(\nL456 function Get-RepoFiles {\nL457 param(\nL482 function Get-ToolAvailability {\nL495 function Get-ChangedAreas {\nL496 param([string]$RepoRoot)\nL558 function Build-Index {\nL559 param(\nL611 function Read-Index {\nL612 param(\nL628 function Get-PromptTerms {\nL629 param([string]$Text)\nL644 function Get-ScoutProperty {\nL645 param(\nL667 function Get-AnchorText {\nL668 param([object]$Anchor)\nL677 function Get-AnchorLine {\nL678 param([object]$Anchor)\nL687 function Format-ReasonSummary {\nL688 param([object[]]$Reasons)\nL716 function Add-ChangedOverlayToIndex {\nL717 param(\nL772 function Score-Files {\nL773 param(\nL869 function Format-ScoutPacket {\nL870 param(\nL942 function New-ScoutRecord {\nL943 param(\nL976 function Get-SessionMemoryScout {\nL977 param(\nL1017 function New-RawExplorationRecord {\nL1018 param(\nL1050 function Write-ChangedAreas {\nL1051 param(\nL1059 function Get-ScoutRecords {\nL1060 param(\nL1124 function New-BenchComparison {\nL1125 param(\nL1187 function Copy-GraphifySample {\nL1188 param(\nL1212 function Get-GsdStdoutArtifactPath {\nL1213 param([string]$GsdOutput)\nL1225 function Get-ExistingPathHintsFromText {\nL1226 param(\nL1273 function New-GsdExplorationPromptRecord {\nL1274 param(\nL1333 function Get-GraphifyPathHintsFromText {\nL1334 param(\nL1360 function New-GraphifyTopologyPromptRecord {\nL1361 param(\nL1411 function New-RepomixArtifactPromptRecord {\nL1412 param(\nL1462 function New-SerenaSemanticPromptRecord {\nL1463 param(\nL1509 function Invoke-ExternalBenchmarks {\nL1510 param(\nL1526 function run(cmd) {\nL1618 function Invoke-Bench {\nL1619 param(\nL1652 function Write-Result {\nL1653 param([object]$Value)"
+    },
+    {
+      "path": "sdk/typescript/src/thread.ts",
+      "language": "typescript",
+      "raw_tokens": 1244,
+      "outline_tokens": 209,
+      "compression_percent": 16.80064308681672,
+      "item_count": 15,
+      "omitted_items_lower_bound": 0,
+      "fallback_required": true,
+      "verdict": "lossy_needs_fallback",
+      "outline": "file_outline_lab\npath: sdk/typescript/src/thread.ts\nlanguage: typescript\nlines: 155\nitems: 15\nfallback_required: true\nfallback_reason: outline_is_lossy\nL1 import { CodexOptions } from \"./codexOptions\";\nL2 import { ThreadEvent, ThreadError, Usage } from \"./events\";\nL3 import { CodexExec } from \"./exec\";\nL4 import { ThreadItem } from \"./items\";\nL5 import { ThreadOptions } from \"./threadOptions\";\nL6 import { TurnOptions } from \"./turnOptions\";\nL7 import { createOutputSchemaFile } from \"./outputSchemaFile\";\nL10 export type Turn = {\nL17 export type RunResult = Turn;\nL20 export type StreamedTurn = {\nL25 export type RunStreamedResult = StreamedTurn;\nL28 export type UserInput =\nL38 export type Input = string | UserInput[];\nL41 export class Thread {\nL141 function normalizeInput(input: Input): { prompt: string; images: string[] } {"
+    },
+    {
+      "path": "tools/argument-comment-lint/run.py",
+      "language": "python",
+      "raw_tokens": 205,
+      "outline_tokens": 69,
+      "compression_percent": 33.65853658536585,
+      "item_count": 5,
+      "omitted_items_lower_bound": 0,
+      "fallback_required": true,
+      "verdict": "lossy_needs_fallback",
+      "outline": "file_outline_lab\npath: tools/argument-comment-lint/run.py\nlanguage: python\nlines: 35\nitems: 5\nfallback_required: true\nfallback_reason: outline_is_lossy\nL3 from __future__ import annotations\nL5 import os\nL6 import sys\nL8 from wrapper_common import (\nL18 def main() -> \"Never\":"
+    }
+  ],
+  "verdict": "pass_shadow_only"
+}

@@ -1,0 +1,229 @@
+{
+  "schema": "context_reducer_lab.shadow_digest.v1",
+  "timestamp": "1778188523",
+  "log_dir": "\\\\?\\C:\\Users\\Oleh\\.codex\\log\\replacement-shadow",
+  "record_count": 684,
+  "parse_errors": 0,
+  "groups": [
+    {
+      "operation": "file_outline",
+      "strategy": "legacy_unknown",
+      "command_kind": "unknown",
+      "records": 137,
+      "errors": 12,
+      "fallbacks": 0,
+      "avg_saved_tokens": 1812.0802919708028,
+      "avg_saved_percent": 69.0144744514307,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "select_string_digest",
+      "strategy": "baseline_digest",
+      "command_kind": "unknown",
+      "records": 14,
+      "errors": 0,
+      "fallbacks": 9,
+      "avg_saved_tokens": 1625.2142857142858,
+      "avg_saved_percent": 26.7513279378113,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "diff_hunk_summary",
+      "strategy": "baseline_digest",
+      "command_kind": "git_diff",
+      "records": 12,
+      "errors": 0,
+      "fallbacks": 9,
+      "avg_saved_tokens": 1430.4166666666667,
+      "avg_saved_percent": 57.717557652693046,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "file_outline",
+      "strategy": "context_op_rerun",
+      "command_kind": "unknown",
+      "records": 3,
+      "errors": 0,
+      "fallbacks": 3,
+      "avg_saved_tokens": 989.0,
+      "avg_saved_percent": 83.69907645111569,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "file_excerpt_digest",
+      "strategy": "baseline_digest",
+      "command_kind": "unknown",
+      "records": 48,
+      "errors": 0,
+      "fallbacks": 27,
+      "avg_saved_tokens": 672.6875,
+      "avg_saved_percent": 32.58357797134696,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "search_text",
+      "strategy": "legacy_unknown",
+      "command_kind": "rg",
+      "records": 25,
+      "errors": 12,
+      "fallbacks": 2,
+      "avg_saved_tokens": 607.76,
+      "avg_saved_percent": 28.866045113565427,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "git_worktree_summary",
+      "strategy": "legacy_unknown",
+      "command_kind": "git_diff_stat",
+      "records": 96,
+      "errors": 0,
+      "fallbacks": 0,
+      "avg_saved_tokens": 338.4895833333333,
+      "avg_saved_percent": -32.26169052057576,
+      "recommendation": "removed_rejected"
+    },
+    {
+      "operation": "git_worktree_summary",
+      "strategy": "legacy_unknown",
+      "command_kind": "git_diff_name_only",
+      "records": 8,
+      "errors": 0,
+      "fallbacks": 0,
+      "avg_saved_tokens": 252.625,
+      "avg_saved_percent": -159.4120412658255,
+      "recommendation": "removed_rejected"
+    },
+    {
+      "operation": "run_check_digest",
+      "strategy": "baseline_digest",
+      "command_kind": "unknown",
+      "records": 12,
+      "errors": 0,
+      "fallbacks": 12,
+      "avg_saved_tokens": 197.41666666666666,
+      "avg_saved_percent": 76.94284253414865,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "git_diffstat_compact",
+      "strategy": "baseline_digest",
+      "command_kind": "git_diff_stat",
+      "records": 15,
+      "errors": 0,
+      "fallbacks": 0,
+      "avg_saved_tokens": 157.13333333333333,
+      "avg_saved_percent": 23.67968193322299,
+      "recommendation": "needs_more_data"
+    },
+    {
+      "operation": "rg_files_compact",
+      "strategy": "baseline_digest",
+      "command_kind": "rg",
+      "records": 4,
+      "errors": 0,
+      "fallbacks": 1,
+      "avg_saved_tokens": 73.5,
+      "avg_saved_percent": 6.848901683994855,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "git_name_status_compact",
+      "strategy": "baseline_digest",
+      "command_kind": "git_diff",
+      "records": 3,
+      "errors": 0,
+      "fallbacks": 0,
+      "avg_saved_tokens": 60.333333333333336,
+      "avg_saved_percent": -17.34361835032976,
+      "recommendation": "needs_more_data"
+    },
+    {
+      "operation": "run_check_digest",
+      "strategy": "baseline_digest",
+      "command_kind": "run_check",
+      "records": 11,
+      "errors": 0,
+      "fallbacks": 11,
+      "avg_saved_tokens": 54.27272727272727,
+      "avg_saved_percent": -20.4888548702407,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "search_text",
+      "strategy": "context_op_rerun",
+      "command_kind": "rg",
+      "records": 5,
+      "errors": 1,
+      "fallbacks": 2,
+      "avg_saved_tokens": 46.2,
+      "avg_saved_percent": 1.2602386444996996,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "git_history_digest",
+      "strategy": "baseline_digest",
+      "command_kind": "unknown",
+      "records": 6,
+      "errors": 0,
+      "fallbacks": 6,
+      "avg_saved_tokens": 32.333333333333336,
+      "avg_saved_percent": 21.438239434378932,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "git_status_compact",
+      "strategy": "baseline_digest",
+      "command_kind": "git_status",
+      "records": 29,
+      "errors": 0,
+      "fallbacks": 0,
+      "avg_saved_tokens": -10.793103448275861,
+      "avg_saved_percent": -10.371162488816069,
+      "recommendation": "removed_rejected"
+    },
+    {
+      "operation": "git_numstat_compact",
+      "strategy": "baseline_digest",
+      "command_kind": "git_diff",
+      "records": 1,
+      "errors": 0,
+      "fallbacks": 0,
+      "avg_saved_tokens": -16.0,
+      "avg_saved_percent": -43.24324324324324,
+      "recommendation": "needs_more_data"
+    },
+    {
+      "operation": "git_filtered_diff_digest",
+      "strategy": "baseline_digest",
+      "command_kind": "unknown",
+      "records": 1,
+      "errors": 0,
+      "fallbacks": 1,
+      "avg_saved_tokens": -33.0,
+      "avg_saved_percent": -8.70712401055409,
+      "recommendation": "keep_shadow_only"
+    },
+    {
+      "operation": "git_worktree_summary",
+      "strategy": "legacy_unknown",
+      "command_kind": "git_status",
+      "records": 252,
+      "errors": 0,
+      "fallbacks": 0,
+      "avg_saved_tokens": -45.92857142857143,
+      "avg_saved_percent": -83.09435014690435,
+      "recommendation": "removed_rejected"
+    },
+    {
+      "operation": "directory_listing_compact",
+      "strategy": "baseline_digest",
+      "command_kind": "unknown",
+      "records": 2,
+      "errors": 0,
+      "fallbacks": 2,
+      "avg_saved_tokens": -69.0,
+      "avg_saved_percent": -16.109341825902334,
+      "recommendation": "keep_shadow_only"
+    }
+  ]
+}

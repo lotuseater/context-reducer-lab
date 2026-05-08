@@ -1,0 +1,27 @@
+{
+  "schema": "context_reducer_lab.search_text.v1",
+  "timestamp": "1778188169",
+  "repo": "codex",
+  "pattern": "replacement_shadow",
+  "paths": [
+    "codex-rs/core/src/tools/handlers",
+    "codex-rs/tools/src"
+  ],
+  "globs": [
+    "*.rs",
+    "!target/**"
+  ],
+  "max_files": 100,
+  "max_matches_per_file": 20,
+  "baseline_tokens": 619,
+  "candidate_tokens": 464,
+  "saved_tokens": 155,
+  "saved_percent": 25.040387722132472,
+  "baseline_file_count": 4,
+  "candidate_file_count": 4,
+  "missing_baseline_files": [],
+  "fallback_required": false,
+  "fallback_reasons": [],
+  "verdict": "fail_savings",
+  "candidate_output": "search_text_lab\nrepo: codex\npattern: replacement_shadow\nfiles: 4\nmatches: 16\nmax_matches_per_file: 20\nglobs: *.rs, !target/**\npaths: codex-rs/core/src/tools/handlers, codex-rs/tools/src\npath_prefix: codex-rs/core/src/tools/handlers/\nmod.rs:L14 mod replacement_shadow;\nfile: replacement_shadow/baseline_digest.rs\nL793                 \"Exit code: 0\\nWall time: 1s\\nOutput:\\nsrc/lib.rs:12:replacement_shadow\\n\"\nL795             \"select_string_digest\\nmatches_total: 1\\nmatches: 1 shown, 0 omitted\\npaths: src/lib.rs=1\\nsrc/lib.rs:12:replacement_shadow\"\nL799                 \"Exit code: 0\\nWall time: 1s\\nOutput:\\nC:\\\\repo\\\\src\\\\lib.rs:12:replacement_shadow\\n\"\nL801             \"select_string_digest\\nmatches_total: 1\\nmatches: 1 shown, 0 omitted\\npaths: C:\\\\repo\\\\src\\\\lib.rs=1\\nC:\\\\repo\\\\src\\\\lib.rs:12:replacement_shadow\"\nL841             \"Exit code: 0\\nWall time: 1s\\nOutput:\\n@@ -1 +1 @@\\n+replacement_shadow\\n\",\nfile: replacement_shadow/classify.rs\nL749             classify_shell_replacement(\"Select-String -Path *.rs -Pattern replacement_shadow\"),\nL753             classify_shell_replacement(\"rg --count replacement_shadow codex-rs/core\"),\nL757             classify_shell_replacement(\"rg -l replacement_shadow codex-rs/core\"),\nL761             classify_shell_replacement(\"rg --json replacement_shadow codex-rs/core\"),\nL797             classify_shell_replacement(\"git diff -- codex-rs/core | rg replacement_shadow\"),\nL813             classify_shell_replacement(\"Get-ChildItem codex-rs | Select-String replacement_shadow\"),\nL826             classify_promoted_replacement(\"rg --count replacement_shadow codex-rs/core\"),\nfile: shell.rs\nL27 use crate::tools::handlers::replacement_shadow;\nL758             replacement_shadow::maybe_compact_shell_output(\nL769             replacement_shadow::maybe_spawn_shell_shadow(replacement_shadow::ShellShadowRequest {"
+}

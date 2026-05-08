@@ -1,0 +1,738 @@
+{
+  "schema": "context_reducer_lab.scout.v1",
+  "timestamp": "1778188480",
+  "repo": "codex",
+  "prompt": "review and improve current context reducer changes, search_text, replacement shadow, scout ranking, and tests",
+  "max_candidates": 64,
+  "max_output_tokens": 1200,
+  "changed_path_count": 25,
+  "selected_changed_paths": [
+    "codex-rs/collaboration-mode-templates/templates/plan.md",
+    "codex-rs/core/src/config/mod.rs",
+    "codex-rs/core/src/session/mod.rs",
+    "codex-rs/core/src/session/tests.rs",
+    "codex-rs/core/src/tools/handlers/context_ops.rs",
+    "codex-rs/core/src/tools/handlers/context_ops/git_worktree_summary.rs",
+    "codex-rs/core/src/tools/handlers/context_ops/search_text.rs",
+    "codex-rs/core/src/tools/handlers/multi_agents_tests.rs",
+    "codex-rs/core/src/tools/handlers/multi_agents_v2/compact_agent.rs",
+    "codex-rs/core/src/tools/handlers/multi_agents_v2/restart_agent.rs",
+    "codex-rs/core/src/tools/handlers/replacement_shadow.rs",
+    "codex-rs/core/src/tools/handlers/replacement_shadow/baseline_digest.rs",
+    "codex-rs/core/src/tools/handlers/replacement_shadow/classify.rs",
+    "codex-rs/models-manager/src/collaboration_mode_presets_tests.rs",
+    "codex-rs/tools/src/context_ops.rs",
+    "codex-rs/tools/src/context_ops_tests.rs",
+    "codex-rs/tools/src/lib.rs",
+    "codex-rs/tools/src/tool_registry_plan_tests.rs",
+    "codex-rs/tui/src/app/tests.rs",
+    "codex-rs/tui/src/app/thread_routing.rs",
+    "codex-rs/tui/src/multi_agents.rs",
+    "codex-rs/tui/src/multi_agents/activity.rs",
+    "docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md",
+    "scripts/analyze-replacement-shadow.ps1",
+    "scripts/run-multiagent-v2-canary.ps1"
+  ],
+  "missed_changed_paths": [],
+  "changed_coverage_percent": 100.0,
+  "packet_tokens": 1200,
+  "generated_paths_seen": 33099,
+  "selected": [
+    {
+      "path": "codex-rs/core/src/tools/handlers/replacement_shadow.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10564,
+      "anchors": [
+        "use chrono::Utc;",
+        "use serde::Serialize;",
+        "use std::path::Path;",
+        "use std::path::PathBuf;",
+        "use tokio::io::AsyncWriteExt;",
+        "use tokio::time::Instant;",
+        "use super::context_ops;",
+        "enum ReplacementCandidate {"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/context_ops/search_text.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10544,
+      "anchors": [
+        "use serde::Deserialize;",
+        "use serde_json::Value;",
+        "use std::collections::HashMap;",
+        "use std::path::Path;",
+        "use std::process::Stdio;",
+        "use tokio::io::AsyncBufReadExt;",
+        "use tokio::io::AsyncReadExt;",
+        "use tokio::io::BufReader;"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/replacement_shadow/baseline_digest.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10544,
+      "anchors": [
+        "use std::borrow::Cow;",
+        "use std::collections::BTreeMap;",
+        "use std::path::Path;",
+        "use serde_json::Value;",
+        "struct DiffFile {",
+        "fn baseline_output_text(baseline_model_visible_output: &str) -> Cow<'_, str> {",
+        "fn json_text_at<'a>(value: &'a Value, path: &[&str]) -> Option<&'a str> {",
+        "fn looks_like_name_status_or_numstat(line: &str) -> bool {"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/replacement_shadow/classify.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10544,
+      "anchors": [
+        "use std::path::PathBuf;",
+        "use super::ReplacementCandidate;",
+        "fn classify_shell_control_shadow(command: &str) -> Option<ReplacementCandidate> {",
+        "fn has_shell_control(command: &str) -> bool {",
+        "fn shell_tokens(command: &str) -> Option<Vec<String>> {",
+        "fn classify_git_candidate(tokens: &[String]) -> Option<ReplacementCandidate> {",
+        "fn classify_promoted_git_diff_candidate(tokens: &[String]) -> Option<ReplacementCandidate> {",
+        "fn git_diff_stat_args_are_shadowable(args: &[String]) -> bool {"
+      ]
+    },
+    {
+      "path": "docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md",
+      "language": "markdown",
+      "changed": true,
+      "score": 10420,
+      "anchors": []
+    },
+    {
+      "path": "scripts/analyze-replacement-shadow.ps1",
+      "language": "powershell",
+      "changed": true,
+      "score": 10404,
+      "anchors": [
+        "param(",
+        "function Get-Prop {",
+        "param(",
+        "function ConvertTo-NullableInt {",
+        "param([object]$Value)",
+        "function ConvertTo-NullableDouble {",
+        "param([object]$Value)",
+        "function ConvertTo-NullableBool {"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/multi_agents_tests.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10384,
+      "anchors": [
+        "use super::*;",
+        "use crate::ThreadManager;",
+        "use crate::config::AgentRoleConfig;",
+        "use crate::config::DEFAULT_AGENT_MAX_DEPTH;",
+        "use crate::function_tool::FunctionCallError;",
+        "use crate::init_state_db;",
+        "use crate::session::tests::make_session_and_context;",
+        "use crate::session_prefix::format_subagent_notification_message;"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/context_ops.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10364,
+      "anchors": [
+        "use codex_tools::FILE_OUTLINE_TOOL_NAME;",
+        "use codex_tools::SEARCH_TEXT_TOOL_NAME;",
+        "use codex_tools::ToolName;",
+        "use crate::function_tool::FunctionCallError;",
+        "use crate::tools::context::FunctionToolOutput;",
+        "use crate::tools::context::ToolInvocation;",
+        "use crate::tools::context::ToolPayload;",
+        "use crate::tools::registry::ToolHandler;"
+      ]
+    },
+    {
+      "path": "codex-rs/tui/src/app/tests.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10344,
+      "anchors": [
+        "use super::*;",
+        "use crate::app_backtrack::BacktrackSelection;",
+        "use crate::app_backtrack::BacktrackState;",
+        "use crate::app_backtrack::user_count;",
+        "use crate::chatwidget::ChatWidgetInit;",
+        "use crate::chatwidget::create_initial_user_message;",
+        "use crate::chatwidget::tests::make_chatwidget_manual_with_sender;",
+        "use crate::chatwidget::tests::set_chatgpt_auth;"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/session/tests.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10324,
+      "anchors": [
+        "use super::turn_context::TurnEnvironment;",
+        "use super::*;",
+        "use crate::config::ConfigBuilder;",
+        "use crate::config::test_config;",
+        "use crate::context::ContextualUserFragment;",
+        "use crate::context::TurnAborted;",
+        "use crate::exec::ExecCapturePolicy;",
+        "use crate::function_tool::FunctionCallError;"
+      ]
+    },
+    {
+      "path": "codex-rs/tools/src/context_ops_tests.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10324,
+      "anchors": [
+        "use super::*;",
+        "use pretty_assertions::assert_eq;",
+        "fn context_ops_tool_specs_are_compact_and_named() {"
+      ]
+    },
+    {
+      "path": "codex-rs/tools/src/context_ops.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10284,
+      "anchors": [
+        "use crate::AdditionalProperties;",
+        "use crate::JsonSchema;",
+        "use crate::ResponsesApiTool;",
+        "use crate::ToolSpec;",
+        "use std::collections::BTreeMap;",
+        "pub const FILE_OUTLINE_TOOL_NAME: &str = \"file_outline\";",
+        "pub const SEARCH_TEXT_TOOL_NAME: &str = \"search_text\";",
+        "pub fn create_context_ops_tools() -> Vec<ToolSpec> {"
+      ]
+    },
+    {
+      "path": "codex-rs/tools/src/tool_registry_plan_tests.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10284,
+      "anchors": [
+        "use super::*;",
+        "use crate::AdditionalProperties;",
+        "use crate::ConfiguredToolSpec;",
+        "use crate::DiscoverablePluginInfo;",
+        "use crate::DiscoverableTool;",
+        "use crate::FreeformTool;",
+        "use crate::JsonSchema;",
+        "use crate::JsonSchemaPrimitiveType;"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/config/mod.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10244,
+      "anchors": [
+        "use crate::agents_md::AgentsMdManager;",
+        "use crate::config::edit::ConfigEdit;",
+        "use crate::config::edit::ConfigEditsBuilder;",
+        "use crate::path_utils::normalize_for_native_workdir;",
+        "use crate::unified_exec::DEFAULT_MAX_BACKGROUND_TERMINAL_TIMEOUT_MS;",
+        "use crate::unified_exec::MIN_EMPTY_YIELD_TIME_MS;",
+        "use crate::windows_sandbox::WindowsSandboxLevelExt;",
+        "use crate::windows_sandbox::resolve_windows_sandbox_mode;"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/multi_agents_v2/compact_agent.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10244,
+      "anchors": [
+        "use super::*;",
+        "use crate::turn_timing::now_unix_timestamp_ms;",
+        "impl ToolHandler for Handler {",
+        "fn tool_name(&self) -> ToolName {",
+        "fn kind(&self) -> ToolKind {",
+        "fn matches_kind(&self, payload: &ToolPayload) -> bool {",
+        "struct CompactAgentArgs {",
+        "impl ToolOutput for CompactAgentResult {"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/multi_agents_v2/restart_agent.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10244,
+      "anchors": [
+        "use super::resume_agent::persisted_agent_metadata;",
+        "use super::resume_agent::resolve_resume_target;",
+        "use super::resume_agent::try_resume_closed_agent;",
+        "use super::*;",
+        "use crate::turn_timing::now_unix_timestamp_ms;",
+        "use codex_protocol::error::CodexErr;",
+        "use codex_protocol::openai_models::ReasoningEffort;",
+        "use codex_protocol::protocol::InterAgentCommunication;"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/session/mod.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10204,
+      "anchors": [
+        "use std::collections::HashMap;",
+        "use std::collections::HashSet;",
+        "use std::fmt::Debug;",
+        "use std::path::Path;",
+        "use std::path::PathBuf;",
+        "use std::sync::Arc;",
+        "use std::sync::atomic::AtomicU64;",
+        "use std::time::SystemTime;"
+      ]
+    },
+    {
+      "path": "codex-rs/tui/src/multi_agents.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10164,
+      "anchors": [
+        "use crate::history_cell::PlainHistoryCell;",
+        "use crate::render::line_utils::prefix_lines;",
+        "use crate::text_formatting::truncate_text;",
+        "use codex_app_server_protocol::CollabAgentState;",
+        "use codex_app_server_protocol::CollabAgentStatus;",
+        "use codex_app_server_protocol::CollabAgentTool;",
+        "use codex_app_server_protocol::CollabAgentToolCallStatus;",
+        "use codex_app_server_protocol::ThreadItem;"
+      ]
+    },
+    {
+      "path": "codex-rs/models-manager/src/collaboration_mode_presets_tests.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10160,
+      "anchors": [
+        "use super::*;",
+        "use pretty_assertions::assert_eq;",
+        "fn preset_names_use_mode_display_names() {",
+        "fn default_mode_instructions_replace_mode_names_placeholder() {",
+        "fn plan_mode_instructions_require_visible_delegation_decision() {"
+      ]
+    },
+    {
+      "path": "codex-rs/tui/src/app/thread_routing.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10156,
+      "anchors": [
+        "use super::*;",
+        "use crate::session_resume::read_session_model;",
+        "impl App {",
+        "fn render_inactive_patch_preview(&mut self, request: &ApprovalRequest) {",
+        "fn update_agent_activity_metadata_for_notification(",
+        "fn maybe_render_inactive_collab_agent_activity(",
+        "fn notification_thread_id(notification: &ServerNotification) -> Option<ThreadId> {"
+      ]
+    },
+    {
+      "path": "codex-rs/tools/src/lib.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10144,
+      "anchors": [
+        "pub use agent_job_tool::create_report_agent_job_result_tool;",
+        "pub use agent_job_tool::create_spawn_agents_on_csv_tool;",
+        "pub use agent_tool::SpawnAgentToolOptions;",
+        "pub use agent_tool::WaitAgentTimeoutOptions;",
+        "pub use agent_tool::create_close_agent_tool_v1;",
+        "pub use agent_tool::create_close_agent_tool_v2;",
+        "pub use agent_tool::create_compact_agent_tool;",
+        "pub use agent_tool::create_followup_task_tool;"
+      ]
+    },
+    {
+      "path": "codex-rs/tui/src/multi_agents/activity.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 10144,
+      "anchors": [
+        "use super::AgentMetadata;",
+        "use super::agent_label;",
+        "use super::agent_label_spans;",
+        "use super::title_spans_line;",
+        "use super::token_context_percent_used;",
+        "use crate::history_cell::PlainHistoryCell;",
+        "use crate::render::line_utils::prefix_lines;",
+        "use crate::text_formatting::truncate_text;"
+      ]
+    },
+    {
+      "path": "codex-rs/collaboration-mode-templates/templates/plan.md",
+      "language": "markdown",
+      "changed": true,
+      "score": 10140,
+      "anchors": []
+    },
+    {
+      "path": "scripts/run-multiagent-v2-canary.ps1",
+      "language": "powershell",
+      "changed": true,
+      "score": 10104,
+      "anchors": [
+        "param(",
+        "function Quote-CommandPart {",
+        "param([string]$Value)",
+        "function New-CanaryProject {",
+        "param([string]$Root)",
+        "function New-CanaryPrompt {",
+        "param([string]$Project)",
+        "function Test-CanaryArtifacts {"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/context_ops/git_worktree_summary.rs",
+      "language": "rust",
+      "changed": true,
+      "score": 9000,
+      "anchors": []
+    },
+    {
+      "path": "docs/token-saving-tools/repo-context-scout-shadow-2026-05-07.md",
+      "language": "markdown",
+      "changed": false,
+      "score": 560,
+      "anchors": []
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/repo_context_scout.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 484,
+      "anchors": [
+        "use codex_protocol::permissions::FileSystemSandboxKind;",
+        "use codex_repo_context_scout::ScoutCommandMode;",
+        "use codex_repo_context_scout::ScoutRequest;",
+        "use codex_repo_context_scout::ScoutTrigger;",
+        "use codex_repo_context_scout::run_scout;",
+        "use codex_tools::REPO_CONTEXT_SCOUT_TOOL_NAME;",
+        "use codex_tools::ToolName;",
+        "use serde::Deserialize;"
+      ]
+    },
+    {
+      "path": "scripts/context-scout-map.ps1",
+      "language": "powershell",
+      "changed": false,
+      "score": 464,
+      "anchors": [
+        "param(",
+        "function Resolve-FullPath {",
+        "param([string]$Path)",
+        "function ConvertTo-ApproxTokens {",
+        "param([string]$Text)",
+        "function Get-OutputTokenLimit {",
+        "function Get-ShortHash {",
+        "param([string]$Text)"
+      ]
+    },
+    {
+      "path": "codex-rs/repo-context-scout/src/lib.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 444,
+      "anchors": [
+        "pub use types::Anchor;",
+        "pub use types::ChangedAreas;",
+        "pub use types::ChangedPath;",
+        "pub use types::FileRecord;",
+        "pub use types::RepoContextScoutConfig;",
+        "pub use types::RepoContextScoutMode;",
+        "pub use types::RepoIndex;",
+        "pub use types::Result;"
+      ]
+    },
+    {
+      "path": "codex-rs/repo-context-scout/src/shadow.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 428,
+      "anchors": [
+        "use std::fs;",
+        "use std::fs::OpenOptions;",
+        "use std::io::Write;",
+        "use std::path::Path;",
+        "use crate::types::Result;",
+        "use crate::types::ShadowRecord;"
+      ]
+    },
+    {
+      "path": "codex-rs/core/tests/suite/review.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 424,
+      "anchors": [
+        "use codex_core::CodexThread;",
+        "use codex_core::REVIEW_PROMPT;",
+        "use codex_core::config::Config;",
+        "use codex_core::review_format::render_review_output_text;",
+        "use codex_protocol::models::ContentItem;",
+        "use codex_protocol::models::ResponseItem;",
+        "use codex_protocol::protocol::ENVIRONMENT_CONTEXT_OPEN_TAG;",
+        "use codex_protocol::protocol::EventMsg;"
+      ]
+    },
+    {
+      "path": "codex-rs/rollout-trace/src/reducer/conversation_tests.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 424,
+      "anchors": [
+        "use pretty_assertions::assert_eq;",
+        "use serde_json::json;",
+        "use tempfile::TempDir;",
+        "use crate::model::ConversationChannel;",
+        "use crate::model::ConversationItemKind;",
+        "use crate::model::ConversationPart;",
+        "use crate::model::ExecutionStatus;",
+        "use crate::model::ProducerRef;"
+      ]
+    },
+    {
+      "path": "codex-rs/rollout-trace/src/reducer/tool/agents_tests.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 424,
+      "anchors": [
+        "use pretty_assertions::assert_eq;",
+        "use serde_json::json;",
+        "use tempfile::TempDir;",
+        "use crate::model::AgentOrigin;",
+        "use crate::model::ExecutionStatus;",
+        "use crate::model::InteractionEdgeKind;",
+        "use crate::model::RolloutStatus;",
+        "use crate::model::ToolCallKind;"
+      ]
+    },
+    {
+      "path": "codex-rs/tui/src/chatwidget/tests/status_and_layout.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 424,
+      "anchors": [
+        "use super::*;",
+        "use crate::bottom_pane::goal_status_indicator_line;",
+        "use pretty_assertions::assert_eq;",
+        "fn enable_workspace_owner_usage_nudge(chat: &mut ChatWidget) {",
+        "fn next_send_add_credits_nudge_email_event(",
+        "fn assert_no_owner_nudge_or_rate_limit_refresh(",
+        "use ratatui::Terminal;",
+        "use ratatui::backend::TestBackend;"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/context_manager/history_tests.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 404,
+      "anchors": [
+        "use super::*;",
+        "use base64::Engine;",
+        "use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;",
+        "use codex_protocol::AgentPath;",
+        "use codex_protocol::config_types::ReasoningSummary;",
+        "use codex_protocol::models::BaseInstructions;",
+        "use codex_protocol::models::ContentItem;",
+        "use codex_protocol::models::DEFAULT_IMAGE_DETAIL;"
+      ]
+    },
+    {
+      "path": "codex-rs/linux-sandbox/tests/suite/landlock.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 404,
+      "anchors": [
+        "use codex_core::exec::ExecCapturePolicy;",
+        "use codex_core::exec::ExecParams;",
+        "use codex_core::exec::process_exec_tool_call;",
+        "use codex_core::exec_env::create_env;",
+        "use codex_core::sandboxing::SandboxPermissions;",
+        "use codex_protocol::config_types::ShellEnvironmentPolicy;",
+        "use codex_protocol::config_types::WindowsSandboxLevel;",
+        "use codex_protocol::error::CodexErr;"
+      ]
+    },
+    {
+      "path": "codex-rs/tui/src/chatwidget/tests/slash_commands.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 404,
+      "anchors": [
+        "use super::*;",
+        "use pretty_assertions::assert_eq;",
+        "fn complete_turn_with_message(chat: &mut ChatWidget, turn_id: &str, message: Option<&str>) {",
+        "fn submit_composer_text(chat: &mut ChatWidget, text: &str) {",
+        "fn submit_current_composer(chat: &mut ChatWidget) {",
+        "fn queue_composer_text_with_tab(chat: &mut ChatWidget, text: &str) {",
+        "fn recall_latest_after_clearing(chat: &mut ChatWidget) -> String {",
+        "fn next_add_to_history_event(rx: &mut tokio::sync::mpsc::UnboundedReceiver<AppEvent>) -> String {"
+      ]
+    },
+    {
+      "path": "scripts/run-replacement-shadow-canaries.ps1",
+      "language": "powershell",
+      "changed": false,
+      "score": 404,
+      "anchors": [
+        "param(",
+        "function Invoke-CodexText {",
+        "param([string[]]$Arguments)",
+        "function Test-DeployedFeatures {",
+        "function Get-RepoCanaryFile {",
+        "param([string]$Project)",
+        "function New-Canary {",
+        "param("
+      ]
+    },
+    {
+      "path": "codex-rs/core/tests/suite/snapshots/all__suite__realtime_conversation__conversation_startup_context_current_thread_selects_many_turns_by_budget.snap",
+      "language": "unknown",
+      "changed": false,
+      "score": 400,
+      "anchors": []
+    },
+    {
+      "path": "codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__hooks_browser_view__tests__hooks_browser_review_needed_handler.snap",
+      "language": "unknown",
+      "changed": false,
+      "score": 400,
+      "anchors": []
+    },
+    {
+      "path": "codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__pending_input_preview__tests__render_multiline_pending_steer_uses_single_prefix_and_truncates.snap",
+      "language": "unknown",
+      "changed": false,
+      "score": 400,
+      "anchors": []
+    },
+    {
+      "path": "codex-rs/core/src/realtime_context_tests.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 384,
+      "anchors": [
+        "use super::CURRENT_THREAD_SECTION_TOKEN_BUDGET;",
+        "use super::NOTES_SECTION_TOKEN_BUDGET;",
+        "use super::RECENT_WORK_SECTION_TOKEN_BUDGET;",
+        "use super::STARTUP_CONTEXT_HEADER;",
+        "use super::WORKSPACE_SECTION_TOKEN_BUDGET;",
+        "use super::build_current_thread_section;",
+        "use super::build_recent_work_section;",
+        "use super::build_workspace_section_with_user_root;"
+      ]
+    },
+    {
+      "path": "codex-rs/core/src/tools/handlers/apply_patch_tests.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 384,
+      "anchors": [
+        "use super::*;",
+        "use codex_apply_patch::MaybeApplyPatchVerified;",
+        "use codex_exec_server::LOCAL_FS;",
+        "use codex_protocol::permissions::FileSystemSandboxPolicy;",
+        "use codex_protocol::protocol::FileChange;",
+        "use codex_protocol::protocol::SandboxPolicy;",
+        "use core_test_support::PathBufExt;",
+        "use core_test_support::PathExt;"
+      ]
+    },
+    {
+      "path": "codex-rs/core/tests/common/context_snapshot.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 384,
+      "anchors": [
+        "use regex_lite::Regex;",
+        "use serde_json::Value;",
+        "use similar::ChangeTag;",
+        "use similar::TextDiff;",
+        "use std::sync::OnceLock;",
+        "use crate::responses::ResponsesRequest;",
+        "use codex_protocol::protocol::APPS_INSTRUCTIONS_OPEN_TAG;",
+        "use codex_protocol::protocol::PLUGINS_INSTRUCTIONS_OPEN_TAG;"
+      ]
+    },
+    {
+      "path": "codex-rs/repo-context-scout/src/index.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 384,
+      "anchors": [
+        "use std::collections::BTreeMap;",
+        "use std::fs;",
+        "use std::path::Component;",
+        "use std::path::Path;",
+        "use std::time::SystemTime;",
+        "use std::time::UNIX_EPOCH;",
+        "use walkdir::WalkDir;",
+        "use crate::git::current_git_head;"
+      ]
+    },
+    {
+      "path": "codex-rs/repo-context-scout/src/rank.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 384,
+      "anchors": [
+        "use std::collections::BTreeSet;",
+        "use crate::types::ChangedAreas;",
+        "use crate::types::RepoContextScoutConfig;",
+        "use crate::types::RepoIndex;",
+        "use crate::types::ScoutCandidate;",
+        "use crate::types::SupportRoute;",
+        "fn prompt_terms(prompt: &str) -> Vec<String> {",
+        "fn is_test_or_build_path(path: &str) -> bool {"
+      ]
+    },
+    {
+      "path": "codex-rs/repo-context-scout/src/types.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 384,
+      "anchors": [
+        "use std::path::Path;",
+        "use std::path::PathBuf;",
+        "use serde::Deserialize;",
+        "use serde::Serialize;",
+        "pub type Result<T> = std::result::Result<T, ScoutError>;",
+        "pub enum ScoutError {",
+        "pub enum RepoContextScoutMode {",
+        "impl RepoContextScoutMode {"
+      ]
+    },
+    {
+      "path": "codex-rs/rollout-trace/src/reducer/code_cell_tests.rs",
+      "language": "rust",
+      "changed": false,
+      "score": 384,
+      "anchors": [
+        "use pretty_assertions::assert_eq;",
+        "use serde_json::json;",
+        "use tempfile::TempDir;",
+        "use crate::model::CodeCellRuntimeStatus;",
+        "use crate::model::ConversationItemKind;",
+        "use crate::model::ExecutionStatus;",
+        "use crate::model::ProducerRef;",
+        "use crate::model::ToolCallKind;"
+      ]
+    }
+  ],
+  "verdict": "pass",
+  "packet": "<repo_context_scout_lab repo=\"codex\" selected=\"48\" selected_changed=\"25\" missed_changed=\"0\">\nprompt: review and improve current context reducer changes, search_text, replacement shadow, scout ranking, and tests\n- codex-rs/core/src/tools/handlers/replacement_shadow.rs score=10564 changed=true lang=rust\n  use chrono::Utc;\n- codex-rs/core/src/tools/handlers/context_ops/search_text.rs score=10544 changed=true lang=rust\n  use serde::Deserialize;\n- codex-rs/core/src/tools/handlers/replacement_shadow/baseline_digest.rs score=10544 changed=true lang=rust\n  use std::borrow::Cow;\n- codex-rs/core/src/tools/handlers/replacement_shadow/classify.rs score=10544 changed=true lang=rust\n  use std::path::PathBuf;\n- docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md score=10420 changed=true lang=markdown\n- scripts/analyze-replacement-shadow.ps1 score=10404 changed=true lang=powershell\n  param(\n- codex-rs/core/src/tools/handlers/multi_agents_tests.rs score=10384 changed=true lang=rust\n  use super::*;\n- codex-rs/core/src/tools/handlers/context_ops.rs score=10364 changed=true lang=rust\n  use codex_tools::FILE_OUTLINE_TOOL_NAME;\n- codex-rs/tui/src/app/tests.rs score=10344 changed=true lang=rust\n- codex-rs/core/src/session/tests.rs score=10324 changed=true lang=rust\n- codex-rs/tools/src/context_ops_tests.rs score=10324 changed=true lang=rust\n- codex-rs/tools/src/context_ops.rs score=10284 changed=true lang=rust\n- codex-rs/tools/src/tool_registry_plan_tests.rs score=10284 changed=true lang=rust\n- codex-rs/core/src/config/mod.rs score=10244 changed=true lang=rust\n- codex-rs/core/src/tools/handlers/multi_agents_v2/compact_agent.rs score=10244 changed=true lang=rust\n- codex-rs/core/src/tools/handlers/multi_agents_v2/restart_agent.rs score=10244 changed=true lang=rust\n- codex-rs/core/src/session/mod.rs score=10204 changed=true lang=rust\n- codex-rs/tui/src/multi_agents.rs score=10164 changed=true lang=rust\n- codex-rs/models-manager/src/collaboration_mode_presets_tests.rs score=10160 changed=true lang=rust\n- codex-rs/tui/src/app/thread_routing.rs score=10156 changed=true lang=rust\n- codex-rs/tools/src/lib.rs score=10144 changed=true lang=rust\n- codex-rs/tui/src/multi_agents/activity.rs score=10144 changed=true lang=rust\n- codex-rs/collaboration-mode-templates/templates/plan.md score=10140 changed=true lang=markdown\n- scripts/run-multiagent-v2-canary.ps1 score=10104 changed=true lang=powershell\n- codex-rs/core/src/tools/handlers/context_ops/git_worktree_summary.rs score=9000 changed=true lang=rust\n- docs/token-saving-tools/repo-context-scout-shadow-2026-05-07.md score=560 changed=false lang=markdown\n- codex-rs/core/src/tools/handlers/repo_context_scout.rs score=484 changed=false lang=rust\n- scripts/context-scout-map.ps1 score=464 changed=false lang=powershell\n- codex-rs/repo-context-scout/src/lib.rs score=444 changed=false lang=rust\n- codex-rs/repo-context-scout/src/shadow.rs score=428 changed=false lang=rust\n- codex-rs/core/tests/suite/review.rs score=424 changed=false lang=rust\n- codex-rs/rollout-trace/src/reducer/conversation_tests.rs score=424 changed=false lang=rust\n- codex-rs/rollout-trace/src/reducer/tool/agents_tests.rs score=424 changed=false lang=rust\n- codex-rs/tui/src/chatwidget/tests/status_and_layout.rs score=424 changed=false lang=rust\n- codex-rs/core/src/context_manager/history_tests.rs score=404 changed=false lang=rust\n- codex-rs/linux-sandbox/tests/suite/landlock.rs score=404 changed=false lang=rust\n- codex-rs/tui/src/chatwidget/tests/slash_commands.rs score=404 changed=false lang=rust\n- scripts/run-replacement-shadow-canaries.ps1 score=404 changed=false lang=powershell\n- codex-rs/core/tests/suite/snapshots/all__suite__realtime_conversation__conversation_startup_context_current_thread_selects_many_turns_by_budget.snap score=400 changed=false lang=unknown\n- codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__hooks_browser_view__tests__hooks_browser_review_needed_handler.snap score=400 changed=false lang=unknown\n- codex-rs/tui/src/bottom_pane/snapshots/codex_tui__bottom_pane__pending_input_preview__tests__render_multiline_pending_steer_uses_single_prefix_and_truncates.snap score=400 changed=false lang=unknown\n- codex-rs/core/src/realtime_context_tests.rs score=384 changed=false lang=rust\n- codex-rs/core/src/tools/handlers/apply_patch_tests.rs score=384 changed=false lang=rust\n- codex-rs/core/tests/common/context_snapshot.rs score=384 changed=false lang=rust\n- codex-rs/repo-context-scout/src/index.rs score=384 changed=false lang=rust\n- codex-rs/repo-context-scout/src/rank.rs score=384 changed=false lang=rust\n- codex-rs/repo-context-scout/src/types.rs score=384 changed=false lang=rust\n- codex-rs/rollout-trace/src/reducer/code_cell_tests.rs score=384 changed=false lang=rust\n</repo_context_scout_lab>"
+}

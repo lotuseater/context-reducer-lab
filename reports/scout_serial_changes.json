@@ -1,0 +1,201 @@
+{
+  "schema": "context_reducer_lab.scout.v1",
+  "timestamp": "1778188479",
+  "repo": "Serial_to_Google_Doc_topdown",
+  "prompt": "review current changes and fix C++ facade tests",
+  "max_candidates": 12,
+  "max_output_tokens": 1200,
+  "changed_path_count": 0,
+  "selected_changed_paths": [],
+  "missed_changed_paths": [],
+  "changed_coverage_percent": 100.0,
+  "packet_tokens": 372,
+  "generated_paths_seen": 15207,
+  "selected": [
+    {
+      "path": "c_core/src/c_core_test_bridge_fixture_facades.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 384,
+      "anchors": [
+        "#include \"c_core/include/c_core_common.h\"",
+        "#include \"c_core/include/c_core_facade_helpers.h\"",
+        "#include <cmath>",
+        "#include <string>",
+        "namespace {",
+        "PyObject *tbff_import(const char *name) {",
+        "PyObject *tbff_attr(PyObject *obj, const char *name) {",
+        "int tbff_assert(bool condition, const char *message) {"
+      ]
+    },
+    {
+      "path": "c_core/src/c_core_test_five_accept_tests_facades.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 384,
+      "anchors": [
+        "#include \"c_core/include/c_core_common.h\"",
+        "#include \"c_core/include/c_core_facade_helpers.h\"",
+        "#include <string>",
+        "#include <vector>",
+        "static PyObject *tfat_import(const char *name) {",
+        "static PyObject *tfat_attr(PyObject *obj, const char *name) {",
+        "static PyObject *tfat_module_attr(const char *module_name, const char *attr_name) {",
+        "static int tfat_assert(bool condition, const char *message) {"
+      ]
+    },
+    {
+      "path": "c_core/src/c_core_test_five_parity_tests_facades.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 364,
+      "anchors": [
+        "#include \"c_core/include/c_core_common.h\"",
+        "#include \"c_core/include/c_core_facade_helpers.h\"",
+        "#include <string>",
+        "#include <vector>",
+        "static PyObject *tfpt_import(const char *name) {",
+        "static PyObject *tfpt_attr(PyObject *obj, const char *name) {",
+        "static PyObject *tfpt_module_attr(const char *module_name, const char *attr_name) {",
+        "static int tfpt_assert(bool condition, const char *message) {"
+      ]
+    },
+    {
+      "path": "c_core/src/c_core_tool_fixture_facades.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 364,
+      "anchors": [
+        "#include \"c_core/include/c_core_common.h\"",
+        "#include \"c_core/include/c_core_facade_helpers.h\"",
+        "#include \"c_core/include/c_core_json_io.h\"",
+        "#include \"c_core/include/c_core_path.h\"",
+        "#include <algorithm>",
+        "#include <cmath>",
+        "#include <filesystem>",
+        "#include <string>"
+      ]
+    },
+    {
+      "path": "tests/cpp/test_candidate_validation.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 324,
+      "anchors": [
+        "#include <gtest/gtest.h>",
+        "#include \"analysis_corrections.hpp\"",
+        "#include <cmath>",
+        "#include <limits>",
+        "#include <vector>",
+        "namespace {",
+        "TEST(ErrorStatsFromArrays, ExactMatchGivesZeroMae) {",
+        "TEST(ErrorStatsFromArrays, KnownUniformError) {"
+      ]
+    },
+    {
+      "path": "test_data/candidate_configs/live_current.json",
+      "language": "unknown",
+      "changed": false,
+      "score": 300,
+      "anchors": []
+    },
+    {
+      "path": "c_core/src/c_core_kb_parse_helpers_facades.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 284,
+      "anchors": [
+        "#include \"c_core/include/c_core_common.h\"",
+        "#include \"c_core/include/c_core_path.h\"",
+        "#include <algorithm>",
+        "#include <cctype>",
+        "#include <filesystem>",
+        "#include <set>",
+        "#include <sstream>",
+        "#include <string>"
+      ]
+    },
+    {
+      "path": "c_core/src/c_core_tool_batch_planner_io_facades.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 284,
+      "anchors": [
+        "#include \"c_core/include/c_core_common.h\"",
+        "#include <algorithm>",
+        "#include <cctype>",
+        "#include <filesystem>",
+        "#include <fstream>",
+        "#include <map>",
+        "#include <regex>",
+        "#include <set>"
+      ]
+    },
+    {
+      "path": "c_core/src/c_core_tool_sanity_facades.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 284,
+      "anchors": [
+        "#include \"c_core/include/c_core_common.h\"",
+        "#include \"c_core/include/c_core_facade_helpers.h\"",
+        "#include \"c_core/include/c_core_stats.h\"",
+        "#include <algorithm>",
+        "#include <cctype>",
+        "#include <chrono>",
+        "#include <cstring>",
+        "#include <cstdlib>"
+      ]
+    },
+    {
+      "path": "c_core/src/c_core_verify_mar08_protocol_facades.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 284,
+      "anchors": [
+        "#include \"c_core/include/c_core_common.h\"",
+        "#include \"c_core/include/c_core_json_io.h\"",
+        "#include \"c_core/include/c_core_method_apply.h\"",
+        "#include \"c_core/include/c_core_path.h\"",
+        "#include \"c_core/include/c_core_stats.h\"",
+        "#include \"c_core/include/c_core_verify_mar08_defaults.h\"",
+        "#include <sstream>",
+        "#include <string>"
+      ]
+    },
+    {
+      "path": "c_core/src/c_core_analysis_finalize_facades.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 264,
+      "anchors": [
+        "#include \"c_core/include/c_core_common.h\"",
+        "#include \"c_core/include/c_core_facade_helpers.h\"",
+        "#include \"c_core/include/c_core_stats.h\"",
+        "#include \"config.hpp\"",
+        "#include <cmath>",
+        "#include <algorithm>",
+        "#include <cstring>",
+        "#include <string>"
+      ]
+    },
+    {
+      "path": "c_core/src/c_core_analysis_leaderboard_facades.cpp",
+      "language": "cpp",
+      "changed": false,
+      "score": 264,
+      "anchors": [
+        "#include \"c_core/include/c_core_common.h\"",
+        "#include \"config.hpp\"",
+        "#include <algorithm>",
+        "#include <cctype>",
+        "#include <cmath>",
+        "#include <cstring>",
+        "#include <limits>",
+        "#include <string>"
+      ]
+    }
+  ],
+  "verdict": "pass",
+  "packet": "<repo_context_scout_lab repo=\"Serial_to_Google_Doc_topdown\" selected=\"12\" selected_changed=\"0\" missed_changed=\"0\">\nprompt: review current changes and fix C++ facade tests\n- c_core/src/c_core_test_bridge_fixture_facades.cpp score=384 changed=false lang=cpp\n  #include \"c_core/include/c_core_common.h\"\n- c_core/src/c_core_test_five_accept_tests_facades.cpp score=384 changed=false lang=cpp\n  #include \"c_core/include/c_core_common.h\"\n- c_core/src/c_core_test_five_parity_tests_facades.cpp score=364 changed=false lang=cpp\n  #include \"c_core/include/c_core_common.h\"\n- c_core/src/c_core_tool_fixture_facades.cpp score=364 changed=false lang=cpp\n  #include \"c_core/include/c_core_common.h\"\n- tests/cpp/test_candidate_validation.cpp score=324 changed=false lang=cpp\n  #include <gtest/gtest.h>\n- test_data/candidate_configs/live_current.json score=300 changed=false lang=unknown\n- c_core/src/c_core_kb_parse_helpers_facades.cpp score=284 changed=false lang=cpp\n  #include \"c_core/include/c_core_common.h\"\n- c_core/src/c_core_tool_batch_planner_io_facades.cpp score=284 changed=false lang=cpp\n  #include \"c_core/include/c_core_common.h\"\n- c_core/src/c_core_tool_sanity_facades.cpp score=284 changed=false lang=cpp\n- c_core/src/c_core_verify_mar08_protocol_facades.cpp score=284 changed=false lang=cpp\n- c_core/src/c_core_analysis_finalize_facades.cpp score=264 changed=false lang=cpp\n- c_core/src/c_core_analysis_leaderboard_facades.cpp score=264 changed=false lang=cpp\n</repo_context_scout_lab>"
+}

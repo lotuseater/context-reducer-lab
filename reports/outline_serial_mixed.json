@@ -1,0 +1,45 @@
+{
+  "schema": "context_reducer_lab.file_outline.v1",
+  "timestamp": "1778188282",
+  "repo": "Serial_to_Google_Doc_topdown",
+  "max_items": 180,
+  "files": [
+    {
+      "path": "c_core/src/c_core_analysis_bias_facades.cpp",
+      "language": "cpp",
+      "raw_tokens": 13163,
+      "outline_tokens": 1044,
+      "compression_percent": 7.931322646813037,
+      "item_count": 66,
+      "omitted_items_lower_bound": 0,
+      "fallback_required": true,
+      "verdict": "lossy_needs_fallback",
+      "outline": "file_outline_lab\npath: c_core/src/c_core_analysis_bias_facades.cpp\nlanguage: cpp\nlines: 939\nitems: 66\nfallback_required: true\nfallback_reason: outline_is_lossy\nL2 #include \"c_core/include/c_core_common.h\"\nL3 #include \"c_core/include/c_core_facade_helpers.h\"\nL4 #include \"c_core/include/c_core_parsing.h\"\nL5 #include \"c_core/include/c_core_stats.h\"\nL7 #include <algorithm>\nL8 #include <cstdint>\nL9 #include <cmath>\nL10 #include <cstdio>\nL11 #include <cstring>\nL12 #include <sstream>\nL13 #include <string>\nL14 #include <vector>\nL16 namespace {\nL18 PyObject *bias_config_module();\nL20 PyObject *bias_loaded_module_attr(const char *module, const char *name) {\nL32 PyObject *bias_config_module() {\nL40 PyObject *bias_analysis_module() {\nL80 PyObject *bias_analysis_attr(const char *name) {\nL85 PyObject *bias_config_attr(const char *name, PyObject *fallback) {\nL98 double bias_config_double(const char *name, double fallback) {\nL110 long bias_config_long(const char *name, long fallback) {\nL122 bool bias_config_bool(const char *name, bool fallback) {\nL134 PyObject *bias_call(PyObject *callable, PyObject *args = nullptr, PyObject *kwargs = nullptr) {\nL143 PyObject *bias_call_attr(const char *name, PyObject *args = nullptr, PyObject *kwargs = nullptr) {\nL148 PyObject *bias_series_like(PyObject *like, PyObject *values, PyObject *index) {\nL166 PyObject *bias_series(PyObject *values, PyObject *index) {\nL170 PyObject *bias_to_numpy_float(PyObject *obj) {\nL181 PyObject *bias_numeric_series(PyObject *obj, PyObject *index) {\nL186 PyObject *bias_nan_array(Py_ssize_t n) {\nL199 PyObject *bias_nan_series(PyObject *index, Py_ssize_t n) {\nL204 PyObject *bias_df_column(PyObject *df, const char *name) {\nL209 bool bias_df_has_column(PyObject *df, const char *name) {\nL224 PyObject *bias_df_get_method(PyObject *df, const char *name) {\nL230 PyObject *bias_array_to_list(PyObject *arr) {\nL234 double bias_float_from_dict(PyObject *dict, const char *key, double fallback = NAN) {\nL246 long bias_long_from_dict(PyObject *dict, const char *key, long fallback = 0) {\nL258 std::string bias_text(PyObject *obj) {\nL268 std::string bias_method_name(PyObject *base) {\nL277 std::string bias_fmt(const char *fmt, double value) {\nL283 PyObject *bias_error_stats(PyObject *corrected, PyObject *actual_arr) {\nL288 PyObject *bias_populate(PyObject *base, const std::string &name, double cv_mae, double cv_p95, PyObject *correction, PyObject *stats) {\nL306 PyObject *bias_binary(PyObject *left, PyObject *right, char op) {\nL313 PyObject *bias_array_scalar(PyObject *arr, char op, double value) {\nL318 PyObject *bias_array_add(PyObject *a, PyObject *b) {\nL322 PyObject *bias_array_mul(PyObject *a, PyObject *b) {\nL326 PyObject *bias_floork_term(PyObject *est_arr, double floor_k) {\nL344 PyObject *bias_corrected_linear(PyObject *est_arr, double k1) {\nL348 PyObject *bias_corrected_quadratic(PyObject *est_arr, double k1, double k2) {\nL355 PyObject *bias_corrected_affine(PyObject *est_arr, double b0, double k1) {\nL360 PyObject *bias_corrected_floork(PyObject *est_arr, double b0, double k1, double kf, double fk) {\nL368 PyObject *bias_stats_from_corrected(PyObject *corrected, PyObject *act_arr) {\nL372 PyObject *bias_correction_dict(std::initializer_list<std::pair<const char *, PyObject *>> values) {\nL382 PyObject *bias_str_obj(const char *value) {\nL386 PyObject *bias_str_obj(const std::string &value) {\nL390 double bias_best_cv(PyObject *results) {\nL414 bool bias_improves(double candidate_cv, double best_cv, double min_gain) {\nL445 bool bias_truth(PyObject *obj) {\nL455 PyObject *bias_unique_nonnegative_fold_ids(PyObject *fold_ids) {\nL479 PyObject *bias_factorize_numeric_ids(PyObject *arr) {\nL485 long bias_array_max_plus_one(PyObject *arr) {\nL500 PyObject *bias_dataframe_subset(PyObject *df) {\nL523 bool bias_series_has_numeric(PyObject *series) {\nL537 PyObject *bias_reindex_numeric_score(PyObject *series, PyObject *index) {\nL612 bool bias_prefer_candidate(PyObject *candidate, PyObject *current) {\nL618 PyObject *bias_evaluate_native(PyObject *df_for_correction, PyObject *base_details) {\nL931 PyObject *py_evaluate_bias_corrections_facade(PyObject *, PyObject *args, PyObject *kwargs) {"
+    },
+    {
+      "path": "install_windows_requirements_v8.ps1",
+      "language": "powershell",
+      "raw_tokens": 14431,
+      "outline_tokens": 655,
+      "compression_percent": 4.538839997228189,
+      "item_count": 69,
+      "omitted_items_lower_bound": 0,
+      "fallback_required": true,
+      "verdict": "lossy_needs_fallback",
+      "outline": "file_outline_lab\npath: install_windows_requirements_v8.ps1\nlanguage: powershell\nlines: 1435\nitems: 69\nfallback_required: true\nfallback_reason: outline_is_lossy\nL2 param(\nL22 function Write-Section([string]$Message) {\nL26 function Write-Info([string]$Message) {\nL30 function Write-Ok([string]$Message) {\nL34 function Write-WarnMsg([string]$Message) {\nL38 function Format-SizeGb([double]$ValueGb) {\nL42 function Get-FreeSpaceInfo {\nL43 param([Parameter(Mandatory = $true)][string]$Path)\nL63 function Assert-FreeSpace {\nL64 param(\nL96 function Write-DiskRequirementLine {\nL97 param(\nL110 function Test-Administrator {\nL117 function Get-EnvironmentPathValue {\nL118 param([Parameter(Mandatory = $true)][ValidateSet('User', 'Machine')][string]$Scope)\nL134 function Refresh-Path {\nL149 function Prepend-ToPath {\nL150 param([Parameter(Mandatory = $true)][string]$PathToAdd)\nL168 function Invoke-Checked {\nL169 param(\nL191 function Start-RunBatch {\nL192 param([Parameter(Mandatory = $true)][string]$RepoRootPath)\nL205 function Ensure-Winget {\nL211 function Convert-ToVersionObject {\nL212 param([string]$Text)\nL229 function Get-VersionSortKey {\nL230 param([string]$Text)\nL240 function Get-PythonInfo {\nL241 param(\nL284 function Add-PythonCandidate {\nL285 param(\nL310 function Get-InstalledPythonCandidates {\nL378 function Resolve-BestInstalledPython {\nL379 param([string]$MinimumVersion)\nL393 function Test-CommandAvailable {\nL394 param(\nL414 function Get-VSWherePath {\nL427 function Resolve-VsInstallationPath {\nL428 param([Parameter(Mandatory = $true)][string]$VsWhereExe)\nL462 function Test-VSBuildToolsAvailable {\nL488 function Test-ScriptBlockResult {\nL489 param([scriptblock]$ScriptBlock)\nL503 function Set-UserEnvVar {\nL504 param(\nL513 function Set-MachineEnvVar {\nL514 param(\nL529 function Get-RequiredPythonMinimum {\nL530 param([Parameter(Mandatory = $true)][string]$RepoPath)\nL552 function Get-WingetExitCodeInfo {\nL553 param([int]$ExitCode)\nL590 function Format-WingetExitCode {\nL591 param([int]$ExitCode)\nL597 function Get-WingetReasonFromOutput {\nL598 param([AllowEmptyCollection()][object[]]$OutputLines)\nL637 function Invoke-WingetPackageLatest {\nL638 param(\nL739 function Get-WingetPythonFeatureCandidates {\nL772 function Install-PythonStandalone {\nL773 param(\nL824 function Ensure-CompatiblePython {\nL825 param(\nL919 function Ensure-OptionalBuildToolViaPython {\nL920 param(\nL953 function Test-NameResolution {\nL954 param([Parameter(Mandatory = $true)][string]$HostName)\nL966 function Invoke-VcpkgBootstrap {\nL967 param([Parameter(Mandatory = $true)][string]$Root)\nL1012 function Set-PathPrepended {\nL1013 param("
+    },
+    {
+      "path": "tools/python_cpp_call_tree_plan.py",
+      "language": "python",
+      "raw_tokens": 564,
+      "outline_tokens": 113,
+      "compression_percent": 20.0354609929078,
+      "item_count": 10,
+      "omitted_items_lower_bound": 0,
+      "fallback_required": true,
+      "verdict": "lossy_needs_fallback",
+      "outline": "file_outline_lab\npath: tools/python_cpp_call_tree_plan.py\nlanguage: python\nlines: 80\nitems: 10\nfallback_required: true\nfallback_reason: outline_is_lossy\nL14 from __future__ import annotations\nL16 import argparse\nL17 import ast\nL18 import re\nL19 import sys\nL20 from dataclasses import dataclass\nL21 from pathlib import Path\nL22 from typing import Iterable\nL28 import c_core as _cc\nL50 def _existing_default_files(root: Path = _REPO_ROOT) -> list[str]:"
+    }
+  ],
+  "verdict": "pass_shadow_only"
+}
