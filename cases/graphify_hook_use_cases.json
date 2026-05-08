@@ -1,0 +1,258 @@
+[
+  {
+    "name": "codex_context_pack_broad_discovery",
+    "repo": "codex",
+    "family": "broad_discovery",
+    "prompt": "Find where Codex builds and injects context packs into fresh turns and spawn_agent prompts.",
+    "required_paths": [
+      "codex-rs/context-pack/src/lib.rs",
+      "codex-rs/core/src/session/first_moves.rs",
+      "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs"
+    ],
+    "patterns": [
+      "render_graphify_scout_pack",
+      "first_moves_context_for_fresh_turn",
+      "prepend_context_pack_to_message"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "codex_how_does_fresh_turn_context_pack",
+    "repo": "codex",
+    "family": "how_does",
+    "prompt": "How does the fresh turn context pack routing work with first_moves and Graphify scout?",
+    "required_paths": [
+      "codex-rs/context-pack/src/lib.rs",
+      "codex-rs/core/src/session/first_moves.rs",
+      "codex-rs/core/src/session/turn.rs"
+    ],
+    "patterns": [
+      "first_moves_context_for_fresh_turn",
+      "render_graphify_scout_pack",
+      "fresh turn"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "codex_multi_agent_policy_explanation",
+    "repo": "codex",
+    "family": "workflow_module",
+    "prompt": "Show the MultiAgentV2 explorer scout policy around SCOUT_EVIDENCE and reject_unscouted_exploration_spawn.",
+    "required_paths": [
+      "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs",
+      "codex-rs/agent-policy/src/lib.rs",
+      "codex-rs/core/src/tools/handlers/multi_agents_tests.rs"
+    ],
+    "patterns": [
+      "reject_unscouted_exploration_spawn",
+      "evaluate_spawn_policy",
+      "SCOUT_EVIDENCE"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "serial_dead_cpp_audit_tools_discovery",
+    "repo": "Serial_to_Google_Doc_topdown",
+    "family": "broad_discovery",
+    "prompt": "Find three audit tools in this repo that look for dead C++ facades. Output path: one-line summary.",
+    "required_paths": [
+      "tools/dead_cpp_facade_python_audit.py",
+      "tools/dead_cpp_helper_audit.py",
+      "tools/remove_dead_cpp_facades.py"
+    ],
+    "patterns": [
+      "dead_cpp_facade_python_audit",
+      "dead_cpp_helper_audit",
+      "remove_dead_cpp_facades"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "codex_symbol_code_search",
+    "repo": "codex",
+    "family": "code_search",
+    "prompt": "Search code for ContextPackRequest, render_graphify_scout_pack, and prepend_context_pack_to_message usages, then identify the smallest files to inspect next.",
+    "required_paths": [
+      "codex-rs/context-pack/src/lib.rs",
+      "codex-rs/core/src/session/first_moves.rs",
+      "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs"
+    ],
+    "patterns": [
+      "ContextPackRequest",
+      "render_graphify_scout_pack",
+      "prepend_context_pack_to_message"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "use"
+  },
+  {
+    "name": "codex_policy_code_search",
+    "repo": "codex",
+    "family": "code_search",
+    "prompt": "Search for reject_unscouted_exploration_spawn and SCOUT_EVIDENCE to understand policy checks and tests around explorer agents.",
+    "required_paths": [
+      "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs",
+      "codex-rs/agent-policy/src/lib.rs",
+      "codex-rs/core/src/tools/handlers/multi_agents_tests.rs"
+    ],
+    "patterns": [
+      "reject_unscouted_exploration_spawn",
+      "SCOUT_EVIDENCE",
+      "evaluate_spawn_policy"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "use"
+  },
+  {
+    "name": "claude_hook_exact_basename",
+    "repo": "claude_hook",
+    "family": "exact_path",
+    "prompt": "summarise graphify_scout_hook.py",
+    "required_paths": [
+      "graphify_scout_hook.py"
+    ],
+    "patterns": [
+      "graphify_scout_hook"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "codex_exact_relative_path",
+    "repo": "codex",
+    "family": "exact_path",
+    "prompt": "What does codex-rs/context-pack/src/lib.rs do for SCOUT_EVIDENCE?",
+    "required_paths": [
+      "codex-rs/context-pack/src/lib.rs"
+    ],
+    "patterns": [
+      "SCOUT_EVIDENCE",
+      "render_graphify_scout_pack"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "serial_duplicate_basename_exact",
+    "repo": "Serial_to_Google_Doc_topdown",
+    "family": "exact_path",
+    "prompt": "What does pipeline_runner.cpp do?",
+    "required_paths": [
+      "core/pipeline_runner.cpp",
+      "src/pipeline_runner.cpp"
+    ],
+    "patterns": [
+      "pipeline_runner.cpp"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "codex_missing_named_file_fallback",
+    "repo": "codex",
+    "family": "missing_file_fallback",
+    "prompt": "Fix imaginary_context_pack.rs so context pack routing handles Graphify scout evidence.",
+    "required_paths": [
+      "codex-rs/context-pack/src/lib.rs"
+    ],
+    "patterns": [
+      "context pack",
+      "graphify scout"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "short_continuation_negative",
+    "repo": "context-reducer-lab",
+    "family": "negative",
+    "prompt": "go on",
+    "required_paths": [],
+    "patterns": [],
+    "expected_graphify": "skip",
+    "expected_search": "skip"
+  },
+  {
+    "name": "chitchat_negative",
+    "repo": "context-reducer-lab",
+    "family": "negative",
+    "prompt": "thanks",
+    "required_paths": [],
+    "patterns": [],
+    "expected_graphify": "skip",
+    "expected_search": "skip"
+  },
+  {
+    "name": "substring_contest_negative",
+    "repo": "codex",
+    "family": "negative",
+    "prompt": "The context contest pack result was inconclusive.",
+    "required_paths": [],
+    "patterns": [],
+    "expected_graphify": "skip",
+    "expected_search": "skip"
+  },
+  {
+    "name": "existing_scout_negative",
+    "repo": "codex",
+    "family": "negative",
+    "prompt": "SCOUT_EVIDENCE:\n- codex-rs/context-pack/src/lib.rs\n\nFind context pack routing files.",
+    "required_paths": [],
+    "patterns": [],
+    "expected_graphify": "skip",
+    "expected_search": "skip"
+  },
+  {
+    "name": "docs_report_negative",
+    "repo": "codex",
+    "family": "negative",
+    "prompt": "Summarize the Serena and Graphify token-saving docs and compare the reports.",
+    "required_paths": [],
+    "patterns": [
+      "Serena",
+      "Graphify"
+    ],
+    "expected_graphify": "skip",
+    "expected_search": "skip"
+  },
+  {
+    "name": "broad_common_search_negative",
+    "repo": "codex",
+    "family": "negative",
+    "prompt": "Search broadly for config and summarize where the term appears in Codex.",
+    "required_paths": [],
+    "patterns": [
+      "config"
+    ],
+    "expected_graphify": "skip",
+    "expected_search": "skip"
+  },
+  {
+    "name": "bare_symbol_negative",
+    "repo": "Serial_to_Google_Doc_topdown",
+    "family": "negative",
+    "prompt": "run_pipeline_kernel_mode",
+    "required_paths": [],
+    "patterns": [
+      "run_pipeline_kernel_mode"
+    ],
+    "expected_graphify": "skip",
+    "expected_search": "skip"
+  },
+  {
+    "name": "weak_verb_single_symbol_negative",
+    "repo": "Serial_to_Google_Doc_topdown",
+    "family": "negative",
+    "prompt": "tell me about run_pipeline_kernel_mode",
+    "required_paths": [],
+    "patterns": [
+      "run_pipeline_kernel_mode"
+    ],
+    "expected_graphify": "skip",
+    "expected_search": "skip"
+  }
+]

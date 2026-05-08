@@ -32,6 +32,8 @@ full logs.
   process, first-moves, repo-map, artifact, and strategy candidates.
 - `op_compare` compares current raw operations, current Codex-like operations,
   and lab alternatives on the same cases.
+- `serena_compare` compares real Serena symbol/search probes against
+  `graphify_scout`, `first_moves`, raw `rg`, and `search_text`.
 - `context_pack_compare` replays sanitized Codex session shapes to evaluate
   context-pack prompt modifiers.
 - `context_pack_prompt` generates a live repo-local context pack for canary
@@ -48,6 +50,7 @@ Common commands:
 cargo test --release -j 1
 cargo run --release --bin run_suite -- --help
 cargo run --release --bin op_compare -- --help
+cargo run --release --bin serena_compare -- --help
 cargo run --release --bin context_pack_compare -- --help
 cargo run --release --bin context_pack_prompt -- --help
 ```
@@ -114,6 +117,11 @@ The most useful committed evidence files are:
   results that justified direct promotion of `graphify_scout_pack`.
 - `reports/codex-context-pack-compare-2026-05-08.md`: sanitized aggregate replay
   results for context-pack variants.
+- `reports/serena-install-benchmark-decision-2026-05-08.md`: local Serena
+  install, symbol/search benchmark, and the decision not to promote Serena into
+  Codex by default.
+- `reports/serena-compare-2026-05-08.md`: detailed Serena vs graphify,
+  first-moves, raw `rg`, and `search_text` benchmark records.
 
 Do not commit raw `~/.codex/sessions` data, local prompt text, private session
 paths, `.first_moves.db`, large report subdirectories, JSONL logs, or raw DAB

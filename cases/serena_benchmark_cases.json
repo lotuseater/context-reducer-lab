@@ -1,0 +1,187 @@
+[
+  {
+    "name": "codex_context_pack_symbol_refs",
+    "repo": "codex",
+    "prompt": "Find where Codex builds and injects context packs into fresh turns and spawn_agent prompts. Inspect render_graphify_scout_pack, first_moves_context_for_fresh_turn, and prepend_context_pack_to_message.",
+    "required_paths": [
+      "codex-rs/context-pack/src/lib.rs",
+      "codex-rs/core/src/session/first_moves.rs",
+      "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs"
+    ],
+    "patterns": [
+      "render_graphify_scout_pack",
+      "first_moves_context_for_fresh_turn",
+      "prepend_context_pack_to_message",
+      "ContextPackRequest"
+    ],
+    "expected_serena": "use",
+    "expected_serena_search": "use"
+  },
+  {
+    "name": "codex_multi_agent_policy_refs",
+    "repo": "codex",
+    "prompt": "Trace the MultiAgentV2 spawn policy that requires scout evidence for explorer agents, including reject_unscouted_exploration_spawn and evaluate_spawn_policy.",
+    "required_paths": [
+      "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs",
+      "codex-rs/agent-policy/src/lib.rs",
+      "codex-rs/core/src/tools/handlers/multi_agents_tests.rs"
+    ],
+    "patterns": [
+      "reject_unscouted_exploration_spawn",
+      "evaluate_spawn_policy",
+      "SCOUT_EVIDENCE",
+      "explorer"
+    ],
+    "expected_serena": "use",
+    "expected_serena_search": "use"
+  },
+  {
+    "name": "serena_python_symbol_tools",
+    "repo": "serena",
+    "prompt": "Study Serena's Python symbol tools and tests for get_symbols_overview, find_symbol, and find_referencing_symbols so a benchmark probe can reuse the correct API.",
+    "required_paths": [
+      "src/serena/tools/symbol_tools.py",
+      "src/serena/agent.py",
+      "test/serena/test_serena_agent.py",
+      "src/serena/mcp.py"
+    ],
+    "patterns": [
+      "GetSymbolsOverviewTool",
+      "FindSymbolTool",
+      "FindReferencingSymbolsTool",
+      "SerenaAgent"
+    ],
+    "expected_serena": "use",
+    "expected_serena_search": "use"
+  },
+  {
+    "name": "context_lab_renderer_symbol_refs",
+    "repo": "context-reducer-lab",
+    "prompt": "Inspect the context-reducer lab renderers for graphify_scout_pack, serena_symbol_pack, and hybrid_turn_pack and their tests.",
+    "required_paths": [
+      "src/context_pack.rs",
+      "src/bin/context_pack_compare.rs"
+    ],
+    "patterns": [
+      "render_graphify_scout_pack",
+      "render_serena_symbol_pack",
+      "render_hybrid_turn_pack"
+    ],
+    "expected_serena": "use",
+    "expected_serena_search": "use"
+  },
+  {
+    "name": "codex_docs_report_negative",
+    "repo": "codex",
+    "prompt": "Summarize the Serena and Graphify token-saving docs and compare them to the context pack canary report.",
+    "required_paths": [
+      "docs/token-saving-tools/serena.md",
+      "docs/token-saving-tools/graphify.md",
+      "docs/token-saving-tools/repo-context-scout-shadow-2026-05-07.md"
+    ],
+    "patterns": [
+      "Serena",
+      "Graphify",
+      "token-saving"
+    ],
+    "expected_serena": "skip",
+    "expected_serena_search": "skip"
+  },
+  {
+    "name": "codex_exact_file_negative",
+    "repo": "codex",
+    "prompt": "Read only codex-rs/context-pack/src/lib.rs and explain how render_graphify_scout_pack formats SCOUT_EVIDENCE.",
+    "required_paths": [
+      "codex-rs/context-pack/src/lib.rs"
+    ],
+    "patterns": [
+      "render_graphify_scout_pack",
+      "SCOUT_EVIDENCE"
+    ],
+    "expected_serena": "skip",
+    "expected_serena_search": "skip"
+  },
+  {
+    "name": "codex_bootstrap_script_negative",
+    "repo": "codex",
+    "prompt": "Inspect the Windows build script behavior in scripts/build-local-codex.ps1 and the local verification policy docs.",
+    "required_paths": [
+      "scripts/build-local-codex.ps1",
+      "docs/local-change-verification-policy.md"
+    ],
+    "patterns": [
+      "build-local-codex",
+      "FastRelease",
+      "LowMemRelease"
+    ],
+    "expected_serena": "skip",
+    "expected_serena_search": "skip"
+  },
+  {
+    "name": "short_continuation_negative",
+    "repo": "context-reducer-lab",
+    "prompt": "go on",
+    "required_paths": [],
+    "patterns": [],
+    "expected_serena": "skip",
+    "expected_serena_search": "skip"
+  },
+  {
+    "name": "codex_symbol_code_search",
+    "repo": "codex",
+    "prompt": "Search code for ContextPackRequest, render_graphify_scout_pack, and prepend_context_pack_to_message usages, then identify the smallest files to inspect next.",
+    "required_paths": [
+      "codex-rs/context-pack/src/lib.rs",
+      "codex-rs/core/src/session/first_moves.rs",
+      "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs"
+    ],
+    "patterns": [
+      "ContextPackRequest",
+      "render_graphify_scout_pack",
+      "prepend_context_pack_to_message"
+    ],
+    "expected_serena": "skip",
+    "expected_serena_search": "use"
+  },
+  {
+    "name": "codex_policy_code_search",
+    "repo": "codex",
+    "prompt": "Search for reject_unscouted_exploration_spawn and SCOUT_EVIDENCE to understand the policy checks and tests around explorer agents.",
+    "required_paths": [
+      "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs",
+      "codex-rs/agent-policy/src/lib.rs",
+      "codex-rs/core/src/tools/handlers/multi_agents_tests.rs"
+    ],
+    "patterns": [
+      "reject_unscouted_exploration_spawn",
+      "SCOUT_EVIDENCE",
+      "first_moves_evidence"
+    ],
+    "expected_serena": "skip",
+    "expected_serena_search": "use"
+  },
+  {
+    "name": "codex_broad_common_search_negative",
+    "repo": "codex",
+    "prompt": "Search broadly for config and summarize where the term appears in Codex.",
+    "required_paths": [],
+    "patterns": [
+      "config"
+    ],
+    "expected_serena": "skip",
+    "expected_serena_search": "skip"
+  },
+  {
+    "name": "docs_text_search_negative",
+    "repo": "codex",
+    "prompt": "Search token-saving docs for Serena mentions and summarize the prose.",
+    "required_paths": [
+      "docs/token-saving-tools/serena.md"
+    ],
+    "patterns": [
+      "Serena"
+    ],
+    "expected_serena": "skip",
+    "expected_serena_search": "skip"
+  }
+]
