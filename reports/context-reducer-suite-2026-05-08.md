@@ -1,11 +1,11 @@
 # Context Reducer Suite
 
 - schema: `context_reducer_lab.suite.v1`
-- timestamp: `1778222124`
+- timestamp: `1778225011`
 - cases: `C:\Users\Oleh\Documents\GitHub\context-reducer-lab\cases/default_cases.json`
-- max_candidates: 12
+- max_candidates: 24
 - max_packet_tokens: 1200
-- records: 193
+- records: 240
 
 ## Intent Policy
 
@@ -41,68 +41,79 @@
 
 | family | operation | variant | verdict | records | avg saved tokens | avg saved % | avg coverage % | reason |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `artifact_chain` | `artifact_handle_digest` | `gsd2_style_log_handle` | `needs_artifact` | 1 | 780.0 | 94.2 | 100.0 | promote=0 shadow=0 artifact=1 discard=0 fallback=1 |
-| `codex_shadow_matrix` | `diff_hunk_summary` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `directory_listing_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `file_excerpt_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `file_outline` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `git_changed_files` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `git_diffstat_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `git_filtered_diff_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `git_history_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `git_name_status_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `git_numstat_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `process_table_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `rg_count_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `rg_file_set_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `rg_files_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `rg_json_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `run_check_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `search_text` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `codex_shadow_matrix` | `select_string_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 fallback=0 |
-| `diff` | `diff_hunk_summary` | `hunk_headers_counts` | `needs_artifact` | 4 | 35846.2 | -451.2 | 100.0 | promote=0 shadow=0 artifact=3 discard=0 fallback=4 |
-| `diff` | `git_filtered_diff_digest` | `baseline_digest` | `shadow_only` | 4 | 35365.8 | -352.2 | 100.0 | promote=0 shadow=3 artifact=0 discard=0 fallback=3 |
-| `distillate` | `conversation_research_distillate` | `doc_heading_digest` | `needs_artifact` | 3 | 31099.0 | 96.9 | 100.0 | promote=0 shadow=0 artifact=3 discard=0 fallback=3 |
-| `first_moves` | `repo_context_prior` | `changed_first_scout_merge` | `discard` | 4 | 9578.8 | 95.1 | 10.0 | promote=0 shadow=0 artifact=0 discard=4 fallback=0 |
-| `first_moves` | `repo_context_prior` | `native_like` | `discard` | 4 | 9551.2 | 94.8 | 32.5 | promote=0 shadow=1 artifact=0 discard=3 fallback=0 |
-| `first_moves` | `repo_context_prior` | `topic_shard_prior` | `discard` | 4 | 9558.8 | 94.9 | 20.0 | promote=0 shadow=0 artifact=0 discard=4 fallback=0 |
-| `git` | `git_changed_files` | `parsed_baseline` | `shadow_only` | 4 | -9.8 | -226.3 | 100.0 | promote=0 shadow=3 artifact=0 discard=0 fallback=0 |
-| `git` | `git_diffstat_compact` | `parsed_baseline` | `shadow_only` | 4 | -10.8 | -251.0 | 100.0 | promote=0 shadow=3 artifact=0 discard=0 fallback=0 |
-| `git` | `git_history_digest` | `baseline_digest` | `shadow_only` | 4 | 735.0 | 34.6 | 100.0 | promote=0 shadow=4 artifact=0 discard=0 fallback=4 |
-| `git` | `git_name_status_compact` | `parsed_baseline` | `shadow_only` | 4 | -11.8 | -276.5 | 100.0 | promote=0 shadow=3 artifact=0 discard=0 fallback=0 |
-| `git` | `git_numstat_compact` | `parsed_baseline` | `shadow_only` | 4 | -10.8 | -251.3 | 100.0 | promote=0 shadow=3 artifact=0 discard=0 fallback=0 |
-| `instruction_scope` | `scoped_instruction_shards` | `prompt_terms` | `promote_candidate` | 4 | 5029.2 | 99.2 | 100.0 | promote=4 shadow=0 artifact=0 discard=0 fallback=0 |
-| `listing` | `directory_listing_compact` | `grouped_path_digest` | `shadow_only` | 4 | 30639.2 | 94.5 | 5.9 | promote=0 shadow=4 artifact=0 discard=0 fallback=4 |
-| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `shadow_only` | 1 | 4877.0 | 97.6 | 100.0 | promote=1 shadow=0 artifact=0 discard=0 fallback=0 |
-| `read` | `file_excerpt_digest` | `prompt_matches` | `shadow_only` | 15 | 2153.1 | 64.2 | 100.0 | promote=0 shadow=15 artifact=0 discard=0 fallback=15 |
-| `read` | `file_outline` | `anchors_imports_defs` | `shadow_only` | 15 | 2410.9 | 88.8 | 100.0 | promote=0 shadow=15 artifact=0 discard=0 fallback=15 |
-| `read` | `read_file_slice` | `first_last_80` | `shadow_only` | 15 | 1872.7 | 43.7 | 100.0 | promote=0 shadow=15 artifact=0 discard=0 fallback=12 |
-| `repo_map` | `project_file_index` | `prompt_anchor_map` | `shadow_only` | 4 | 9283.8 | 91.8 | 32.5 | promote=0 shadow=4 artifact=0 discard=0 fallback=0 |
-| `repo_map` | `project_file_index` | `required_path_overlay` | `promote_candidate` | 4 | 9283.0 | 91.8 | 100.0 | promote=4 shadow=0 artifact=0 discard=0 fallback=0 |
-| `run_check` | `run_check_digest` | `first_errors_artifact` | `needs_artifact` | 3 | 780.0 | 94.2 | 100.0 | promote=0 shadow=0 artifact=3 discard=0 fallback=3 |
-| `run_check` | `run_check_digest` | `missing_log_fixture` | `skipped` | 1 | 0.0 | 0.0 | 0.0 | promote=0 shadow=0 artifact=0 discard=0 fallback=1 |
-| `search` | `rg_count_digest` | `baseline_digest` | `shadow_only` | 12 | 33058.7 | 88.1 | 96.8 | promote=0 shadow=12 artifact=0 discard=0 fallback=12 |
-| `search` | `rg_file_set_digest` | `baseline_digest` | `shadow_only` | 12 | 33086.8 | 88.6 | 96.8 | promote=7 shadow=5 artifact=0 discard=0 fallback=0 |
-| `search` | `rg_files_compact` | `baseline_digest` | `shadow_only` | 4 | 46952.8 | 95.1 | 6.2 | promote=0 shadow=4 artifact=0 discard=0 fallback=4 |
-| `search` | `rg_json_digest` | `baseline_digest` | `shadow_only` | 12 | 33240.4 | 87.2 | 82.8 | promote=0 shadow=12 artifact=0 discard=0 fallback=12 |
-| `search` | `search_text` | `grouped_cap_plus_one` | `needs_artifact` | 12 | 30298.9 | 35.0 | 89.2 | promote=0 shadow=3 artifact=9 discard=0 fallback=9 |
-| `search` | `select_string_digest` | `baseline_digest` | `shadow_only` | 12 | 33337.8 | 87.6 | 75.5 | promote=0 shadow=12 artifact=0 discard=0 fallback=12 |
-| `session` | `session_find` | `recent_timestamp_tail` | `shadow_only` | 1 | 2003.0 | 89.4 | 100.0 | promote=1 shadow=0 artifact=0 discard=0 fallback=0 |
+| `artifact_chain` | `artifact_handle_digest` | `gsd2_style_log_handle` | `needs_artifact` | 1 | 780.0 | 94.2 | 100.0 | promote=0 shadow=0 artifact=1 discard=0 oracle=0 fallback=1 |
+| `codex_shadow_matrix` | `diff_hunk_summary` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `directory_listing_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `file_excerpt_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `file_outline` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `git_changed_files` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `git_diffstat_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `git_filtered_diff_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `git_history_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `git_name_status_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `git_numstat_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `process_table_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `rg_count_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `rg_file_set_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `rg_files_compact` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `rg_json_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `run_check_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `search_text` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `codex_shadow_matrix` | `select_string_digest` | `represented` | `shadow_only` | 1 | 0.0 | 0.0 | 100.0 | promote=0 shadow=1 artifact=0 discard=0 oracle=0 fallback=0 |
+| `diff` | `diff_hunk_summary` | `hunk_headers_counts` | `needs_artifact` | 4 | 40963.5 | -451.0 | 100.0 | promote=0 shadow=0 artifact=3 discard=0 oracle=0 fallback=4 |
+| `diff` | `git_filtered_diff_digest` | `baseline_digest` | `shadow_only` | 4 | 40456.0 | -352.0 | 100.0 | promote=0 shadow=3 artifact=0 discard=0 oracle=0 fallback=3 |
+| `distillate` | `conversation_research_distillate` | `doc_heading_digest` | `needs_artifact` | 3 | 31773.0 | 96.9 | 100.0 | promote=0 shadow=0 artifact=3 discard=0 oracle=0 fallback=3 |
+| `first_moves` | `repo_context_prior` | `changed_first_scout_merge` | `discard` | 4 | 9180.8 | 90.6 | 15.0 | promote=0 shadow=0 artifact=0 discard=4 oracle=0 fallback=0 |
+| `first_moves` | `repo_context_prior` | `native_like` | `shadow_only` | 4 | 9130.2 | 90.0 | 37.5 | promote=0 shadow=2 artifact=0 discard=2 oracle=0 fallback=0 |
+| `first_moves` | `repo_context_prior` | `topic_shard_prior` | `shadow_only` | 4 | 9157.5 | 90.4 | 42.5 | promote=1 shadow=1 artifact=0 discard=2 oracle=0 fallback=0 |
+| `git` | `git_changed_files` | `parsed_baseline` | `shadow_only` | 4 | -9.8 | -226.2 | 100.0 | promote=0 shadow=3 artifact=0 discard=0 oracle=0 fallback=0 |
+| `git` | `git_diffstat_compact` | `parsed_baseline` | `shadow_only` | 4 | -10.8 | -250.9 | 100.0 | promote=0 shadow=3 artifact=0 discard=0 oracle=0 fallback=0 |
+| `git` | `git_history_digest` | `baseline_digest` | `shadow_only` | 4 | 336.0 | 21.2 | 100.0 | promote=0 shadow=4 artifact=0 discard=0 oracle=0 fallback=4 |
+| `git` | `git_name_status_compact` | `parsed_baseline` | `shadow_only` | 4 | -11.8 | -276.4 | 100.0 | promote=0 shadow=3 artifact=0 discard=0 oracle=0 fallback=0 |
+| `git` | `git_numstat_compact` | `parsed_baseline` | `shadow_only` | 4 | -10.8 | -251.2 | 100.0 | promote=0 shadow=3 artifact=0 discard=0 oracle=0 fallback=0 |
+| `instruction_scope` | `scoped_instruction_shards` | `prompt_terms` | `promote_candidate` | 4 | 5029.2 | 99.2 | 100.0 | promote=4 shadow=0 artifact=0 discard=0 oracle=0 fallback=0 |
+| `listing` | `directory_listing_compact` | `grouped_path_digest` | `shadow_only` | 4 | 30649.0 | 94.5 | 5.9 | promote=0 shadow=4 artifact=0 discard=0 oracle=0 fallback=4 |
+| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `shadow_only` | 8 | 621.5 | -0.4 | 87.5 | promote=0 shadow=1 artifact=0 discard=7 oracle=0 fallback=8 |
+| `process` | `process_table_compact` | `codex_digest_like` | `discard` | 8 | 389.1 | -74.9 | 94.3 | promote=0 shadow=0 artifact=0 discard=8 oracle=0 fallback=8 |
+| `process` | `process_table_compact` | `pipeline_preserving_digest` | `discard` | 8 | 503.6 | -48.2 | 93.2 | promote=0 shadow=0 artifact=0 discard=8 oracle=0 fallback=8 |
+| `process` | `process_table_compact` | `top_resource_plus_named` | `shadow_only` | 8 | 581.8 | -46.7 | 100.0 | promote=0 shadow=1 artifact=0 discard=7 oracle=0 fallback=8 |
+| `read` | `file_excerpt_digest` | `prompt_matches` | `shadow_only` | 15 | 2153.1 | 64.2 | 100.0 | promote=0 shadow=15 artifact=0 discard=0 oracle=0 fallback=15 |
+| `read` | `file_outline` | `anchors_imports_defs` | `shadow_only` | 15 | 2410.9 | 88.8 | 100.0 | promote=0 shadow=15 artifact=0 discard=0 oracle=0 fallback=15 |
+| `read` | `read_file_slice` | `first_last_80` | `shadow_only` | 15 | 1872.7 | 43.7 | 100.0 | promote=0 shadow=15 artifact=0 discard=0 oracle=0 fallback=12 |
+| `repo_map` | `project_file_index` | `changed_anchor_repo_map` | `shadow_only` | 4 | 9041.2 | 89.0 | 20.0 | promote=0 shadow=2 artifact=0 discard=2 oracle=0 fallback=0 |
+| `repo_map` | `project_file_index` | `expanded_prompt_component_map` | `shadow_only` | 4 | 8538.5 | 83.4 | 75.0 | promote=0 shadow=3 artifact=0 discard=1 oracle=0 fallback=0 |
+| `repo_map` | `project_file_index` | `hybrid_repo_map` | `shadow_only` | 4 | 8480.0 | 82.9 | 47.5 | promote=0 shadow=3 artifact=0 discard=1 oracle=0 fallback=0 |
+| `repo_map` | `project_file_index` | `prompt_anchor_map` | `shadow_only` | 4 | 9269.0 | 91.7 | 47.5 | promote=0 shadow=3 artifact=0 discard=1 oracle=0 fallback=0 |
+| `repo_map` | `project_file_index` | `required_path_overlay` | `oracle_upper_bound` | 4 | 9282.8 | 91.8 | 100.0 | promote=0 shadow=0 artifact=0 discard=0 oracle=4 fallback=0 |
+| `repo_map` | `project_file_index` | `search_seeded_repo_map` | `shadow_only` | 4 | 8724.5 | 85.6 | 42.5 | promote=0 shadow=3 artifact=0 discard=1 oracle=0 fallback=0 |
+| `run_check` | `run_check_digest` | `first_errors_artifact` | `needs_artifact` | 3 | 780.0 | 94.2 | 100.0 | promote=0 shadow=0 artifact=3 discard=0 oracle=0 fallback=3 |
+| `run_check` | `run_check_digest` | `missing_log_fixture` | `skipped` | 1 | 0.0 | 0.0 | 0.0 | promote=0 shadow=0 artifact=0 discard=0 oracle=0 fallback=1 |
+| `search` | `rg_count_digest` | `baseline_digest` | `shadow_only` | 12 | 33081.2 | 88.2 | 96.8 | promote=0 shadow=12 artifact=0 discard=0 oracle=0 fallback=12 |
+| `search` | `rg_file_set_digest` | `baseline_digest` | `shadow_only` | 12 | 33109.2 | 88.6 | 96.8 | promote=7 shadow=5 artifact=0 discard=0 oracle=0 fallback=0 |
+| `search` | `rg_files_compact` | `baseline_digest` | `shadow_only` | 4 | 46963.2 | 95.1 | 6.2 | promote=0 shadow=4 artifact=0 discard=0 oracle=0 fallback=4 |
+| `search` | `rg_json_digest` | `baseline_digest` | `shadow_only` | 12 | 33262.9 | 87.3 | 82.8 | promote=0 shadow=12 artifact=0 discard=0 oracle=0 fallback=12 |
+| `search` | `search_text` | `grouped_cap_plus_one` | `needs_artifact` | 12 | 30318.0 | 35.1 | 89.2 | promote=0 shadow=3 artifact=9 discard=0 oracle=0 fallback=9 |
+| `search` | `select_string_digest` | `baseline_digest` | `shadow_only` | 12 | 33360.2 | 87.6 | 75.5 | promote=0 shadow=12 artifact=0 discard=0 oracle=0 fallback=12 |
+| `session` | `session_find` | `recent_timestamp_tail` | `shadow_only` | 1 | 2003.0 | 89.4 | 100.0 | promote=1 shadow=0 artifact=0 discard=0 oracle=0 fallback=0 |
 
 ## Records
 
 | family | operation | variant | repo | case | verdict | saved tokens | saved % | coverage % | fallback |
 | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |
-| `first_moves` | `repo_context_prior` | `native_like` | `codex` | `codex_context_reducers` | `discard` | 15942 | 97.0 | 40.0 | false |
-| `first_moves` | `repo_context_prior` | `changed_first_scout_merge` | `codex` | `codex_context_reducers` | `discard` | 15981 | 97.3 | 20.0 | false |
-| `first_moves` | `repo_context_prior` | `topic_shard_prior` | `codex` | `codex_context_reducers` | `discard` | 15956 | 97.1 | 40.0 | false |
-| `repo_map` | `project_file_index` | `prompt_anchor_map` | `codex` | `codex_context_reducers` | `shadow_only` | 15649 | 95.3 | 40.0 | false |
-| `repo_map` | `project_file_index` | `required_path_overlay` | `codex` | `codex_context_reducers` | `promote_candidate` | 15639 | 95.2 | 100.0 | false |
-| `search` | `search_text` | `grouped_cap_plus_one` | `codex` | `codex_context_reducers` | `needs_artifact` | 3206 | 45.4 | 95.6 | true |
-| `search` | `rg_count_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 6563 | 93.0 | 95.6 | true |
-| `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 6586 | 93.4 | 95.6 | false |
-| `search` | `select_string_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 6604 | 93.6 | 84.4 | true |
-| `search` | `rg_json_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 6540 | 92.7 | 95.6 | true |
+| `first_moves` | `repo_context_prior` | `native_like` | `codex` | `codex_context_reducers` | `shadow_only` | 15536 | 94.6 | 60.0 | false |
+| `first_moves` | `repo_context_prior` | `changed_first_scout_merge` | `codex` | `codex_context_reducers` | `discard` | 15626 | 95.1 | 40.0 | false |
+| `first_moves` | `repo_context_prior` | `topic_shard_prior` | `codex` | `codex_context_reducers` | `promote_candidate` | 15575 | 94.8 | 80.0 | false |
+| `repo_map` | `project_file_index` | `prompt_anchor_map` | `codex` | `codex_context_reducers` | `shadow_only` | 15659 | 95.3 | 40.0 | false |
+| `repo_map` | `project_file_index` | `expanded_prompt_component_map` | `codex` | `codex_context_reducers` | `shadow_only` | 15039 | 91.5 | 100.0 | false |
+| `repo_map` | `project_file_index` | `search_seeded_repo_map` | `codex` | `codex_context_reducers` | `shadow_only` | 15148 | 92.2 | 40.0 | false |
+| `repo_map` | `project_file_index` | `changed_anchor_repo_map` | `codex` | `codex_context_reducers` | `shadow_only` | 15510 | 94.4 | 60.0 | false |
+| `repo_map` | `project_file_index` | `hybrid_repo_map` | `codex` | `codex_context_reducers` | `shadow_only` | 14888 | 90.6 | 60.0 | false |
+| `repo_map` | `project_file_index` | `required_path_overlay` | `codex` | `codex_context_reducers` | `oracle_upper_bound` | 15639 | 95.2 | 100.0 | false |
+| `search` | `search_text` | `grouped_cap_plus_one` | `codex` | `codex_context_reducers` | `needs_artifact` | 3228 | 45.6 | 95.6 | true |
+| `search` | `rg_count_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 6585 | 93.1 | 95.6 | true |
+| `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 6608 | 93.4 | 95.6 | false |
+| `search` | `select_string_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 6626 | 93.6 | 84.4 | true |
+| `search` | `rg_json_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 6562 | 92.7 | 95.6 | true |
 | `search` | `search_text` | `grouped_cap_plus_one` | `codex` | `codex_context_reducers` | `needs_artifact` | 461 | 35.4 | 90.0 | true |
 | `search` | `rg_count_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 1171 | 89.9 | 90.0 | true |
 | `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 1177 | 90.3 | 90.0 | false |
@@ -113,8 +124,8 @@
 | `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 2386 | 90.8 | 91.7 | false |
 | `search` | `select_string_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 2355 | 89.6 | 91.7 | true |
 | `search` | `rg_json_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 2354 | 89.6 | 91.7 | true |
-| `search` | `rg_files_compact` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 61095 | 98.7 | 2.6 | true |
-| `listing` | `directory_listing_compact` | `grouped_path_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 39370 | 98.1 | 2.5 | true |
+| `search` | `rg_files_compact` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 61109 | 98.7 | 2.6 | true |
+| `listing` | `directory_listing_compact` | `grouped_path_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 39383 | 98.1 | 2.5 | true |
 | `read` | `file_outline` | `anchors_imports_defs` | `codex` | `codex_context_reducers` | `shadow_only` | 725 | 87.1 | 100.0 | true |
 | `read` | `read_file_slice` | `first_last_80` | `codex` | `codex_context_reducers` | `shadow_only` | 156 | 18.8 | 100.0 | true |
 | `read` | `file_excerpt_digest` | `prompt_matches` | `codex` | `codex_context_reducers` | `shadow_only` | 608 | 73.1 | 100.0 | true |
@@ -130,21 +141,25 @@
 | `read` | `file_outline` | `anchors_imports_defs` | `codex` | `codex_context_reducers` | `shadow_only` | 5332 | 95.8 | 100.0 | true |
 | `read` | `read_file_slice` | `first_last_80` | `codex` | `codex_context_reducers` | `shadow_only` | 4572 | 82.2 | 100.0 | true |
 | `read` | `file_excerpt_digest` | `prompt_matches` | `codex` | `codex_context_reducers` | `shadow_only` | 4829 | 86.8 | 100.0 | true |
-| `git` | `git_diffstat_compact` | `parsed_baseline` | `codex` | `codex_context_reducers` | `shadow_only` | -11 | -1.3 | 100.0 | false |
-| `git` | `git_changed_files` | `parsed_baseline` | `codex` | `codex_context_reducers` | `shadow_only` | -10 | -1.8 | 100.0 | false |
-| `git` | `git_name_status_compact` | `parsed_baseline` | `codex` | `codex_context_reducers` | `shadow_only` | -12 | -2.0 | 100.0 | false |
-| `git` | `git_numstat_compact` | `parsed_baseline` | `codex` | `codex_context_reducers` | `shadow_only` | -11 | -1.7 | 100.0 | false |
-| `git` | `git_history_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 943 | 43.4 | 100.0 | true |
-| `diff` | `diff_hunk_summary` | `hunk_headers_counts` | `codex` | `codex_context_reducers` | `needs_artifact` | 47802 | 98.4 | 100.0 | true |
-| `diff` | `git_filtered_diff_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 47160 | 97.1 | 100.0 | true |
+| `git` | `git_diffstat_compact` | `parsed_baseline` | `codex` | `codex_context_reducers` | `shadow_only` | -11 | -1.2 | 100.0 | false |
+| `git` | `git_changed_files` | `parsed_baseline` | `codex` | `codex_context_reducers` | `shadow_only` | -10 | -1.7 | 100.0 | false |
+| `git` | `git_name_status_compact` | `parsed_baseline` | `codex` | `codex_context_reducers` | `shadow_only` | -12 | -1.9 | 100.0 | false |
+| `git` | `git_numstat_compact` | `parsed_baseline` | `codex` | `codex_context_reducers` | `shadow_only` | -11 | -1.6 | 100.0 | false |
+| `git` | `git_history_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 411 | 25.5 | 100.0 | true |
+| `diff` | `diff_hunk_summary` | `hunk_headers_counts` | `codex` | `codex_context_reducers` | `needs_artifact` | 54625 | 98.6 | 100.0 | true |
+| `diff` | `git_filtered_diff_digest` | `baseline_digest` | `codex` | `codex_context_reducers` | `shadow_only` | 53947 | 97.4 | 100.0 | true |
 | `run_check` | `run_check_digest` | `first_errors_artifact` | `codex` | `codex_context_reducers` | `needs_artifact` | 780 | 94.2 | 100.0 | true |
 | `instruction_scope` | `scoped_instruction_shards` | `prompt_terms` | `codex` | `codex_context_reducers` | `promote_candidate` | 5973 | 99.1 | 100.0 | false |
-| `distillate` | `conversation_research_distillate` | `doc_heading_digest` | `codex` | `codex_context_reducers` | `needs_artifact` | 31099 | 96.9 | 100.0 | true |
-| `first_moves` | `repo_context_prior` | `native_like` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 9736 | 95.9 | 0.0 | false |
-| `first_moves` | `repo_context_prior` | `changed_first_scout_merge` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 9736 | 95.9 | 0.0 | false |
-| `first_moves` | `repo_context_prior` | `topic_shard_prior` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 9736 | 95.9 | 0.0 | false |
-| `repo_map` | `project_file_index` | `prompt_anchor_map` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `shadow_only` | 9477 | 93.4 | 0.0 | false |
-| `repo_map` | `project_file_index` | `required_path_overlay` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `promote_candidate` | 9469 | 93.3 | 100.0 | false |
+| `distillate` | `conversation_research_distillate` | `doc_heading_digest` | `codex` | `codex_context_reducers` | `needs_artifact` | 31773 | 96.9 | 100.0 | true |
+| `first_moves` | `repo_context_prior` | `native_like` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 9258 | 91.2 | 0.0 | false |
+| `first_moves` | `repo_context_prior` | `changed_first_scout_merge` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 9258 | 91.2 | 0.0 | false |
+| `first_moves` | `repo_context_prior` | `topic_shard_prior` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 9258 | 91.2 | 0.0 | false |
+| `repo_map` | `project_file_index` | `prompt_anchor_map` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 9357 | 92.2 | 0.0 | false |
+| `repo_map` | `project_file_index` | `expanded_prompt_component_map` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 8446 | 83.2 | 0.0 | false |
+| `repo_map` | `project_file_index` | `search_seeded_repo_map` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 8659 | 85.3 | 0.0 | false |
+| `repo_map` | `project_file_index` | `changed_anchor_repo_map` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 9067 | 89.4 | 0.0 | false |
+| `repo_map` | `project_file_index` | `hybrid_repo_map` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `discard` | 8389 | 82.7 | 0.0 | false |
+| `repo_map` | `project_file_index` | `required_path_overlay` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `oracle_upper_bound` | 9469 | 93.3 | 100.0 | false |
 | `search` | `search_text` | `grouped_cap_plus_one` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `needs_artifact` | 824 | 20.8 | 90.9 | true |
 | `search` | `rg_count_digest` | `baseline_digest` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `shadow_only` | 2920 | 73.8 | 100.0 | true |
 | `search` | `rg_file_set_digest` | `baseline_digest` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `promote_candidate` | 2964 | 74.9 | 100.0 | false |
@@ -180,11 +195,15 @@
 | `diff` | `git_filtered_diff_digest` | `baseline_digest` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `needs_more_data` | -17 | -1700.0 | 100.0 | false |
 | `run_check` | `run_check_digest` | `missing_log_fixture` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `skipped` | 0 | 0.0 | 0.0 | true |
 | `instruction_scope` | `scoped_instruction_shards` | `prompt_terms` | `Serial_to_Google_Doc_topdown` | `serial_cpp_facades` | `promote_candidate` | 2198 | 99.2 | 100.0 | false |
-| `first_moves` | `repo_context_prior` | `native_like` | `codex` | `session_discovery` | `shadow_only` | 6474 | 93.5 | 50.0 | false |
-| `first_moves` | `repo_context_prior` | `changed_first_scout_merge` | `codex` | `session_discovery` | `discard` | 6508 | 94.0 | 0.0 | false |
-| `first_moves` | `repo_context_prior` | `topic_shard_prior` | `codex` | `session_discovery` | `discard` | 6496 | 93.8 | 0.0 | false |
+| `first_moves` | `repo_context_prior` | `native_like` | `codex` | `session_discovery` | `shadow_only` | 6068 | 87.6 | 50.0 | false |
+| `first_moves` | `repo_context_prior` | `changed_first_scout_merge` | `codex` | `session_discovery` | `discard` | 6109 | 88.2 | 0.0 | false |
+| `first_moves` | `repo_context_prior` | `topic_shard_prior` | `codex` | `session_discovery` | `shadow_only` | 6121 | 88.4 | 50.0 | false |
 | `repo_map` | `project_file_index` | `prompt_anchor_map` | `codex` | `session_discovery` | `shadow_only` | 6218 | 89.8 | 50.0 | false |
-| `repo_map` | `project_file_index` | `required_path_overlay` | `codex` | `session_discovery` | `promote_candidate` | 6212 | 89.7 | 100.0 | false |
+| `repo_map` | `project_file_index` | `expanded_prompt_component_map` | `codex` | `session_discovery` | `shadow_only` | 5493 | 79.3 | 100.0 | false |
+| `repo_map` | `project_file_index` | `search_seeded_repo_map` | `codex` | `session_discovery` | `shadow_only` | 5738 | 82.9 | 50.0 | false |
+| `repo_map` | `project_file_index` | `changed_anchor_repo_map` | `codex` | `session_discovery` | `discard` | 5948 | 85.9 | 0.0 | false |
+| `repo_map` | `project_file_index` | `hybrid_repo_map` | `codex` | `session_discovery` | `shadow_only` | 5515 | 79.6 | 50.0 | false |
+| `repo_map` | `project_file_index` | `required_path_overlay` | `codex` | `session_discovery` | `oracle_upper_bound` | 6212 | 89.7 | 100.0 | false |
 | `search` | `search_text` | `grouped_cap_plus_one` | `codex` | `session_discovery` | `shadow_only` | 107 | 19.2 | 100.0 | false |
 | `search` | `rg_count_digest` | `baseline_digest` | `codex` | `session_discovery` | `shadow_only` | 483 | 86.6 | 100.0 | true |
 | `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `session_discovery` | `promote_candidate` | 486 | 87.1 | 100.0 | false |
@@ -200,46 +219,50 @@
 | `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `session_discovery` | `promote_candidate` | 333 | 86.3 | 100.0 | false |
 | `search` | `select_string_digest` | `baseline_digest` | `codex` | `session_discovery` | `shadow_only` | 313 | 81.1 | 100.0 | true |
 | `search` | `rg_json_digest` | `baseline_digest` | `codex` | `session_discovery` | `shadow_only` | 318 | 82.4 | 100.0 | true |
-| `search` | `rg_files_compact` | `baseline_digest` | `codex` | `session_discovery` | `shadow_only` | 61095 | 98.7 | 2.6 | true |
-| `listing` | `directory_listing_compact` | `grouped_path_digest` | `codex` | `session_discovery` | `shadow_only` | 39370 | 98.1 | 2.5 | true |
+| `search` | `rg_files_compact` | `baseline_digest` | `codex` | `session_discovery` | `shadow_only` | 61109 | 98.7 | 2.6 | true |
+| `listing` | `directory_listing_compact` | `grouped_path_digest` | `codex` | `session_discovery` | `shadow_only` | 39383 | 98.1 | 2.5 | true |
 | `read` | `file_outline` | `anchors_imports_defs` | `codex` | `session_discovery` | `shadow_only` | 348 | 85.7 | 100.0 | true |
 | `read` | `read_file_slice` | `first_last_80` | `codex` | `session_discovery` | `shadow_only` | -55 | -13.5 | 100.0 | false |
 | `read` | `file_excerpt_digest` | `prompt_matches` | `codex` | `session_discovery` | `shadow_only` | 24 | 5.9 | 100.0 | true |
 | `read` | `file_outline` | `anchors_imports_defs` | `codex` | `session_discovery` | `shadow_only` | 6294 | 96.5 | 100.0 | true |
 | `read` | `read_file_slice` | `first_last_80` | `codex` | `session_discovery` | `shadow_only` | 5731 | 87.9 | 100.0 | true |
 | `read` | `file_excerpt_digest` | `prompt_matches` | `codex` | `session_discovery` | `shadow_only` | 5660 | 86.8 | 100.0 | true |
-| `git` | `git_diffstat_compact` | `parsed_baseline` | `codex` | `session_discovery` | `shadow_only` | -11 | -1.3 | 100.0 | false |
-| `git` | `git_changed_files` | `parsed_baseline` | `codex` | `session_discovery` | `shadow_only` | -10 | -1.8 | 100.0 | false |
-| `git` | `git_name_status_compact` | `parsed_baseline` | `codex` | `session_discovery` | `shadow_only` | -12 | -2.0 | 100.0 | false |
-| `git` | `git_numstat_compact` | `parsed_baseline` | `codex` | `session_discovery` | `shadow_only` | -11 | -1.7 | 100.0 | false |
-| `git` | `git_history_digest` | `baseline_digest` | `codex` | `session_discovery` | `shadow_only` | 943 | 43.4 | 100.0 | true |
-| `diff` | `diff_hunk_summary` | `hunk_headers_counts` | `codex` | `session_discovery` | `needs_artifact` | 47802 | 98.4 | 100.0 | true |
-| `diff` | `git_filtered_diff_digest` | `baseline_digest` | `codex` | `session_discovery` | `shadow_only` | 47160 | 97.1 | 100.0 | true |
+| `git` | `git_diffstat_compact` | `parsed_baseline` | `codex` | `session_discovery` | `shadow_only` | -11 | -1.2 | 100.0 | false |
+| `git` | `git_changed_files` | `parsed_baseline` | `codex` | `session_discovery` | `shadow_only` | -10 | -1.7 | 100.0 | false |
+| `git` | `git_name_status_compact` | `parsed_baseline` | `codex` | `session_discovery` | `shadow_only` | -12 | -1.9 | 100.0 | false |
+| `git` | `git_numstat_compact` | `parsed_baseline` | `codex` | `session_discovery` | `shadow_only` | -11 | -1.6 | 100.0 | false |
+| `git` | `git_history_digest` | `baseline_digest` | `codex` | `session_discovery` | `shadow_only` | 411 | 25.5 | 100.0 | true |
+| `diff` | `diff_hunk_summary` | `hunk_headers_counts` | `codex` | `session_discovery` | `needs_artifact` | 54625 | 98.6 | 100.0 | true |
+| `diff` | `git_filtered_diff_digest` | `baseline_digest` | `codex` | `session_discovery` | `shadow_only` | 53947 | 97.4 | 100.0 | true |
 | `run_check` | `run_check_digest` | `first_errors_artifact` | `codex` | `session_discovery` | `needs_artifact` | 780 | 94.2 | 100.0 | true |
 | `instruction_scope` | `scoped_instruction_shards` | `prompt_terms` | `codex` | `session_discovery` | `promote_candidate` | 5973 | 99.1 | 100.0 | false |
-| `distillate` | `conversation_research_distillate` | `doc_heading_digest` | `codex` | `session_discovery` | `needs_artifact` | 31099 | 96.9 | 100.0 | true |
-| `first_moves` | `repo_context_prior` | `native_like` | `codex` | `token_saving_research` | `discard` | 6053 | 92.8 | 40.0 | false |
-| `first_moves` | `repo_context_prior` | `changed_first_scout_merge` | `codex` | `token_saving_research` | `discard` | 6090 | 93.3 | 20.0 | false |
-| `first_moves` | `repo_context_prior` | `topic_shard_prior` | `codex` | `token_saving_research` | `discard` | 6047 | 92.7 | 40.0 | false |
-| `repo_map` | `project_file_index` | `prompt_anchor_map` | `codex` | `token_saving_research` | `shadow_only` | 5791 | 88.7 | 40.0 | false |
-| `repo_map` | `project_file_index` | `required_path_overlay` | `codex` | `token_saving_research` | `promote_candidate` | 5812 | 89.1 | 100.0 | false |
-| `search` | `search_text` | `grouped_cap_plus_one` | `codex` | `token_saving_research` | `needs_artifact` | 21873 | 74.9 | 70.8 | true |
-| `search` | `rg_count_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 28032 | 95.9 | 92.5 | true |
-| `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 28089 | 96.1 | 92.5 | false |
-| `search` | `select_string_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 28758 | 98.4 | 33.0 | true |
-| `search` | `rg_json_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 28503 | 97.6 | 51.9 | true |
-| `search` | `search_text` | `grouped_cap_plus_one` | `codex` | `token_saving_research` | `needs_artifact` | 223 | 29.7 | 100.0 | true |
-| `search` | `rg_count_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 682 | 90.8 | 100.0 | true |
-| `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `token_saving_research` | `promote_candidate` | 685 | 91.2 | 100.0 | false |
-| `search` | `select_string_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 665 | 88.5 | 100.0 | true |
-| `search` | `rg_json_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 670 | 89.2 | 100.0 | true |
+| `distillate` | `conversation_research_distillate` | `doc_heading_digest` | `codex` | `session_discovery` | `needs_artifact` | 31773 | 96.9 | 100.0 | true |
+| `first_moves` | `repo_context_prior` | `native_like` | `codex` | `token_saving_research` | `discard` | 5659 | 86.7 | 40.0 | false |
+| `first_moves` | `repo_context_prior` | `changed_first_scout_merge` | `codex` | `token_saving_research` | `discard` | 5730 | 87.8 | 20.0 | false |
+| `first_moves` | `repo_context_prior` | `topic_shard_prior` | `codex` | `token_saving_research` | `discard` | 5676 | 87.0 | 40.0 | false |
+| `repo_map` | `project_file_index` | `prompt_anchor_map` | `codex` | `token_saving_research` | `shadow_only` | 5842 | 89.5 | 100.0 | false |
+| `repo_map` | `project_file_index` | `expanded_prompt_component_map` | `codex` | `token_saving_research` | `shadow_only` | 5176 | 79.3 | 100.0 | false |
+| `repo_map` | `project_file_index` | `search_seeded_repo_map` | `codex` | `token_saving_research` | `shadow_only` | 5353 | 82.0 | 80.0 | false |
+| `repo_map` | `project_file_index` | `changed_anchor_repo_map` | `codex` | `token_saving_research` | `shadow_only` | 5640 | 86.4 | 20.0 | false |
+| `repo_map` | `project_file_index` | `hybrid_repo_map` | `codex` | `token_saving_research` | `shadow_only` | 5128 | 78.6 | 80.0 | false |
+| `repo_map` | `project_file_index` | `required_path_overlay` | `codex` | `token_saving_research` | `oracle_upper_bound` | 5811 | 89.0 | 100.0 | false |
+| `search` | `search_text` | `grouped_cap_plus_one` | `codex` | `token_saving_research` | `needs_artifact` | 22064 | 75.0 | 70.8 | true |
+| `search` | `rg_count_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 28223 | 96.0 | 92.5 | true |
+| `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 28280 | 96.2 | 92.5 | false |
+| `search` | `select_string_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 28949 | 98.4 | 33.0 | true |
+| `search` | `rg_json_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 28694 | 97.6 | 51.9 | true |
+| `search` | `search_text` | `grouped_cap_plus_one` | `codex` | `token_saving_research` | `needs_artifact` | 239 | 29.6 | 100.0 | true |
+| `search` | `rg_count_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 739 | 91.5 | 100.0 | true |
+| `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `token_saving_research` | `promote_candidate` | 742 | 91.8 | 100.0 | false |
+| `search` | `select_string_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 722 | 89.4 | 100.0 | true |
+| `search` | `rg_json_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 727 | 90.0 | 100.0 | true |
 | `search` | `search_text` | `grouped_cap_plus_one` | `codex` | `token_saving_research` | `needs_artifact` | 794 | 30.2 | 91.7 | true |
 | `search` | `rg_count_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 2373 | 90.3 | 91.7 | true |
 | `search` | `rg_file_set_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 2386 | 90.8 | 91.7 | false |
 | `search` | `select_string_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 2355 | 89.6 | 91.7 | true |
 | `search` | `rg_json_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 2354 | 89.6 | 91.7 | true |
-| `search` | `rg_files_compact` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 61095 | 98.7 | 2.6 | true |
-| `listing` | `directory_listing_compact` | `grouped_path_digest` | `codex` | `token_saving_research` | `shadow_only` | 39370 | 98.1 | 2.5 | true |
+| `search` | `rg_files_compact` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 61109 | 98.7 | 2.6 | true |
+| `listing` | `directory_listing_compact` | `grouped_path_digest` | `codex` | `token_saving_research` | `shadow_only` | 39383 | 98.1 | 2.5 | true |
 | `read` | `file_outline` | `anchors_imports_defs` | `codex` | `token_saving_research` | `shadow_only` | 190 | 81.9 | 100.0 | true |
 | `read` | `read_file_slice` | `first_last_80` | `codex` | `token_saving_research` | `shadow_only` | -37 | -15.9 | 100.0 | false |
 | `read` | `file_excerpt_digest` | `prompt_matches` | `codex` | `token_saving_research` | `shadow_only` | 25 | 10.8 | 100.0 | true |
@@ -255,18 +278,49 @@
 | `read` | `file_outline` | `anchors_imports_defs` | `codex` | `token_saving_research` | `shadow_only` | 3434 | 96.2 | 100.0 | true |
 | `read` | `read_file_slice` | `first_last_80` | `codex` | `token_saving_research` | `shadow_only` | 2633 | 73.7 | 100.0 | true |
 | `read` | `file_excerpt_digest` | `prompt_matches` | `codex` | `token_saving_research` | `shadow_only` | 2942 | 82.4 | 100.0 | true |
-| `git` | `git_diffstat_compact` | `parsed_baseline` | `codex` | `token_saving_research` | `shadow_only` | -11 | -1.3 | 100.0 | false |
-| `git` | `git_changed_files` | `parsed_baseline` | `codex` | `token_saving_research` | `shadow_only` | -10 | -1.8 | 100.0 | false |
-| `git` | `git_name_status_compact` | `parsed_baseline` | `codex` | `token_saving_research` | `shadow_only` | -12 | -2.0 | 100.0 | false |
-| `git` | `git_numstat_compact` | `parsed_baseline` | `codex` | `token_saving_research` | `shadow_only` | -11 | -1.7 | 100.0 | false |
-| `git` | `git_history_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 943 | 43.4 | 100.0 | true |
-| `diff` | `diff_hunk_summary` | `hunk_headers_counts` | `codex` | `token_saving_research` | `needs_artifact` | 47802 | 98.4 | 100.0 | true |
-| `diff` | `git_filtered_diff_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 47160 | 97.1 | 100.0 | true |
+| `git` | `git_diffstat_compact` | `parsed_baseline` | `codex` | `token_saving_research` | `shadow_only` | -11 | -1.2 | 100.0 | false |
+| `git` | `git_changed_files` | `parsed_baseline` | `codex` | `token_saving_research` | `shadow_only` | -10 | -1.7 | 100.0 | false |
+| `git` | `git_name_status_compact` | `parsed_baseline` | `codex` | `token_saving_research` | `shadow_only` | -12 | -1.9 | 100.0 | false |
+| `git` | `git_numstat_compact` | `parsed_baseline` | `codex` | `token_saving_research` | `shadow_only` | -11 | -1.6 | 100.0 | false |
+| `git` | `git_history_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 411 | 25.5 | 100.0 | true |
+| `diff` | `diff_hunk_summary` | `hunk_headers_counts` | `codex` | `token_saving_research` | `needs_artifact` | 54625 | 98.6 | 100.0 | true |
+| `diff` | `git_filtered_diff_digest` | `baseline_digest` | `codex` | `token_saving_research` | `shadow_only` | 53947 | 97.4 | 100.0 | true |
 | `run_check` | `run_check_digest` | `first_errors_artifact` | `codex` | `token_saving_research` | `needs_artifact` | 780 | 94.2 | 100.0 | true |
 | `instruction_scope` | `scoped_instruction_shards` | `prompt_terms` | `codex` | `token_saving_research` | `promote_candidate` | 5973 | 99.1 | 100.0 | false |
-| `distillate` | `conversation_research_distillate` | `doc_heading_digest` | `codex` | `token_saving_research` | `needs_artifact` | 31099 | 96.9 | 100.0 | true |
+| `distillate` | `conversation_research_distillate` | `doc_heading_digest` | `codex` | `token_saving_research` | `needs_artifact` | 31773 | 96.9 | 100.0 | true |
 | `session` | `session_find` | `recent_timestamp_tail` | `codex_home` | `session_discovery` | `promote_candidate` | 2003 | 89.4 | 100.0 | false |
-| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `local` | `process_scan` | `promote_candidate` | 4877 | 97.6 | 100.0 | false |
+| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `local` | `process_scan` | `shadow_only` | 4965 | 94.9 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_digest_like` | `local` | `process_scan` | `discard` | 3360 | 64.2 | 54.3 | true |
+| `process` | `process_table_compact` | `top_resource_plus_named` | `local` | `process_scan` | `shadow_only` | 4816 | 92.0 | 100.0 | true |
+| `process` | `process_table_compact` | `pipeline_preserving_digest` | `local` | `process_scan` | `discard` | 4191 | 80.1 | 45.7 | true |
+| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `fixture` | `get_process_full` | `discard` | 1 | 2.0 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_digest_like` | `fixture` | `get_process_full` | `discard` | -39 | -78.0 | 100.0 | true |
+| `process` | `process_table_compact` | `top_resource_plus_named` | `fixture` | `get_process_full` | `discard` | -23 | -46.0 | 100.0 | true |
+| `process` | `process_table_compact` | `pipeline_preserving_digest` | `fixture` | `get_process_full` | `discard` | -23 | -46.0 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `fixture` | `get_process_targeted` | `discard` | -5 | -16.7 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_digest_like` | `fixture` | `get_process_targeted` | `discard` | -32 | -106.7 | 100.0 | true |
+| `process` | `process_table_compact` | `top_resource_plus_named` | `fixture` | `get_process_targeted` | `discard` | -22 | -73.3 | 100.0 | true |
+| `process` | `process_table_compact` | `pipeline_preserving_digest` | `fixture` | `get_process_targeted` | `discard` | -22 | -73.3 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `fixture` | `get_process_targeted_generic` | `discard` | 3 | 10.3 | 0.0 | true |
+| `process` | `process_table_compact` | `codex_digest_like` | `fixture` | `get_process_targeted_generic` | `discard` | -31 | -106.9 | 100.0 | true |
+| `process` | `process_table_compact` | `top_resource_plus_named` | `fixture` | `get_process_targeted_generic` | `discard` | -23 | -79.3 | 100.0 | true |
+| `process` | `process_table_compact` | `pipeline_preserving_digest` | `fixture` | `get_process_targeted_generic` | `discard` | -23 | -79.3 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `fixture` | `tasklist_full` | `discard` | 37 | 27.4 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_digest_like` | `fixture` | `tasklist_full` | `discard` | -31 | -23.0 | 100.0 | true |
+| `process` | `process_table_compact` | `top_resource_plus_named` | `fixture` | `tasklist_full` | `discard` | -11 | -8.1 | 100.0 | true |
+| `process` | `process_table_compact` | `pipeline_preserving_digest` | `fixture` | `tasklist_full` | `discard` | -11 | -8.1 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `fixture` | `ps_unix_full` | `discard` | -5 | -11.1 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_digest_like` | `fixture` | `ps_unix_full` | `discard` | -38 | -84.4 | 100.0 | true |
+| `process` | `process_table_compact` | `top_resource_plus_named` | `fixture` | `ps_unix_full` | `discard` | -30 | -66.7 | 100.0 | true |
+| `process` | `process_table_compact` | `pipeline_preserving_digest` | `fixture` | `ps_unix_full` | `discard` | -30 | -66.7 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `fixture` | `cim_win32_process` | `discard` | -3 | -5.1 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_digest_like` | `fixture` | `cim_win32_process` | `discard` | -35 | -59.3 | 100.0 | true |
+| `process` | `process_table_compact` | `top_resource_plus_named` | `fixture` | `cim_win32_process` | `discard` | -22 | -37.3 | 100.0 | true |
+| `process` | `process_table_compact` | `pipeline_preserving_digest` | `fixture` | `cim_win32_process` | `discard` | -22 | -37.3 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_cargo_rustc_filter` | `fixture` | `filtered_process_pipeline` | `discard` | -21 | -105.0 | 100.0 | true |
+| `process` | `process_table_compact` | `codex_digest_like` | `fixture` | `filtered_process_pipeline` | `discard` | -41 | -205.0 | 100.0 | true |
+| `process` | `process_table_compact` | `top_resource_plus_named` | `fixture` | `filtered_process_pipeline` | `discard` | -31 | -155.0 | 100.0 | true |
+| `process` | `process_table_compact` | `pipeline_preserving_digest` | `fixture` | `filtered_process_pipeline` | `discard` | -31 | -155.0 | 100.0 | true |
 | `artifact_chain` | `artifact_handle_digest` | `gsd2_style_log_handle` | `codex` | `artifact_chain` | `needs_artifact` | 780 | 94.2 | 100.0 | true |
 | `codex_shadow_matrix` | `git_diffstat_compact` | `represented` | `codex` | `all_cases` | `shadow_only` | 0 | 0.0 | 100.0 | false |
 | `codex_shadow_matrix` | `git_changed_files` | `represented` | `codex` | `all_cases` | `shadow_only` | 0 | 0.0 | 100.0 | false |

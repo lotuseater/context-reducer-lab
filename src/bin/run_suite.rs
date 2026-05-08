@@ -431,6 +431,29 @@ fn topic_prior_score(prompt: &str, path: &str) -> i64 {
 
 fn repo_map_records(repo: &RepoSpec, case: &SuiteCase, files: &[FileInfo]) -> Vec<CandidateRecord> {
     let start = Instant::now();
+    let prompt_components = repo_map_prompt_components(case);
+    let search_seed_paths = repo_map_search_seed_paths(repo, case);
+    let mut records = Vec::new();
+    for variant in [
+        RepoMapVariant::PromptAnchorMap,
+        RepoMapVariant::ExpandedPromptComponentMap,
+        RepoMapVariant::SearchSeededRepoMap,
+        RepoMapVariant::ChangedAnchorRepoMap,
+        RepoMapVariant::HybridRepoMap,
+    ] {
+        let selected =
+            select_repo_map_files(case, files, variant, &prompt_components, &search_seed_paths);
+        records.push(repo_map_record(
+            repo,
+            case,
+            variant.name(),
+            &selected,
+            start.elapsed().as_millis(),
+            false,
+            repo_map_notes(case, &selected, variant, &search_seed_paths, false),
+        ));
+    }
+
     let mut ranked = files.to_vec();
     ranked.sort_by(|left, right| {
         right
@@ -439,7 +462,6 @@ fn repo_map_records(repo: &RepoSpec, case: &SuiteCase, files: &[FileInfo]) -> Ve
             .then_with(|| right.anchors.len().cmp(&left.anchors.len()))
             .then_with(|| left.path.cmp(&right.path))
     });
-    let selected = ranked.iter().take(18).cloned().collect::<Vec<_>>();
     let mut required_first = Vec::new();
     let mut seen = BTreeSet::new();
     for required_path in &case.required_paths {
@@ -456,22 +478,184 @@ fn repo_map_records(repo: &RepoSpec, case: &SuiteCase, files: &[FileInfo]) -> Ve
             required_first.push(file);
         }
     }
-    vec![
-        repo_map_record(
-            repo,
+    records.push(repo_map_record(
+        repo,
+        case,
+        "required_path_overlay",
+        &required_first,
+        start.elapsed().as_millis(),
+        true,
+        repo_map_notes(
             case,
-            "prompt_anchor_map",
-            &selected,
-            start.elapsed().as_millis(),
-        ),
-        repo_map_record(
-            repo,
-            case,
-            "required_path_overlay",
             &required_first,
-            start.elapsed().as_millis(),
+            RepoMapVariant::RequiredPathOverlay,
+            &search_seed_paths,
+            true,
         ),
-    ]
+    ));
+    records
+}
+
+#[derive(Clone, Copy)]
+enum RepoMapVariant {
+    PromptAnchorMap,
+    ExpandedPromptComponentMap,
+    SearchSeededRepoMap,
+    ChangedAnchorRepoMap,
+    HybridRepoMap,
+    RequiredPathOverlay,
+}
+
+impl RepoMapVariant {
+    fn name(self) -> &'static str {
+        match self {
+            Self::PromptAnchorMap => "prompt_anchor_map",
+            Self::ExpandedPromptComponentMap => "expanded_prompt_component_map",
+            Self::SearchSeededRepoMap => "search_seeded_repo_map",
+            Self::ChangedAnchorRepoMap => "changed_anchor_repo_map",
+            Self::HybridRepoMap => "hybrid_repo_map",
+            Self::RequiredPathOverlay => "required_path_overlay",
+        }
+    }
+
+    fn limit(self) -> usize {
+        match self {
+            Self::PromptAnchorMap | Self::RequiredPathOverlay => 18,
+            Self::ChangedAnchorRepoMap => 24,
+            Self::SearchSeededRepoMap => 30,
+            Self::ExpandedPromptComponentMap | Self::HybridRepoMap => 36,
+        }
+    }
+}
+
+fn select_repo_map_files(
+    case: &SuiteCase,
+    files: &[FileInfo],
+    variant: RepoMapVariant,
+    prompt_components: &BTreeSet<String>,
+    search_seed_paths: &BTreeSet<String>,
+) -> Vec<FileInfo> {
+    let mut scored = files
+        .iter()
+        .map(|file| {
+            (
+                repo_map_score(case, file, variant, prompt_components, search_seed_paths),
+                file.clone(),
+            )
+        })
+        .collect::<Vec<_>>();
+    scored.sort_by(|left, right| {
+        right
+            .0
+            .cmp(&left.0)
+            .then_with(|| left.1.path.cmp(&right.1.path))
+    });
+    scored
+        .into_iter()
+        .take(variant.limit())
+        .map(|(_, file)| file)
+        .collect()
+}
+
+fn repo_map_score(
+    case: &SuiteCase,
+    file: &FileInfo,
+    variant: RepoMapVariant,
+    prompt_components: &BTreeSet<String>,
+    search_seed_paths: &BTreeSet<String>,
+) -> i64 {
+    let component_hits = repo_map_component_hits(&file.path, prompt_components);
+    let search_seeded = search_seed_paths.contains(&file.path);
+    let important = important_repo_file(&file.path);
+    let base = file.prompt_hits as i64 * 120
+        + component_hits as i64 * 70
+        + file.anchors.len() as i64 * 12
+        + i64::from(important) * 80;
+    match variant {
+        RepoMapVariant::PromptAnchorMap => base,
+        RepoMapVariant::ExpandedPromptComponentMap => {
+            base + component_hits as i64 * 100 + topic_prior_score(&case.prompt, &file.path)
+        }
+        RepoMapVariant::SearchSeededRepoMap => {
+            base + i64::from(search_seeded) * 8_000 + component_hits as i64 * 150
+        }
+        RepoMapVariant::ChangedAnchorRepoMap => {
+            base + i64::from(file.changed) * 8_000 + file.anchors.len() as i64 * 25
+        }
+        RepoMapVariant::HybridRepoMap => {
+            base + i64::from(search_seeded) * 7_000
+                + i64::from(file.changed) * 5_000
+                + topic_prior_score(&case.prompt, &file.path)
+                + component_hits as i64 * 150
+        }
+        RepoMapVariant::RequiredPathOverlay => base,
+    }
+}
+
+fn repo_map_prompt_components(case: &SuiteCase) -> BTreeSet<String> {
+    let mut terms = prompt_terms(&case.prompt)
+        .into_iter()
+        .collect::<BTreeSet<_>>();
+    for pattern in &case.patterns {
+        terms.extend(prompt_terms(pattern));
+    }
+    terms.into_iter().filter(|term| term.len() >= 3).collect()
+}
+
+fn repo_map_component_hits(path: &str, prompt_components: &BTreeSet<String>) -> usize {
+    let lower_path = path.to_ascii_lowercase();
+    prompt_components
+        .iter()
+        .filter(|component| lower_path.contains(component.as_str()))
+        .count()
+}
+
+fn repo_map_search_seed_paths(repo: &RepoSpec, case: &SuiteCase) -> BTreeSet<String> {
+    case.patterns
+        .iter()
+        .filter_map(|pattern| rg(repo, &["-l", "--color", "never", pattern]).ok())
+        .flat_map(|output| {
+            output
+                .lines()
+                .map(|line| normalize_slashes(line.trim()))
+                .filter(|path| !path.is_empty() && is_candidate_file(path))
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+fn repo_map_notes(
+    case: &SuiteCase,
+    selected: &[FileInfo],
+    variant: RepoMapVariant,
+    search_seed_paths: &BTreeSet<String>,
+    uses_validation_labels: bool,
+) -> Vec<String> {
+    let selected_paths = selected
+        .iter()
+        .map(|file| file.path.clone())
+        .collect::<BTreeSet<_>>();
+    let missed = case
+        .required_paths
+        .iter()
+        .filter(|path| !selected_paths.contains(*path))
+        .cloned()
+        .collect::<Vec<_>>();
+    let mut notes = vec![
+        "aider_graphify_codesight_style_map".to_string(),
+        format!("signals={}", variant.name()),
+        format!("selected_paths={}", selected_paths.len()),
+        format!("search_seed_paths={}", search_seed_paths.len()),
+        format!("missed_paths={}", missed.len()),
+    ];
+    if !missed.is_empty() {
+        notes.push(format!("missed={}", missed.join(",")));
+    }
+    if uses_validation_labels {
+        notes.push("validation_labels_used=true".to_string());
+        notes.push("oracle_upper_bound_only".to_string());
+    }
+    notes
 }
 
 fn repo_map_record(
@@ -480,6 +664,8 @@ fn repo_map_record(
     variant: &str,
     selected: &[FileInfo],
     latency_ms: u128,
+    uses_validation_labels: bool,
+    notes: Vec<String>,
 ) -> CandidateRecord {
     let output = render_repo_map(selected);
     let selected_paths = selected
@@ -500,13 +686,15 @@ fn repo_map_record(
         coverage,
         false,
         None,
-        if coverage >= 80.0 {
-            "promote_candidate"
+        if uses_validation_labels {
+            "oracle_upper_bound"
+        } else if coverage <= 0.0 {
+            "discard"
         } else {
             "shadow_only"
         },
         latency_ms,
-        vec!["aider_graphify_codesight_style_map".to_string()],
+        notes,
         output,
     )
 }
@@ -1059,8 +1247,9 @@ fn session_records() -> Vec<CandidateRecord> {
 }
 
 fn process_records() -> Vec<CandidateRecord> {
-    let start = Instant::now();
-    let output = run_command(
+    let mut records = Vec::new();
+    let live_start = Instant::now();
+    let live_output = run_command(
         Path::new("."),
         "powershell",
         &[
@@ -1071,27 +1260,178 @@ fn process_records() -> Vec<CandidateRecord> {
     )
     .map(|output| output.stdout)
     .unwrap_or_default();
-    let compact = render_process_digest(&output);
-    vec![record_by_labels(
-        "process",
-        "process_table_compact",
-        "codex_cargo_rustc_filter",
-        "local",
-        "process_scan",
-        approx_tokens(&output),
-        approx_tokens(&compact),
-        100.0,
-        false,
-        None,
-        if saves_enough(approx_tokens(&output), approx_tokens(&compact)) {
-            "promote_candidate"
-        } else {
-            "shadow_only"
+    if !live_output.trim().is_empty() {
+        let expected = expected_process_terms_from_rows(&live_output, &INTERESTING_PROCESS_NEEDLES);
+        records.extend(process_variant_records(
+            "local",
+            "process_scan",
+            &live_output,
+            expected,
+            live_start.elapsed().as_millis(),
+            true,
+        ));
+    }
+    for fixture in process_fixtures() {
+        records.extend(process_variant_records(
+            "fixture",
+            fixture.name,
+            fixture.baseline,
+            fixture.expected_terms,
+            0,
+            fixture.filtered,
+        ));
+    }
+    records
+}
+
+const INTERESTING_PROCESS_NEEDLES: &[&str] =
+    &["codex", "cargo", "rustc", "link", "powershell", "pwsh"];
+
+struct ProcessFixture {
+    name: &'static str,
+    baseline: &'static str,
+    expected_terms: Vec<String>,
+    filtered: bool,
+}
+
+fn process_fixtures() -> Vec<ProcessFixture> {
+    vec![
+        ProcessFixture {
+            name: "get_process_full",
+            baseline: "ProcessName Id CPU WorkingSet\n----------- -- --- ----------\ncodex 1001 11.50 210000000\ncargo 1002 8.25 180000000\nrustc 1003 30.00 450000000\nchrome 1004 120.00 900000000\npowershell 1005 3.00 120000000\n",
+            expected_terms: terms([
+                "codex",
+                "1001",
+                "cargo",
+                "1002",
+                "rustc",
+                "1003",
+                "powershell",
+                "1005",
+            ]),
+            filtered: false,
         },
-        start.elapsed().as_millis(),
-        Vec::new(),
-        compact,
-    )]
+        ProcessFixture {
+            name: "get_process_targeted",
+            baseline: "ProcessName Id CPU WorkingSet\n----------- -- --- ----------\ncodex 2201 7.75 205000000\ncodex-agent 2202 1.25 60000000\n",
+            expected_terms: terms(["codex", "2201", "codex-agent", "2202"]),
+            filtered: false,
+        },
+        ProcessFixture {
+            name: "get_process_targeted_generic",
+            baseline: "ProcessName Id CPU WorkingSet\n----------- -- --- ----------\nchrome 2301 120.00 900000000\nnode 2302 40.00 320000000\n",
+            expected_terms: terms(["chrome", "2301", "node", "2302"]),
+            filtered: false,
+        },
+        ProcessFixture {
+            name: "tasklist_full",
+            baseline: "Image Name                     PID Session Name        Session#    Mem Usage\n========================= ======== ================ =========== ============\ncodex.exe                     3101 Console                    1    210,000 K\ncargo.exe                     3102 Console                    1    180,000 K\nrustc.exe                     3103 Console                    1    450,000 K\nnotepad.exe                   3104 Console                    1     20,000 K\npwsh.exe                      3105 Console                    1    120,000 K\n",
+            expected_terms: terms([
+                "codex.exe",
+                "3101",
+                "cargo.exe",
+                "3102",
+                "rustc.exe",
+                "3103",
+                "pwsh.exe",
+                "3105",
+            ]),
+            filtered: false,
+        },
+        ProcessFixture {
+            name: "ps_unix_full",
+            baseline: "USER       PID %CPU %MEM COMMAND\noleh      4101  0.1  1.0 codex\noleh      4102 15.0  2.0 cargo test\noleh      4103 80.0  6.0 rustc --crate-name core\nroot      4104  0.0  0.1 sshd\n",
+            expected_terms: terms(["codex", "4101", "cargo", "4102", "rustc", "4103"]),
+            filtered: false,
+        },
+        ProcessFixture {
+            name: "cim_win32_process",
+            baseline: "Name        ProcessId CommandLine\n----        --------- -----------\ncodex.exe   5101      C:\\Users\\Oleh\\AppData\\Local\\codex.exe\nrustc.exe   5102      rustc --crate-name replacement_shadow\nlink.exe    5103      link.exe /OUT:codex.exe\n",
+            expected_terms: terms(["codex.exe", "5101", "rustc.exe", "5102", "link.exe", "5103"]),
+            filtered: false,
+        },
+        ProcessFixture {
+            name: "filtered_process_pipeline",
+            baseline: "codex 6201 11.50 210000000\ncargo 6202 8.25 180000000\nrustc 6203 30.00 450000000\n",
+            expected_terms: terms(["codex", "6201", "cargo", "6202", "rustc", "6203"]),
+            filtered: true,
+        },
+    ]
+}
+
+fn terms<const N: usize>(items: [&str; N]) -> Vec<String> {
+    items.into_iter().map(ToString::to_string).collect()
+}
+
+fn process_variant_records(
+    repo: &str,
+    case_name: &str,
+    baseline: &str,
+    expected_terms: Vec<String>,
+    latency_ms: u128,
+    filtered: bool,
+) -> Vec<CandidateRecord> {
+    let variants = [
+        (
+            "codex_cargo_rustc_filter",
+            render_process_digest(baseline),
+            "focused_interesting_process_rows",
+        ),
+        (
+            "codex_digest_like",
+            render_process_table_digest_like_codex(baseline),
+            "rows_and_process_name_counts",
+        ),
+        (
+            "top_resource_plus_named",
+            render_process_top_resource_plus_named(baseline),
+            "headers_top_rows_and_named_rows",
+        ),
+        (
+            "pipeline_preserving_digest",
+            render_process_pipeline_preserving(baseline, filtered),
+            "preserve_filtered_rows_or_capped_table",
+        ),
+    ];
+    let baseline_tokens = approx_tokens(baseline);
+    variants
+        .into_iter()
+        .map(|(variant, output, signal)| {
+            let coverage = process_term_coverage(&expected_terms, &output);
+            let candidate_tokens = approx_tokens(&output);
+            let saves_enough = saves_enough(baseline_tokens, candidate_tokens);
+            let fallback_reason = if output.contains("fallback_reason: max_processes") {
+                "max_processes"
+            } else {
+                "lossy_process_table"
+            };
+            record_by_labels(
+                "process",
+                "process_table_compact",
+                variant,
+                repo,
+                case_name,
+                baseline_tokens,
+                candidate_tokens,
+                coverage,
+                true,
+                Some(fallback_reason.to_string()),
+                if coverage >= 90.0 && saves_enough {
+                    "shadow_only"
+                } else {
+                    "discard"
+                },
+                latency_ms,
+                vec![
+                    signal.to_string(),
+                    format!("expected_terms={}", expected_terms.len()),
+                    format!("filtered_pipeline={filtered}"),
+                    format!("saves_enough={saves_enough}"),
+                ],
+                output,
+            )
+        })
+        .collect()
 }
 
 fn codex_shadow_matrix_records(records: &[CandidateRecord]) -> Vec<CandidateRecord> {
@@ -1500,18 +1840,177 @@ fn render_session_digest(files: &[PathBuf]) -> String {
 }
 
 fn render_process_digest(raw: &str) -> String {
-    let needles = ["codex", "cargo", "rustc", "link", "powershell"];
     let mut lines = vec!["process_table_compact".to_string()];
     for line in raw.lines() {
         let lower = line.to_ascii_lowercase();
-        if needles.iter().any(|needle| lower.contains(needle)) {
+        if INTERESTING_PROCESS_NEEDLES
+            .iter()
+            .any(|needle| lower.contains(needle))
+        {
             lines.push(truncate(line.trim(), 180));
         }
     }
     if lines.len() == 1 {
         lines.push("no_matching_processes".to_string());
     }
+    lines.push("fallback_required: true".to_string());
+    lines.push("fallback_reason: lossy_process_table".to_string());
     lines.join("\n")
+}
+
+fn render_process_table_digest_like_codex(raw: &str) -> String {
+    let rows = process_rows(raw);
+    let omitted = rows.len().saturating_sub(BASELINE_SUMMARY_LIMIT);
+    let mut lines = vec![
+        "process_table_compact".to_string(),
+        format!("rows_total: {}", rows.len()),
+    ];
+    let counts = process_name_counts(&rows);
+    if !counts.is_empty() {
+        lines.push(format!("process_names: {}", render_process_counts(&counts)));
+    }
+    lines.push(format!(
+        "rows: {} shown, {omitted} omitted",
+        rows.len().min(BASELINE_SUMMARY_LIMIT)
+    ));
+    lines.push("fallback_required: true".to_string());
+    lines.push(format!(
+        "fallback_reason: {}",
+        if omitted > 0 {
+            "max_processes"
+        } else {
+            "lossy_process_table"
+        }
+    ));
+    lines.extend(rows.into_iter().take(BASELINE_SUMMARY_LIMIT));
+    lines.join("\n")
+}
+
+fn render_process_top_resource_plus_named(raw: &str) -> String {
+    let rows = process_rows(raw);
+    let named = rows
+        .iter()
+        .filter(|row| {
+            let lower = row.to_ascii_lowercase();
+            INTERESTING_PROCESS_NEEDLES
+                .iter()
+                .any(|needle| lower.contains(needle))
+        })
+        .cloned()
+        .collect::<Vec<_>>();
+    let mut selected = Vec::<String>::new();
+    for row in rows.iter().take(8) {
+        push_unique(&mut selected, row.clone());
+    }
+    for row in named {
+        push_unique(&mut selected, row);
+    }
+    let omitted = rows.len().saturating_sub(selected.len());
+    let mut lines = vec![
+        "process_table_compact".to_string(),
+        format!("rows_total: {}", rows.len()),
+        format!("rows: {} shown, {omitted} omitted", selected.len()),
+        "fallback_required: true".to_string(),
+        "fallback_reason: lossy_process_table".to_string(),
+    ];
+    lines.extend(selected.into_iter().map(|row| truncate(&row, 220)));
+    lines.join("\n")
+}
+
+fn render_process_pipeline_preserving(raw: &str, filtered: bool) -> String {
+    let rows = process_rows(raw);
+    let limit = if filtered { 60 } else { 24 };
+    let omitted = rows.len().saturating_sub(limit);
+    let mut lines = vec![
+        "process_table_compact".to_string(),
+        format!("rows_total: {}", rows.len()),
+        format!("rows: {} shown, {omitted} omitted", rows.len().min(limit)),
+        "fallback_required: true".to_string(),
+        format!(
+            "fallback_reason: {}",
+            if omitted > 0 {
+                "max_processes"
+            } else {
+                "lossy_process_table"
+            }
+        ),
+    ];
+    lines.extend(rows.into_iter().take(limit).map(|row| truncate(&row, 220)));
+    lines.join("\n")
+}
+
+fn process_rows(raw: &str) -> Vec<String> {
+    raw.lines()
+        .map(str::trim_end)
+        .filter(|line| !line.trim().is_empty())
+        .filter(|line| !line.trim_start().starts_with("---"))
+        .filter(|line| !line.trim_start().starts_with("==="))
+        .map(ToString::to_string)
+        .collect()
+}
+
+fn process_name_counts(rows: &[String]) -> BTreeMap<String, usize> {
+    let mut counts = BTreeMap::new();
+    for row in rows {
+        let trimmed = row.trim_start();
+        if trimmed.starts_with("Name")
+            || trimmed.starts_with("Image Name")
+            || trimmed.starts_with("ProcessName")
+            || trimmed.starts_with("USER")
+            || trimmed.starts_with("Handles")
+        {
+            continue;
+        }
+        if let Some(name) = trimmed.split_whitespace().next()
+            && !name.is_empty()
+        {
+            *counts.entry(name.to_string()).or_default() += 1;
+        }
+    }
+    counts
+}
+
+fn render_process_counts(counts: &BTreeMap<String, usize>) -> String {
+    counts
+        .iter()
+        .map(|(name, count)| format!("{name}={count}"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn push_unique(items: &mut Vec<String>, value: String) {
+    if !items.iter().any(|existing| existing == &value) {
+        items.push(value);
+    }
+}
+
+fn expected_process_terms_from_rows(raw: &str, needles: &[&str]) -> Vec<String> {
+    let mut terms = BTreeSet::new();
+    for row in process_rows(raw) {
+        let lower = row.to_ascii_lowercase();
+        if needles.iter().any(|needle| lower.contains(needle)) {
+            for token in row.split_whitespace().take(3) {
+                let cleaned =
+                    token.trim_matches(|ch: char| !ch.is_ascii_alphanumeric() && ch != '.');
+                if cleaned.len() >= 2 {
+                    terms.insert(cleaned.to_string());
+                }
+            }
+        }
+    }
+    terms.into_iter().collect()
+}
+
+fn process_term_coverage(expected_terms: &[String], output: &str) -> f64 {
+    if expected_terms.is_empty() {
+        return 100.0;
+    }
+    let lower_output = output.to_ascii_lowercase();
+    let hits = expected_terms
+        .iter()
+        .filter(|term| lower_output.contains(&term.to_ascii_lowercase()))
+        .count();
+    hits as f64 * 100.0 / expected_terms.len() as f64
 }
 
 fn anchors_for_content(text: &str, language: &str, max_items: usize) -> Vec<String> {
@@ -1708,6 +2207,7 @@ fn summarize_decisions(records: &[CandidateRecord]) -> Vec<DecisionSummary> {
         discard: usize,
         skipped: usize,
         fallbacks: usize,
+        oracle: usize,
     }
     let mut map = BTreeMap::<(String, String, String), Acc>::new();
     for record in records {
@@ -1729,12 +2229,15 @@ fn summarize_decisions(records: &[CandidateRecord]) -> Vec<DecisionSummary> {
             "needs_artifact" => acc.artifact += 1,
             "discard" => acc.discard += 1,
             "skipped" => acc.skipped += 1,
+            "oracle_upper_bound" => acc.oracle += 1,
             _ => {}
         }
     }
     map.into_iter()
         .map(|((family, operation, variant), acc)| {
-            let verdict = if acc.discard > 0 && acc.promote == 0 {
+            let verdict = if acc.oracle == acc.records {
+                "oracle_upper_bound"
+            } else if acc.discard > 0 && acc.promote == 0 && acc.shadow == 0 {
                 "discard"
             } else if acc.records >= 2
                 && acc.promote == acc.records
@@ -1752,8 +2255,8 @@ fn summarize_decisions(records: &[CandidateRecord]) -> Vec<DecisionSummary> {
             }
             .to_string();
             let reason = format!(
-                "promote={} shadow={} artifact={} discard={} fallback={}",
-                acc.promote, acc.shadow, acc.artifact, acc.discard, acc.fallbacks
+                "promote={} shadow={} artifact={} discard={} oracle={} fallback={}",
+                acc.promote, acc.shadow, acc.artifact, acc.discard, acc.oracle, acc.fallbacks
             );
             DecisionSummary {
                 family,
@@ -2093,6 +2596,154 @@ mod tests {
                 "beta/one.rs".to_string(),
                 "gamma/one.rs".to_string(),
             ])
+        );
+    }
+
+    #[test]
+    fn repo_map_required_overlay_is_oracle_only() {
+        let case = suite_case(vec!["src/required.rs"]);
+        let repo = RepoSpec {
+            label: "repo".to_string(),
+            path: PathBuf::from("."),
+        };
+        let mut files = vec![file("src/required.rs", 0, false)];
+        for index in 0..60 {
+            files.push(file(&format!("src/prompt_hit_{index:02}.rs"), 2, false));
+        }
+
+        let records = repo_map_records(&repo, &case, &files);
+        let overlay = records
+            .iter()
+            .find(|record| record.variant == "required_path_overlay")
+            .expect("overlay record");
+
+        assert_eq!(overlay.verdict, "oracle_upper_bound");
+        assert!(
+            overlay
+                .notes
+                .iter()
+                .any(|note| note == "validation_labels_used=true")
+        );
+        for record in records
+            .iter()
+            .filter(|record| record.variant != "required_path_overlay")
+        {
+            assert!(
+                !record
+                    .notes
+                    .iter()
+                    .any(|note| note == "validation_labels_used=true")
+            );
+            assert!(!record.output_excerpt.contains("src/required.rs"));
+        }
+    }
+
+    #[test]
+    fn oracle_rows_summarize_as_oracle_not_promotion() {
+        let records = vec![record_by_labels(
+            "repo_map",
+            "project_file_index",
+            "required_path_overlay",
+            "repo",
+            "case",
+            100,
+            10,
+            100.0,
+            false,
+            None,
+            "oracle_upper_bound",
+            0,
+            vec!["validation_labels_used=true".to_string()],
+            String::new(),
+        )];
+
+        let summary = summarize_decisions(&records);
+
+        assert_eq!(summary[0].verdict, "oracle_upper_bound");
+        assert!(summary[0].reason.contains("oracle=1"));
+    }
+
+    #[test]
+    fn process_fixture_variants_preserve_tasklist_terms() {
+        let fixture = process_fixtures()
+            .into_iter()
+            .find(|fixture| fixture.name == "tasklist_full")
+            .expect("tasklist fixture");
+        let records = process_variant_records(
+            "fixture",
+            fixture.name,
+            fixture.baseline,
+            fixture.expected_terms,
+            0,
+            fixture.filtered,
+        );
+
+        assert!(records.len() >= 4);
+        for record in records
+            .iter()
+            .filter(|record| record.variant != "codex_cargo_rustc_filter")
+        {
+            assert_eq!(record.coverage_percent, 100.0, "{}", record.variant);
+            assert!(record.fallback_required);
+        }
+    }
+
+    #[test]
+    fn process_focused_filter_discards_generic_targets() {
+        let fixture = process_fixtures()
+            .into_iter()
+            .find(|fixture| fixture.name == "get_process_targeted_generic")
+            .expect("generic targeted fixture");
+        let records = process_variant_records(
+            "fixture",
+            fixture.name,
+            fixture.baseline,
+            fixture.expected_terms,
+            0,
+            fixture.filtered,
+        );
+        let focused = records
+            .iter()
+            .find(|record| record.variant == "codex_cargo_rustc_filter")
+            .expect("focused filter record");
+
+        assert_eq!(focused.coverage_percent, 0.0);
+        assert_eq!(focused.verdict, "discard");
+    }
+
+    #[test]
+    fn process_fixture_suite_exercises_multiple_command_shapes() {
+        let fixtures = process_fixtures();
+
+        assert!(
+            fixtures
+                .iter()
+                .any(|fixture| fixture.name == "get_process_full")
+        );
+        assert!(
+            fixtures
+                .iter()
+                .any(|fixture| fixture.name == "tasklist_full")
+        );
+        assert!(
+            fixtures
+                .iter()
+                .any(|fixture| fixture.name == "ps_unix_full")
+        );
+        assert!(
+            fixtures
+                .iter()
+                .any(|fixture| fixture.name == "cim_win32_process")
+        );
+        assert!(
+            fixtures
+                .iter()
+                .any(|fixture| fixture.name == "get_process_targeted_generic")
+        );
+        assert!(
+            fixtures
+                .iter()
+                .any(|fixture| fixture.name == "filtered_process_pipeline" && fixture.filtered)
         );
     }
 
