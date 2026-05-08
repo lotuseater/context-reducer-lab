@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::thread;
@@ -77,7 +78,6 @@ struct RepoSpec {
 struct FileInfo {
     path: String,
     text_lower: String,
-    prompt_hits: usize,
     changed: bool,
 }
 
@@ -193,7 +193,7 @@ fn main() -> anyhow::Result<()> {
             continue;
         }
         if !file_cache.contains_key(&repo.label) {
-            file_cache.insert(repo.label.clone(), collect_files(&repo.path, &case.prompt)?);
+            file_cache.insert(repo.label.clone(), collect_files(&repo.path)?);
         }
         let files = file_cache.get(&repo.label).expect("file cache populated");
         let case_dir = artifact_dir.join(format!("{}__{}", repo.label, safe_name(&case.name)));
@@ -358,8 +358,7 @@ fn load_repos(overrides: &[String], lab_root: &Path) -> Vec<RepoSpec> {
         .collect()
 }
 
-fn collect_files(repo: &Path, prompt: &str) -> anyhow::Result<Vec<FileInfo>> {
-    let prompt_terms = prompt_terms(prompt);
+fn collect_files(repo: &Path) -> anyhow::Result<Vec<FileInfo>> {
     let changed_paths = git_changed_paths(repo)
         .unwrap_or_default()
         .into_iter()
@@ -386,18 +385,10 @@ fn collect_files(repo: &Path, prompt: &str) -> anyhow::Result<Vec<FileInfo>> {
             continue;
         }
         let content = read_text_lossy(entry.path()).unwrap_or_default();
-        let lower_path = rel.to_ascii_lowercase();
         let lower_content = content.to_ascii_lowercase();
-        let prompt_hits = prompt_terms
-            .iter()
-            .filter(|term| {
-                lower_path.contains(term.as_str()) || lower_content.contains(term.as_str())
-            })
-            .count();
         files.push(FileInfo {
             path: rel.clone(),
             text_lower: lower_content,
-            prompt_hits,
             changed: changed_paths.contains(&rel),
         });
     }
@@ -486,8 +477,14 @@ fn rank_graphify_scout(
                 score += content_hits as f64 * 35.0;
                 reasons.push("prompt/content term overlap".to_string());
             }
-            if file.prompt_hits > 0 {
-                score += file.prompt_hits as f64 * 40.0;
+            let prompt_hits = prompt_term_list
+                .iter()
+                .filter(|term| {
+                    lower_path.contains(term.as_str()) || file.text_lower.contains(term.as_str())
+                })
+                .count();
+            if prompt_hits > 0 {
+                score += prompt_hits as f64 * 40.0;
             }
             if file.changed {
                 score += 60.0;
@@ -876,27 +873,36 @@ fn run_process_timeout(
             };
         }
     };
+    let mut stdout_handle = child
+        .stdout
+        .take()
+        .map(|stdout| thread::spawn(move || read_pipe_to_string(stdout)));
+    let mut stderr_handle = child
+        .stderr
+        .take()
+        .map(|stderr| thread::spawn(move || read_pipe_to_string(stderr)));
     loop {
         match child.try_wait() {
-            Ok(Some(_status)) => {
-                let output = child.wait_with_output().expect("process already exited");
+            Ok(Some(status)) => {
+                let stdout = join_pipe_reader(stdout_handle.take());
+                let stderr = join_pipe_reader(stderr_handle.take());
                 return ProcessResult {
-                    code: output.status.code(),
-                    stdout: String::from_utf8_lossy(&output.stdout).to_string(),
-                    stderr: String::from_utf8_lossy(&output.stderr).to_string(),
+                    code: status.code(),
+                    stdout,
+                    stderr,
                     timed_out: false,
                     latency_ms: start.elapsed().as_millis(),
                 };
             }
             Ok(None) if start.elapsed() >= timeout => {
                 let _ = child.kill();
-                let output = child
-                    .wait_with_output()
-                    .expect("killed process wait failed");
+                let status = child.wait().ok();
+                let stdout = join_pipe_reader(stdout_handle.take());
+                let stderr = join_pipe_reader(stderr_handle.take());
                 return ProcessResult {
-                    code: output.status.code(),
-                    stdout: String::from_utf8_lossy(&output.stdout).to_string(),
-                    stderr: String::from_utf8_lossy(&output.stderr).to_string(),
+                    code: status.and_then(|status| status.code()),
+                    stdout,
+                    stderr,
                     timed_out: true,
                     latency_ms: start.elapsed().as_millis(),
                 };
@@ -904,16 +910,44 @@ fn run_process_timeout(
             Ok(None) => thread::sleep(Duration::from_millis(100)),
             Err(err) => {
                 let _ = child.kill();
+                let _ = child.wait();
+                let stdout = join_pipe_reader(stdout_handle.take());
+                let stderr = append_process_error(join_pipe_reader(stderr_handle.take()), err);
                 return ProcessResult {
                     code: None,
-                    stdout: String::new(),
-                    stderr: format!("wait failed: {err}"),
+                    stdout,
+                    stderr,
                     timed_out: false,
                     latency_ms: start.elapsed().as_millis(),
                 };
             }
         }
     }
+}
+
+fn read_pipe_to_string<R: Read>(mut pipe: R) -> String {
+    let mut buffer = Vec::new();
+    match pipe.read_to_end(&mut buffer) {
+        Ok(_) => String::from_utf8_lossy(&buffer).to_string(),
+        Err(err) => format!("pipe read failed: {err}"),
+    }
+}
+
+fn join_pipe_reader(handle: Option<thread::JoinHandle<String>>) -> String {
+    match handle {
+        Some(handle) => handle
+            .join()
+            .unwrap_or_else(|_| "pipe reader panicked".to_string()),
+        None => String::new(),
+    }
+}
+
+fn append_process_error(mut stderr: String, err: std::io::Error) -> String {
+    if !stderr.is_empty() && !stderr.ends_with('\n') {
+        stderr.push('\n');
+    }
+    stderr.push_str(&format!("wait failed: {err}"));
+    stderr
 }
 
 fn path_record(
@@ -1628,6 +1662,66 @@ mod tests {
             SerenaExpectation::Skip,
         );
         assert!(!serena_search_gate(&broad).use_serena);
+    }
+
+    #[test]
+    fn rank_graphify_scout_recomputes_prompt_hits_per_case() {
+        let files = vec![
+            FileInfo {
+                path: "src/alpha.rs".to_string(),
+                text_lower: "alpha marker".to_string(),
+                changed: false,
+            },
+            FileInfo {
+                path: "src/beta.rs".to_string(),
+                text_lower: "beta marker".to_string(),
+                changed: false,
+            },
+        ];
+
+        let alpha = rank_graphify_scout(
+            &case("Find alpha", &[], SerenaExpectation::Skip),
+            &files,
+            16,
+        );
+        assert_eq!(alpha[0].path, "src/alpha.rs");
+
+        let beta = rank_graphify_scout(
+            &case("Find beta", &[], SerenaExpectation::Skip),
+            &files,
+            16,
+        );
+        assert_eq!(beta[0].path, "src/beta.rs");
+    }
+
+    #[test]
+    fn run_process_timeout_drains_large_stdout() {
+        #[cfg(windows)]
+        let (program, args) = (
+            Path::new("powershell.exe"),
+            vec![
+                "-NoProfile".to_string(),
+                "-ExecutionPolicy".to_string(),
+                "Bypass".to_string(),
+                "-Command".to_string(),
+                "[Console]::Out.Write([string]::new([char]120, 250000))".to_string(),
+            ],
+        );
+
+        #[cfg(not(windows))]
+        let (program, args) = (
+            Path::new("sh"),
+            vec![
+                "-c".to_string(),
+                "head -c 250000 /dev/zero | tr '\\0' x".to_string(),
+            ],
+        );
+
+        let result = run_process_timeout(program, &args, Path::new("."), Duration::from_secs(10));
+
+        assert!(!result.timed_out, "{result:?}");
+        assert_eq!(result.code, Some(0), "{result:?}");
+        assert_eq!(result.stdout.len(), 250_000);
     }
 
     #[test]
