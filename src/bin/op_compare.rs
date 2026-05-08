@@ -253,7 +253,12 @@ fn main() -> anyhow::Result<()> {
             );
         }
         let scout = scout_cache.get(&scout_key).expect("scout cache populated");
-        records.extend(current_scout_records(repo, case, scout));
+        records.extend(current_scout_records(
+            repo,
+            case,
+            scout,
+            args.max_packet_tokens,
+        ));
 
         let current_first_moves = rank_first_moves(
             case,
@@ -1032,7 +1037,12 @@ fn capture_current_scout(
     }
 }
 
-fn current_scout_records(repo: &RepoSpec, case: &SuiteCase, scout: &ScoutCapture) -> Vec<OpRecord> {
+fn current_scout_records(
+    repo: &RepoSpec,
+    case: &SuiteCase,
+    scout: &ScoutCapture,
+    max_packet_tokens: usize,
+) -> Vec<OpRecord> {
     if scout.records.is_empty() {
         return vec![skipped_record(
             "current_scout",
@@ -1058,6 +1068,11 @@ fn current_scout_records(repo: &RepoSpec, case: &SuiteCase, scout: &ScoutCapture
             let candidate_tokens = record.candidate_tokens;
             let saved_tokens = baseline_tokens as isize - candidate_tokens as isize;
             let saved_percent = saved_percent(baseline_tokens, saved_tokens);
+            let fallback_required = candidate_tokens > max_packet_tokens;
+            let fallback_reasons = fallback_required
+                .then(|| "max_packet_tokens".to_string())
+                .into_iter()
+                .collect::<Vec<_>>();
             let intent = operation_intent("context_scout_map");
             OpRecord {
                 family: "current_scout".to_string(),
@@ -1077,9 +1092,9 @@ fn current_scout_records(repo: &RepoSpec, case: &SuiteCase, scout: &ScoutCapture
                 saved_percent,
                 latency_ms: 0,
                 coverage_percent: coverage,
-                fallback_required: false,
-                fallback_reasons: Vec::new(),
-                verdict: path_verdict(coverage, false, saved_tokens, saved_percent),
+                fallback_required,
+                fallback_reasons,
+                verdict: path_verdict(coverage, fallback_required, saved_tokens, saved_percent),
                 selected_paths: record.selected_paths.clone(),
                 missing_required_paths,
                 artifact_paths: scout.artifact_paths.clone(),
@@ -2824,6 +2839,39 @@ mod tests {
         let paths = merged.into_iter().map(|item| item.path).collect::<Vec<_>>();
 
         assert!(paths.contains(&"docs/token-saving-tools/README.md".to_string()));
+    }
+
+    #[test]
+    fn current_scout_records_mark_packets_over_token_budget_as_fallback() {
+        let repo = RepoSpec {
+            label: "repo".to_string(),
+            path: PathBuf::from("."),
+        };
+        let case = SuiteCase {
+            name: "case".to_string(),
+            repo: "repo".to_string(),
+            prompt: "inspect src/lib.rs".to_string(),
+            required_paths: vec!["src/lib.rs".to_string()],
+            patterns: vec![],
+        };
+        let scout = ScoutCapture {
+            records: vec![CurrentScoutRecord {
+                name: "hybrid_ranked_scout".to_string(),
+                candidate_tokens: 11,
+                selected_paths: vec!["src/lib.rs".to_string()],
+                packet: "large packet".to_string(),
+                notes: Vec::new(),
+            }],
+            artifact_paths: Vec::new(),
+            notes: Vec::new(),
+        };
+
+        let records = current_scout_records(&repo, &case, &scout, 10);
+
+        assert_eq!(records.len(), 1);
+        assert!(records[0].fallback_required);
+        assert_eq!(records[0].fallback_reasons, vec!["max_packet_tokens"]);
+        assert_eq!(records[0].verdict, "needs_improvement");
     }
 
     #[test]

@@ -1,0 +1,213 @@
+{
+  "schema": "context_reducer_strategy_compare_v1",
+  "timestamp": "1778222090",
+  "sessions_root": "C:\\Users\\Oleh\\.codex\\sessions",
+  "sessions_scanned": 80,
+  "shell_commands": 37251,
+  "base_instruction_tokens": 236208,
+  "family_evidence": [
+    {
+      "family": "check_build",
+      "commands": 1259,
+      "command_tokens": 22924,
+      "output_tokens": 1194226
+    },
+    {
+      "family": "git_diff",
+      "commands": 2578,
+      "command_tokens": 80611,
+      "output_tokens": 2735906
+    },
+    {
+      "family": "git_history",
+      "commands": 633,
+      "command_tokens": 12146,
+      "output_tokens": 452291
+    },
+    {
+      "family": "git_status",
+      "commands": 2207,
+      "command_tokens": 23644,
+      "output_tokens": 583489
+    },
+    {
+      "family": "gui_dab",
+      "commands": 176,
+      "command_tokens": 12029,
+      "output_tokens": 321780
+    },
+    {
+      "family": "listing_inventory",
+      "commands": 1543,
+      "command_tokens": 64453,
+      "output_tokens": 834022
+    },
+    {
+      "family": "other",
+      "commands": 11126,
+      "command_tokens": 725383,
+      "output_tokens": 12428681
+    },
+    {
+      "family": "process_runtime",
+      "commands": 723,
+      "command_tokens": 29721,
+      "output_tokens": 262741
+    },
+    {
+      "family": "read_excerpt",
+      "commands": 9090,
+      "command_tokens": 203056,
+      "output_tokens": 12439163
+    },
+    {
+      "family": "read_full",
+      "commands": 1769,
+      "command_tokens": 34150,
+      "output_tokens": 2319149
+    },
+    {
+      "family": "search",
+      "commands": 5983,
+      "command_tokens": 244463,
+      "output_tokens": 10625861
+    },
+    {
+      "family": "session_discovery",
+      "commands": 164,
+      "command_tokens": 20260,
+      "output_tokens": 753421
+    }
+  ],
+  "strategies": [
+    {
+      "strategy": "artifact_chain",
+      "borrowed_from": "GSD2",
+      "use_cases": "build/test diagnostics; long search/log output; long-session resume",
+      "evidence_families": [
+        "check_build",
+        "git_diff",
+        "git_history",
+        "search",
+        "session_discovery"
+      ],
+      "evidence_commands": 10617,
+      "evidence_output_tokens": 15761705,
+      "direct_replacement_safe": false,
+      "promotion_state": "shadow_artifact_required",
+      "useful_when": "raw command output is large but must remain recoverable by handle",
+      "not_for": "small exact outputs or direct replacement without artifact_read/search",
+      "test_path": "replay recent sessions and compare raw output tokens with digest+artifact handles",
+      "blocker": "native artifact_read and artifact_search APIs"
+    },
+    {
+      "strategy": "context_index",
+      "borrowed_from": "Graphify / CodeSight / Aider repo map",
+      "use_cases": "cold-start discovery; architecture orientation; review blast-radius",
+      "evidence_families": [
+        "listing_inventory",
+        "search",
+        "read_excerpt",
+        "read_full",
+        "git_history"
+      ],
+      "evidence_commands": 19018,
+      "evidence_output_tokens": 26670486,
+      "direct_replacement_safe": false,
+      "promotion_state": "shadow_only",
+      "useful_when": "choosing first reads or narrowing broad repo exploration from prompt terms",
+      "not_for": "freshness-sensitive edits unless dirty/index invalidation is proven",
+      "test_path": "shadow first_moves/scout records against later file-hit telemetry",
+      "blocker": "fast invalidation, source-path evidence, and raw-read fallback"
+    },
+    {
+      "strategy": "semantic_symbol",
+      "borrowed_from": "Serena",
+      "use_cases": "code-edit localization; references; API surface review",
+      "evidence_families": [
+        "search",
+        "read_excerpt",
+        "read_full",
+        "git_diff"
+      ],
+      "evidence_commands": 19420,
+      "evidence_output_tokens": 28120079,
+      "direct_replacement_safe": false,
+      "promotion_state": "shadow_only",
+      "useful_when": "a symbol/reference answer can route the next exact read",
+      "not_for": "editing without opening exact source or when language services are stale",
+      "test_path": "compare symbol packets against grep+read sequences in Rust cases",
+      "blocker": "language-server freshness and precise source locations"
+    },
+    {
+      "strategy": "context_compiler",
+      "borrowed_from": "SR2",
+      "use_cases": "stable prompt prefix; budget trace; fallback-aware context packing",
+      "evidence_families": [
+        "base_instructions"
+      ],
+      "evidence_commands": 0,
+      "evidence_output_tokens": 236208,
+      "direct_replacement_safe": false,
+      "promotion_state": "prompt_scope_candidate",
+      "useful_when": "the same instruction/history layers are repeated across turns",
+      "not_for": "removing mandatory policy text or hiding tool outputs",
+      "test_path": "record prompt-layer token deltas and fallback reasons in real sessions",
+      "blocker": "hard safety gate for mandatory instructions and layer freshness"
+    },
+    {
+      "strategy": "instruction_shards",
+      "borrowed_from": "Aspens",
+      "use_cases": "repo/path scoped instructions; skill activation; tool-specific rules",
+      "evidence_families": [
+        "base_instructions"
+      ],
+      "evidence_commands": 0,
+      "evidence_output_tokens": 236208,
+      "direct_replacement_safe": false,
+      "promotion_state": "prompt_scope_candidate",
+      "useful_when": "large global instructions can be replaced by exact scoped shards",
+      "not_for": "policy or safety rules that must always load",
+      "test_path": "shadow selected shard set per turn and compare with files/tools touched",
+      "blocker": "authoritative shard source and always-on policy separation"
+    },
+    {
+      "strategy": "distillate",
+      "borrowed_from": "BMAD",
+      "use_cases": "research synthesis; long-session resume; handoff",
+      "evidence_families": [
+        "session_discovery",
+        "read_full",
+        "read_excerpt",
+        "search"
+      ],
+      "evidence_commands": 17006,
+      "evidence_output_tokens": 26137594,
+      "direct_replacement_safe": false,
+      "promotion_state": "needs_artifact",
+      "useful_when": "a consumer-specific brief avoids replaying long prior work",
+      "not_for": "quote-level transcript recovery or source-free decisions",
+      "test_path": "replay recent session summaries against actual follow-up file/tool hits",
+      "blocker": "source artifact handles and required-fact checks"
+    },
+    {
+      "strategy": "snapshot_preview",
+      "borrowed_from": "Repomix",
+      "use_cases": "handoff; review context bundle; selected-context preview",
+      "evidence_families": [
+        "listing_inventory",
+        "read_full",
+        "read_excerpt",
+        "search"
+      ],
+      "evidence_commands": 18385,
+      "evidence_output_tokens": 26218195,
+      "direct_replacement_safe": false,
+      "promotion_state": "shadow_tool_candidate",
+      "useful_when": "a bounded snapshot is cheaper than repeated broad file reads",
+      "not_for": "live editing unless the snapshot exposes exact freshness/source metadata",
+      "test_path": "compare selected snapshot token tree with raw file-read chains",
+      "blocker": "incremental freshness checks and raw file fallback"
+    }
+  ]
+}

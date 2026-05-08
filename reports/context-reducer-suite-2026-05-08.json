@@ -1,6 +1,6 @@
 {
   "schema": "context_reducer_lab.suite.v1",
-  "timestamp": "1778219607",
+  "timestamp": "1778222124",
   "cases_path": "C:\\Users\\Oleh\\Documents\\GitHub\\context-reducer-lab\\cases/default_cases.json",
   "max_candidates": 12,
   "max_packet_tokens": 1200,
@@ -23,17 +23,17 @@
       "case_name": "codex_context_reducers",
       "verdict": "discard",
       "baseline_tokens": 16428,
-      "candidate_tokens": 481,
-      "saved_tokens": 15947,
-      "saved_percent": 97.07207207207207,
-      "latency_ms": 4,
+      "candidate_tokens": 486,
+      "saved_tokens": 15942,
+      "saved_percent": 97.04163623082542,
+      "latency_ms": 7,
       "coverage_percent": 40.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [
         "selected_paths=12"
       ],
-      "output_excerpt": "first_moves_lab repo=codex case=codex_context_reducers\nprompt: Improve Codex context reducers, first_moves, search_text, scout, replacement shadow operations, and token-saving docs.\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-08.md lang=markdown changed=true hits=13 anchors=5 tokens=2557\n  L1 # Context Reducer Lab Results - 2026-05-08\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-07.md lang=markdown changed=true hits=12 anchors=5 tokens=661\n  L1 # Context Reducer Lab Results - 2026-05-07\n- codex-rs/core/src/config/mod.rs lang=rust changed=true hits=11 anchors=6 tokens=38469\n  L1 use crate::agents_md::AgentsMdManager;\n- docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md lang=markdown changed=true hits=11 anchors=3 tokens=2525\n  L1 # Replacement Shadow Benchmark Report\n- docs/token-saving-tools/codex-fork-token-saving-plan.md lang=markdown changed=false hits=12 anchors=6 tokens=5564\n  L1 # Codex Fork Token-Saving Plan\n- docs/token-saving-tools/operation-replacement-study.md lang=markdown changed=false hits=12 anchors=6 tokens=6519\n  L1 # Operation Replacement Study\n- codex-rs/tools/src/agent_tool.rs lang=rust changed=true hits=9 anchors=6 tokens=10801\n  L1 use crate::JsonSchema;\n- docs/token-saving-tools/repo-context-scout-shadow-2026-05-07.md lang=markdown changed=false hits=11 anchors=6 tokens=3571\n  L1 # Repo Context Scout Shadow Prototype\n- docs/token-saving-tools/README.md lang=markdown changed=true hits=8 anchors=1 tokens=232\n  L1 # Token-Saving Tool Research\n- codex-rs/core/src/tools/handlers/multi_agents_tests.rs lan..."
+      "output_excerpt": "first_moves_lab repo=codex case=codex_context_reducers\nprompt: Improve Codex context reducers, first_moves, search_text, scout, replacement shadow operations, and token-saving docs.\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-08.md lang=markdown changed=true hits=13 anchors=5 tokens=2557\n  L1 # Context Reducer Lab Results - 2026-05-08\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-07.md lang=markdown changed=true hits=12 anchors=5 tokens=661\n  L1 # Context Reducer Lab Results - 2026-05-07\n- codex-rs/core/src/config/mod.rs lang=rust changed=true hits=11 anchors=6 tokens=38469\n  L1 use crate::agents_md::AgentsMdManager;\n- docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md lang=markdown changed=true hits=11 anchors=3 tokens=2525\n  L1 # Replacement Shadow Benchmark Report\n- docs/token-saving-tools/codex-fork-token-saving-plan.md lang=markdown changed=false hits=12 anchors=6 tokens=5564\n  L1 # Codex Fork Token-Saving Plan\n- docs/token-saving-tools/operation-replacement-study.md lang=markdown changed=false hits=12 anchors=6 tokens=6519\n  L1 # Operation Replacement Study\n- codex-rs/tools/src/agent_tool.rs lang=rust changed=true hits=9 anchors=6 tokens=10801\n  L1 use crate::JsonSchema;\n- docs/token-saving-tools/repo-context-scout-shadow-2026-05-07.md lang=markdown changed=false hits=11 anchors=6 tokens=3571\n  L1 # Repo Context Scout Shadow Prototype\n- .codex/skills/prototype-first-automation/SKILL.md lang=markdown changed=false hits=11 anchors=4 tokens=612\n  L6 # Prototype-First Automation\n- docs/token-saving-tools/README.md lang=m..."
     },
     {
       "family": "first_moves",
@@ -49,17 +49,17 @@
       "case_name": "codex_context_reducers",
       "verdict": "discard",
       "baseline_tokens": 16428,
-      "candidate_tokens": 449,
-      "saved_tokens": 15979,
-      "saved_percent": 97.26686145605065,
-      "latency_ms": 4,
+      "candidate_tokens": 447,
+      "saved_tokens": 15981,
+      "saved_percent": 97.27903579254931,
+      "latency_ms": 3,
       "coverage_percent": 20.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [
         "selected_paths=12"
       ],
-      "output_excerpt": "first_moves_lab repo=codex case=codex_context_reducers\nprompt: Improve Codex context reducers, first_moves, search_text, scout, replacement shadow operations, and token-saving docs.\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-08.md lang=markdown changed=true hits=13 anchors=5 tokens=2557\n  L1 # Context Reducer Lab Results - 2026-05-08\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-07.md lang=markdown changed=true hits=12 anchors=5 tokens=661\n  L1 # Context Reducer Lab Results - 2026-05-07\n- codex-rs/core/src/config/mod.rs lang=rust changed=true hits=11 anchors=6 tokens=38469\n  L1 use crate::agents_md::AgentsMdManager;\n- docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md lang=markdown changed=true hits=11 anchors=3 tokens=2525\n  L1 # Replacement Shadow Benchmark Report\n- codex-rs/tools/src/agent_tool.rs lang=rust changed=true hits=9 anchors=6 tokens=10801\n  L1 use crate::JsonSchema;\n- docs/token-saving-tools/README.md lang=markdown changed=true hits=8 anchors=1 tokens=232\n  L1 # Token-Saving Tool Research\n- codex-rs/core/src/tools/handlers/multi_agents_tests.rs lang=rust changed=true hits=8 anchors=6 tokens=38135\n  L1 use super::*;\n- codex-rs/core/src/tools/handlers/replacement_shadow.rs lang=rust changed=true hits=8 anchors=6 tokens=2618\n  L1 use chrono::Utc;\n- codex-rs/replacement-shadow/src/lib.rs lang=rust changed=true hits=8 anchors=6 tokens=3976\n  L1 use std::path::PathBuf;\n- codex-rs/tools/src/tool_registry_plan_tests.rs lang=rust changed=true hits=8 anchors=6 tokens=25361\n  L1 use super::*;\n- codex-rs/Cargo.toml lang..."
+      "output_excerpt": "first_moves_lab repo=codex case=codex_context_reducers\nprompt: Improve Codex context reducers, first_moves, search_text, scout, replacement shadow operations, and token-saving docs.\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-08.md lang=markdown changed=true hits=13 anchors=5 tokens=2557\n  L1 # Context Reducer Lab Results - 2026-05-08\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-07.md lang=markdown changed=true hits=12 anchors=5 tokens=661\n  L1 # Context Reducer Lab Results - 2026-05-07\n- codex-rs/core/src/config/mod.rs lang=rust changed=true hits=11 anchors=6 tokens=38469\n  L1 use crate::agents_md::AgentsMdManager;\n- docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md lang=markdown changed=true hits=11 anchors=3 tokens=2525\n  L1 # Replacement Shadow Benchmark Report\n- codex-rs/tools/src/agent_tool.rs lang=rust changed=true hits=9 anchors=6 tokens=10801\n  L1 use crate::JsonSchema;\n- docs/token-saving-tools/README.md lang=markdown changed=true hits=8 anchors=1 tokens=232\n  L1 # Token-Saving Tool Research\n- codex-rs/core/src/tools/handlers/multi_agents_tests.rs lang=rust changed=true hits=8 anchors=6 tokens=38135\n  L1 use super::*;\n- codex-rs/core/src/tools/handlers/replacement_shadow.rs lang=rust changed=true hits=8 anchors=6 tokens=2618\n  L1 use chrono::Utc;\n- codex-rs/replacement-shadow/src/lib.rs lang=rust changed=true hits=8 anchors=6 tokens=3976\n  L1 use std::path::PathBuf;\n- codex-rs/tools/src/tool_registry_plan_tests.rs lang=rust changed=true hits=8 anchors=6 tokens=25361\n  L1 use super::*;\n- docs/local-change-verifi..."
     },
     {
       "family": "first_moves",
@@ -101,17 +101,17 @@
       "case_name": "codex_context_reducers",
       "verdict": "shadow_only",
       "baseline_tokens": 16428,
-      "candidate_tokens": 786,
-      "saved_tokens": 15642,
-      "saved_percent": 95.2154857560263,
-      "latency_ms": 2,
+      "candidate_tokens": 779,
+      "saved_tokens": 15649,
+      "saved_percent": 95.25809593377161,
+      "latency_ms": 17,
       "coverage_percent": 40.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [
         "aider_graphify_codesight_style_map"
       ],
-      "output_excerpt": "project_file_index_lab files=18\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-08.md lang=markdown hits=13 anchors=5 tokens=2557\n  L1 # Context Reducer Lab Results - 2026-05-08\n  L3 ## Scope\n- docs/token-saving-tools/codex-fork-token-saving-plan.md lang=markdown hits=12 anchors=6 tokens=5564\n  L1 # Codex Fork Token-Saving Plan\n  L28 ## Problem\n- docs/token-saving-tools/operation-replacement-study.md lang=markdown hits=12 anchors=6 tokens=6519\n  L1 # Operation Replacement Study\n  L8 ## Sources Inspected\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-07.md lang=markdown hits=12 anchors=5 tokens=661\n  L1 # Context Reducer Lab Results - 2026-05-07\n  L3 ## Summary\n- codex-rs/core/src/config/mod.rs lang=rust hits=11 anchors=6 tokens=38469\n  L1 use crate::agents_md::AgentsMdManager;\n  L2 use crate::config::edit::ConfigEdit;\n- docs/token-saving-tools/repo-context-scout-shadow-2026-05-07.md lang=markdown hits=11 anchors=6 tokens=3571\n  L1 # Repo Context Scout Shadow Prototype\n  L5 ## Scope\n- docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md lang=markdown hits=11 anchors=3 tokens=2525\n  L1 # Replacement Shadow Benchmark Report\n  L32 ## Artifact Samples\n- codex-rs/agent-policy/src/lib.rs lang=rust hits=10 anchors=6 tokens=5353\n  L1 pub const AUTO_LOOP_MULTI_OPTION_NOTE: &str =\n  L4 pub const AGENT_ROI_RUBRIC: &str = \"new_agent_cost=3, reuse_cost=1, parallel_gain=0-3, context_gain=0-3, repeat_gain=0-4, loop_followup_gain=0-3, risk_penalty=0-3, net = parallel_g...\n- docs/token-usage-reduction-broader-audit-2026-05-07.md lang=markdown hits..."
+      "output_excerpt": "project_file_index_lab files=18\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-08.md lang=markdown hits=13 anchors=5 tokens=2557\n  L1 # Context Reducer Lab Results - 2026-05-08\n  L3 ## Scope\n- docs/token-saving-tools/codex-fork-token-saving-plan.md lang=markdown hits=12 anchors=6 tokens=5564\n  L1 # Codex Fork Token-Saving Plan\n  L28 ## Problem\n- docs/token-saving-tools/operation-replacement-study.md lang=markdown hits=12 anchors=6 tokens=6519\n  L1 # Operation Replacement Study\n  L8 ## Sources Inspected\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-07.md lang=markdown hits=12 anchors=5 tokens=661\n  L1 # Context Reducer Lab Results - 2026-05-07\n  L3 ## Summary\n- codex-rs/core/src/config/mod.rs lang=rust hits=11 anchors=6 tokens=38469\n  L1 use crate::agents_md::AgentsMdManager;\n  L2 use crate::config::edit::ConfigEdit;\n- docs/token-saving-tools/repo-context-scout-shadow-2026-05-07.md lang=markdown hits=11 anchors=6 tokens=3571\n  L1 # Repo Context Scout Shadow Prototype\n  L5 ## Scope\n- .codex/skills/prototype-first-automation/SKILL.md lang=markdown hits=11 anchors=4 tokens=612\n  L6 # Prototype-First Automation\n  L10 ## Trigger\n- docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md lang=markdown hits=11 anchors=3 tokens=2525\n  L1 # Replacement Shadow Benchmark Report\n  L32 ## Artifact Samples\n- .codex/hooks/prototype_first_hint.py lang=python hits=10 anchors=6 tokens=5805\n  L9 from __future__ import annotations\n  L11 import argparse\n- codex-rs/agent-policy/src/lib.rs lang=rust hits=10 anchors=6 tokens=5353\n  L1 pub const AUTO_LOOP_M..."
     },
     {
       "family": "repo_map",
@@ -127,10 +127,10 @@
       "case_name": "codex_context_reducers",
       "verdict": "promote_candidate",
       "baseline_tokens": 16428,
-      "candidate_tokens": 796,
-      "saved_tokens": 15632,
-      "saved_percent": 95.154614073533,
-      "latency_ms": 3,
+      "candidate_tokens": 789,
+      "saved_tokens": 15639,
+      "saved_percent": 95.1972242512783,
+      "latency_ms": 18,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -156,7 +156,7 @@
       "candidate_tokens": 3848,
       "saved_tokens": 3206,
       "saved_percent": 45.4493904167848,
-      "latency_ms": 116,
+      "latency_ms": 166,
       "coverage_percent": 95.55555555555556,
       "fallback_required": true,
       "fallback_reasons": [
@@ -184,7 +184,7 @@
       "candidate_tokens": 491,
       "saved_tokens": 6563,
       "saved_percent": 93.03941026368018,
-      "latency_ms": 116,
+      "latency_ms": 166,
       "coverage_percent": 95.55555555555556,
       "fallback_required": true,
       "fallback_reasons": [
@@ -193,7 +193,7 @@
       "notes": [
         "pattern=first_moves"
       ],
-      "output_excerpt": "scripts\\check-operation-cache.ps1:2\nscripts\\context-scout-map.ps1:3\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md:3\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md:2\ndocs\\token-saving-tools\\operation-replacement-study.md:1\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-08.md:8\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md:6\ncodex-rs\\agent-policy\\src\\lib.rs:20\ndocs\\operation-cache-status.md:1\ndocs\\MultiAgentMemo.txt:3\ndocs\\codex-next-iteration-2026-05-07.md:1\ndocs\\codex-capability-internalization-research-2026-05-06.md:2\ndocs\\codex-capability-internalization-implementation-plan-2026-05-06.md:1\ncodex-rs\\config\\src\\config_toml.rs:1\ncodex-rs\\config\\src\\profile_toml.rs:1\ncodex-rs\\desktop-automation\\src\\context.rs:4\ncodex-rs\\first-moves\\BUILD.bazel:2\ncodex-rs\\first-moves\\src\\storage.rs:4\ncodex-rs\\first-moves\\src\\shadow.rs:6\ncodex-rs\\first-moves\\src\\predict.rs:8\ncodex-rs\\first-moves\\src\\lib.rs:2\ncodex-rs\\first-moves\\src\\format.rs:6\ncodex-rs\\core\\config.schema.json:2\ncodex-rs\\tools\\src\\agent_tool_tests.rs:1\ncodex-rs\\tools\\src\\agent_tool.rs:3\ncodex-rs\\tools\\src\\first_moves.rs:3\ncodex-rs\\tools\\src\\lib.rs:4\ncodex-rs\\tools\\src\\tool_config.rs:4\ncodex-rs\\tools\\src\\tool_registry_plan_tests.rs:6\ncodex-rs\\tools\\src\\tool_registry_plan.rs:3\ncodex-rs\\core\\src\\config\\mod.rs:17\ncodex-rs\\core\\src\\config\\config_tests.rs:12\ncodex-rs\\core\\src\\mcp_tool_exposure_test.rs:9\ncodex-rs\\core\\src\\mcp_tool_exposure.rs:3\ncodex-rs\\core\\src\\session\\turn_context.rs:2\ncodex-rs\\core\\src\\session\\turn.rs:7\ncodex-rs\\core\\src\\session\\first_moves.rs:20\ncodex-r..."
+      "output_excerpt": "docs\\codex-capability-internalization-research-2026-05-06.md:2\ndocs\\MultiAgentMemo.txt:3\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md:3\ndocs\\codex-capability-internalization-implementation-plan-2026-05-06.md:1\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md:2\ndocs\\token-saving-tools\\operation-replacement-study.md:1\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-08.md:8\ndocs\\codex-next-iteration-2026-05-07.md:1\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md:6\ndocs\\operation-cache-status.md:1\nscripts\\context-scout-map.ps1:3\nscripts\\check-operation-cache.ps1:2\ncodex-rs\\agent-policy\\src\\lib.rs:20\ncodex-rs\\config\\src\\profile_toml.rs:1\ncodex-rs\\first-moves\\src\\storage.rs:4\ncodex-rs\\first-moves\\src\\shadow.rs:6\ncodex-rs\\first-moves\\src\\predict.rs:8\ncodex-rs\\first-moves\\src\\lib.rs:2\ncodex-rs\\first-moves\\src\\format.rs:6\ncodex-rs\\first-moves\\BUILD.bazel:2\ncodex-rs\\desktop-automation\\src\\context.rs:4\ncodex-rs\\config\\src\\config_toml.rs:1\ncodex-rs\\core\\config.schema.json:2\ncodex-rs\\core\\src\\config\\mod.rs:17\ncodex-rs\\core\\src\\config\\config_tests.rs:12\ncodex-rs\\core\\src\\mcp_tool_exposure_test.rs:9\ncodex-rs\\core\\src\\mcp_tool_exposure.rs:3\ncodex-rs\\core\\src\\session\\mod.rs:1\ncodex-rs\\core\\src\\session\\turn_context.rs:2\ncodex-rs\\core\\src\\session\\first_moves.rs:20\ncodex-rs\\core\\src\\session\\turn.rs:7\ncodex-rs\\core\\src\\session\\review.rs:1\ncodex-rs\\core\\src\\tools\\handlers\\first_moves.rs:6\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs:3\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs:8\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_v2\\spaw..."
     },
     {
       "family": "search",
@@ -212,7 +212,7 @@
       "candidate_tokens": 468,
       "saved_tokens": 6586,
       "saved_percent": 93.36546640204139,
-      "latency_ms": 116,
+      "latency_ms": 166,
       "coverage_percent": 95.55555555555556,
       "fallback_required": false,
       "fallback_reasons": [
@@ -221,7 +221,7 @@
       "notes": [
         "pattern=first_moves"
       ],
-      "output_excerpt": "scripts\\context-scout-map.ps1\nscripts\\check-operation-cache.ps1\ndocs\\codex-capability-internalization-research-2026-05-06.md\ndocs\\codex-capability-internalization-implementation-plan-2026-05-06.md\ndocs\\codex-next-iteration-2026-05-07.md\ndocs\\MultiAgentMemo.txt\ndocs\\operation-cache-status.md\ncodex-rs\\agent-policy\\src\\lib.rs\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md\ndocs\\token-saving-tools\\operation-replacement-study.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-08.md\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md\ncodex-rs\\config\\src\\config_toml.rs\ncodex-rs\\config\\src\\profile_toml.rs\ncodex-rs\\core\\config.schema.json\ncodex-rs\\desktop-automation\\src\\context.rs\ncodex-rs\\first-moves\\src\\lib.rs\ncodex-rs\\first-moves\\src\\storage.rs\ncodex-rs\\first-moves\\src\\shadow.rs\ncodex-rs\\first-moves\\src\\predict.rs\ncodex-rs\\first-moves\\BUILD.bazel\ncodex-rs\\core\\src\\tools\\registry.rs\ncodex-rs\\core\\src\\tools\\handlers\\tool_search.rs\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_v2\\spawn.rs\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs\ncodex-rs\\first-moves\\src\\format.rs\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs\ncodex-rs\\core\\src\\tools\\handlers\\first_moves.rs\ncodex-rs\\core\\src\\session\\turn_context.rs\ncodex-rs\\core\\src\\session\\turn.rs\ncodex-rs\\core\\src\\session\\review.rs\ncodex-rs\\core\\src\\session\\mod.rs\ncodex-rs\\core\\src\\session\\first_moves.rs\ncodex-rs\\core\\src\\mcp_tool_exposure_test.rs\ncodex-rs\\core\\src\\mcp_tool_exposure.rs\ncodex-rs\\core\\src\\config\\config_tests.rs\ncodex-rs\\core\\src..."
+      "output_excerpt": "codex-rs\\agent-policy\\src\\lib.rs\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md\ndocs\\token-saving-tools\\operation-replacement-study.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-08.md\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md\ndocs\\operation-cache-status.md\ndocs\\MultiAgentMemo.txt\ndocs\\codex-next-iteration-2026-05-07.md\ndocs\\codex-capability-internalization-research-2026-05-06.md\ndocs\\codex-capability-internalization-implementation-plan-2026-05-06.md\ncodex-rs\\desktop-automation\\src\\context.rs\ncodex-rs\\config\\src\\profile_toml.rs\ncodex-rs\\config\\src\\config_toml.rs\ncodex-rs\\core\\config.schema.json\ncodex-rs\\core\\src\\config\\config_tests.rs\ncodex-rs\\core\\src\\config\\mod.rs\ncodex-rs\\first-moves\\src\\storage.rs\ncodex-rs\\first-moves\\src\\shadow.rs\ncodex-rs\\first-moves\\src\\predict.rs\ncodex-rs\\first-moves\\src\\lib.rs\ncodex-rs\\first-moves\\src\\format.rs\ncodex-rs\\first-moves\\BUILD.bazel\ncodex-rs\\core\\src\\mcp_tool_exposure_test.rs\ncodex-rs\\core\\src\\mcp_tool_exposure.rs\ncodex-rs\\core\\src\\session\\turn_context.rs\ncodex-rs\\core\\src\\session\\turn.rs\nscripts\\context-scout-map.ps1\ncodex-rs\\core\\src\\session\\review.rs\nscripts\\check-operation-cache.ps1\ncodex-rs\\core\\src\\session\\mod.rs\ncodex-rs\\core\\src\\session\\first_moves.rs\ncodex-rs\\core\\src\\tools\\registry.rs\ncodex-rs\\core\\src\\tools\\handlers\\tool_search.rs\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_v2\\spawn.rs\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs\ncodex-rs\\core\\src\\tools\\handlers\\..."
     },
     {
       "family": "search",
@@ -240,7 +240,7 @@
       "candidate_tokens": 450,
       "saved_tokens": 6604,
       "saved_percent": 93.62064077119365,
-      "latency_ms": 116,
+      "latency_ms": 166,
       "coverage_percent": 84.44444444444444,
       "fallback_required": true,
       "fallback_reasons": [
@@ -268,7 +268,7 @@
       "candidate_tokens": 514,
       "saved_tokens": 6540,
       "saved_percent": 92.71335412531897,
-      "latency_ms": 116,
+      "latency_ms": 166,
       "coverage_percent": 95.55555555555556,
       "fallback_required": true,
       "fallback_reasons": [
@@ -292,11 +292,11 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "needs_artifact",
-      "baseline_tokens": 1167,
-      "candidate_tokens": 847,
-      "saved_tokens": 320,
-      "saved_percent": 27.420736932305054,
-      "latency_ms": 76,
+      "baseline_tokens": 1303,
+      "candidate_tokens": 842,
+      "saved_tokens": 461,
+      "saved_percent": 35.37989255564083,
+      "latency_ms": 143,
       "coverage_percent": 90.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -320,11 +320,11 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "shadow_only",
-      "baseline_tokens": 1167,
+      "baseline_tokens": 1303,
       "candidate_tokens": 132,
-      "saved_tokens": 1035,
-      "saved_percent": 88.68894601542416,
-      "latency_ms": 76,
+      "saved_tokens": 1171,
+      "saved_percent": 89.8695318495779,
+      "latency_ms": 143,
       "coverage_percent": 90.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -333,7 +333,7 @@
       "notes": [
         "pattern=replacement_shadow"
       ],
-      "output_excerpt": "docs\\MultiAgentV2TestPlan.md:1\ndocs\\token-saving-tools\\shadow-alternatives-expansion-2026-05-07.md:3\ndocs\\token-saving-tools\\post-deploy-scout-shadow-bench-2026-05-07.md:2\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md:1\ncodex-rs\\core\\src\\tools\\handlers\\shell.rs:3\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs:1\ncodex-rs\\core\\src\\tools\\handlers\\replacement_shadow.rs:6\ncodex-rs\\replacement-shadow\\src\\classify.rs:11\ncodex-rs\\replacement-shadow\\src\\baseline_digest.rs:5\ncodex-rs\\replacement-shadow\\BUILD.bazel:2\n"
+      "output_excerpt": "docs\\MultiAgentV2TestPlan.md:1\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md:1\ndocs\\token-saving-tools\\post-deploy-scout-shadow-bench-2026-05-07.md:2\ndocs\\token-saving-tools\\shadow-alternatives-expansion-2026-05-07.md:3\ncodex-rs\\replacement-shadow\\src\\classify.rs:15\ncodex-rs\\replacement-shadow\\src\\baseline_digest.rs:5\ncodex-rs\\replacement-shadow\\BUILD.bazel:2\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs:1\ncodex-rs\\core\\src\\tools\\handlers\\replacement_shadow.rs:6\ncodex-rs\\core\\src\\tools\\handlers\\shell.rs:3\n"
     },
     {
       "family": "search",
@@ -348,11 +348,11 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "shadow_only",
-      "baseline_tokens": 1167,
+      "baseline_tokens": 1303,
       "candidate_tokens": 126,
-      "saved_tokens": 1041,
-      "saved_percent": 89.20308483290488,
-      "latency_ms": 76,
+      "saved_tokens": 1177,
+      "saved_percent": 90.33000767459708,
+      "latency_ms": 143,
       "coverage_percent": 90.0,
       "fallback_required": false,
       "fallback_reasons": [
@@ -361,7 +361,7 @@
       "notes": [
         "pattern=replacement_shadow"
       ],
-      "output_excerpt": "docs\\MultiAgentV2TestPlan.md\ndocs\\token-saving-tools\\shadow-alternatives-expansion-2026-05-07.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md\ndocs\\token-saving-tools\\post-deploy-scout-shadow-bench-2026-05-07.md\ncodex-rs\\replacement-shadow\\src\\classify.rs\ncodex-rs\\replacement-shadow\\src\\baseline_digest.rs\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs\ncodex-rs\\replacement-shadow\\BUILD.bazel\ncodex-rs\\core\\src\\tools\\handlers\\shell.rs\ncodex-rs\\core\\src\\tools\\handlers\\replacement_shadow.rs\n"
+      "output_excerpt": "docs\\MultiAgentV2TestPlan.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md\ndocs\\token-saving-tools\\post-deploy-scout-shadow-bench-2026-05-07.md\ndocs\\token-saving-tools\\shadow-alternatives-expansion-2026-05-07.md\ncodex-rs\\replacement-shadow\\src\\classify.rs\ncodex-rs\\replacement-shadow\\src\\baseline_digest.rs\ncodex-rs\\replacement-shadow\\BUILD.bazel\ncodex-rs\\core\\src\\tools\\handlers\\shell.rs\ncodex-rs\\core\\src\\tools\\handlers\\replacement_shadow.rs\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs\n"
     },
     {
       "family": "search",
@@ -376,11 +376,11 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "shadow_only",
-      "baseline_tokens": 1167,
+      "baseline_tokens": 1303,
       "candidate_tokens": 150,
-      "saved_tokens": 1017,
-      "saved_percent": 87.14652956298201,
-      "latency_ms": 76,
+      "saved_tokens": 1153,
+      "saved_percent": 88.48810437452033,
+      "latency_ms": 143,
       "coverage_percent": 90.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -389,7 +389,7 @@
       "notes": [
         "pattern=replacement_shadow"
       ],
-      "output_excerpt": "select_string_digest\npattern: replacement_shadow\nfiles: 10\nmatches_total: 35\n- codex-rs/core/src/tools/handlers/mod.rs\n- codex-rs/core/src/tools/handlers/replacement_shadow.rs\n- codex-rs/core/src/tools/handlers/shell.rs\n- codex-rs/replacement-shadow/BUILD.bazel\n- codex-rs/replacement-shadow/src/baseline_digest.rs\n- codex-rs/replacement-shadow/src/classify.rs\n- docs/MultiAgentV2TestPlan.md\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-07.md\n- docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md\n- docs/token-saving-tools/shadow-alternatives-expansion-2026-05-07.md"
+      "output_excerpt": "select_string_digest\npattern: replacement_shadow\nfiles: 10\nmatches_total: 39\n- codex-rs/core/src/tools/handlers/mod.rs\n- codex-rs/core/src/tools/handlers/replacement_shadow.rs\n- codex-rs/core/src/tools/handlers/shell.rs\n- codex-rs/replacement-shadow/BUILD.bazel\n- codex-rs/replacement-shadow/src/baseline_digest.rs\n- codex-rs/replacement-shadow/src/classify.rs\n- docs/MultiAgentV2TestPlan.md\n- docs/token-saving-tools/context-reducer-lab-results-2026-05-07.md\n- docs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md\n- docs/token-saving-tools/shadow-alternatives-expansion-2026-05-07.md"
     },
     {
       "family": "search",
@@ -404,11 +404,11 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "shadow_only",
-      "baseline_tokens": 1167,
+      "baseline_tokens": 1303,
       "candidate_tokens": 147,
-      "saved_tokens": 1020,
-      "saved_percent": 87.40359897172236,
-      "latency_ms": 76,
+      "saved_tokens": 1156,
+      "saved_percent": 88.71834228702993,
+      "latency_ms": 143,
       "coverage_percent": 90.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -417,7 +417,7 @@
       "notes": [
         "pattern=replacement_shadow"
       ],
-      "output_excerpt": "rg_json_digest\npattern: replacement_shadow\nfiles: 10\ncodex-rs/core/src/tools/handlers/mod.rs: 1\ncodex-rs/core/src/tools/handlers/replacement_shadow.rs: 6\ncodex-rs/core/src/tools/handlers/shell.rs: 3\ncodex-rs/replacement-shadow/BUILD.bazel: 2\ncodex-rs/replacement-shadow/src/baseline_digest.rs: 5\ncodex-rs/replacement-shadow/src/classify.rs: 11\ndocs/MultiAgentV2TestPlan.md: 1\ndocs/token-saving-tools/context-reducer-lab-results-2026-05-07.md: 1\ndocs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md: 2\ndocs/token-saving-tools/shadow-alternatives-expansion-2026-05-07.md: 3"
+      "output_excerpt": "rg_json_digest\npattern: replacement_shadow\nfiles: 10\ncodex-rs/core/src/tools/handlers/mod.rs: 1\ncodex-rs/core/src/tools/handlers/replacement_shadow.rs: 6\ncodex-rs/core/src/tools/handlers/shell.rs: 3\ncodex-rs/replacement-shadow/BUILD.bazel: 2\ncodex-rs/replacement-shadow/src/baseline_digest.rs: 5\ncodex-rs/replacement-shadow/src/classify.rs: 15\ndocs/MultiAgentV2TestPlan.md: 1\ndocs/token-saving-tools/context-reducer-lab-results-2026-05-07.md: 1\ndocs/token-saving-tools/post-deploy-scout-shadow-bench-2026-05-07.md: 2\ndocs/token-saving-tools/shadow-alternatives-expansion-2026-05-07.md: 3"
     },
     {
       "family": "search",
@@ -436,7 +436,7 @@
       "candidate_tokens": 1834,
       "saved_tokens": 794,
       "saved_percent": 30.2130898021309,
-      "latency_ms": 84,
+      "latency_ms": 143,
       "coverage_percent": 91.66666666666667,
       "fallback_required": true,
       "fallback_reasons": [
@@ -464,7 +464,7 @@
       "candidate_tokens": 255,
       "saved_tokens": 2373,
       "saved_percent": 90.29680365296804,
-      "latency_ms": 84,
+      "latency_ms": 143,
       "coverage_percent": 91.66666666666667,
       "fallback_required": true,
       "fallback_reasons": [
@@ -473,7 +473,7 @@
       "notes": [
         "pattern=repo_context_scout"
       ],
-      "output_excerpt": "docs\\MultiAgentMemo.txt:1\ncodex-rs\\agent-policy\\src\\lib.rs:4\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md:4\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md:1\ncodex-rs\\repo-context-scout\\src\\format.rs:4\ncodex-rs\\repo-context-scout\\BUILD.bazel:2\ncodex-rs\\tools\\src\\tool_registry_plan_tests.rs:5\ncodex-rs\\tools\\src\\tool_registry_plan.rs:3\ncodex-rs\\tools\\src\\tool_config.rs:4\ncodex-rs\\tools\\src\\repo_context_scout.rs:2\ncodex-rs\\tools\\src\\lib.rs:3\ncodex-rs\\tools\\src\\agent_tool.rs:1\nscripts\\context-scout-map.ps1:5\ncodex-rs\\config\\src\\profile_toml.rs:1\ncodex-rs\\config\\src\\config_toml.rs:1\ncodex-rs\\core\\src\\config\\mod.rs:11\ncodex-rs\\core\\src\\config\\config_tests.rs:8\ncodex-rs\\core\\src\\session\\first_moves.rs:6\ncodex-rs\\core\\src\\session\\review.rs:1\ncodex-rs\\core\\src\\session\\turn_context.rs:2\ncodex-rs\\core\\src\\session\\turn.rs:2\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs:2\ncodex-rs\\core\\src\\tools\\handlers\\repo_context_scout.rs:7\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs:2\n"
+      "output_excerpt": "docs\\MultiAgentMemo.txt:1\ncodex-rs\\agent-policy\\src\\lib.rs:4\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md:4\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md:1\ncodex-rs\\config\\src\\config_toml.rs:1\ncodex-rs\\config\\src\\profile_toml.rs:1\ncodex-rs\\core\\src\\config\\mod.rs:11\ncodex-rs\\core\\src\\config\\config_tests.rs:8\ncodex-rs\\core\\src\\session\\first_moves.rs:6\ncodex-rs\\core\\src\\session\\review.rs:1\ncodex-rs\\core\\src\\session\\turn_context.rs:2\ncodex-rs\\core\\src\\session\\turn.rs:2\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs:2\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs:2\ncodex-rs\\core\\src\\tools\\handlers\\repo_context_scout.rs:7\nscripts\\context-scout-map.ps1:5\ncodex-rs\\tools\\src\\tool_registry_plan_tests.rs:5\ncodex-rs\\tools\\src\\tool_registry_plan.rs:3\ncodex-rs\\tools\\src\\tool_config.rs:4\ncodex-rs\\tools\\src\\repo_context_scout.rs:2\ncodex-rs\\tools\\src\\lib.rs:3\ncodex-rs\\tools\\src\\agent_tool.rs:1\ncodex-rs\\repo-context-scout\\BUILD.bazel:2\ncodex-rs\\repo-context-scout\\src\\format.rs:4\n"
     },
     {
       "family": "search",
@@ -492,7 +492,7 @@
       "candidate_tokens": 242,
       "saved_tokens": 2386,
       "saved_percent": 90.79147640791476,
-      "latency_ms": 84,
+      "latency_ms": 143,
       "coverage_percent": 91.66666666666667,
       "fallback_required": false,
       "fallback_reasons": [
@@ -501,7 +501,7 @@
       "notes": [
         "pattern=repo_context_scout"
       ],
-      "output_excerpt": "codex-rs\\agent-policy\\src\\lib.rs\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md\ndocs\\MultiAgentMemo.txt\ncodex-rs\\repo-context-scout\\src\\format.rs\ncodex-rs\\repo-context-scout\\BUILD.bazel\nscripts\\context-scout-map.ps1\ncodex-rs\\config\\src\\config_toml.rs\ncodex-rs\\config\\src\\profile_toml.rs\ncodex-rs\\tools\\src\\tool_registry_plan_tests.rs\ncodex-rs\\tools\\src\\tool_registry_plan.rs\ncodex-rs\\core\\src\\config\\config_tests.rs\ncodex-rs\\core\\src\\config\\mod.rs\ncodex-rs\\tools\\src\\tool_config.rs\ncodex-rs\\tools\\src\\repo_context_scout.rs\ncodex-rs\\tools\\src\\lib.rs\ncodex-rs\\core\\src\\session\\turn_context.rs\ncodex-rs\\core\\src\\session\\turn.rs\ncodex-rs\\core\\src\\session\\first_moves.rs\ncodex-rs\\core\\src\\tools\\handlers\\repo_context_scout.rs\ncodex-rs\\core\\src\\session\\review.rs\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs\ncodex-rs\\tools\\src\\agent_tool.rs\n"
+      "output_excerpt": "docs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md\ndocs\\MultiAgentMemo.txt\ncodex-rs\\config\\src\\profile_toml.rs\nscripts\\context-scout-map.ps1\ncodex-rs\\config\\src\\config_toml.rs\ncodex-rs\\agent-policy\\src\\lib.rs\ncodex-rs\\repo-context-scout\\src\\format.rs\ncodex-rs\\repo-context-scout\\BUILD.bazel\ncodex-rs\\core\\src\\tools\\handlers\\repo_context_scout.rs\ncodex-rs\\core\\src\\config\\mod.rs\ncodex-rs\\core\\src\\config\\config_tests.rs\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs\ncodex-rs\\core\\src\\session\\turn_context.rs\ncodex-rs\\core\\src\\session\\turn.rs\ncodex-rs\\core\\src\\session\\review.rs\ncodex-rs\\core\\src\\session\\first_moves.rs\ncodex-rs\\tools\\src\\tool_registry_plan_tests.rs\ncodex-rs\\tools\\src\\tool_registry_plan.rs\ncodex-rs\\tools\\src\\tool_config.rs\ncodex-rs\\tools\\src\\repo_context_scout.rs\ncodex-rs\\tools\\src\\agent_tool.rs\ncodex-rs\\tools\\src\\lib.rs\n"
     },
     {
       "family": "search",
@@ -520,7 +520,7 @@
       "candidate_tokens": 273,
       "saved_tokens": 2355,
       "saved_percent": 89.61187214611873,
-      "latency_ms": 84,
+      "latency_ms": 143,
       "coverage_percent": 91.66666666666667,
       "fallback_required": true,
       "fallback_reasons": [
@@ -548,7 +548,7 @@
       "candidate_tokens": 274,
       "saved_tokens": 2354,
       "saved_percent": 89.57382039573821,
-      "latency_ms": 84,
+      "latency_ms": 143,
       "coverage_percent": 91.66666666666667,
       "fallback_required": true,
       "fallback_reasons": [
@@ -572,12 +572,12 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "shadow_only",
-      "baseline_tokens": 61866,
+      "baseline_tokens": 61876,
       "candidate_tokens": 781,
-      "saved_tokens": 61085,
-      "saved_percent": 98.73759415510943,
-      "latency_ms": 65,
-      "coverage_percent": 2.5624599615631007,
+      "saved_tokens": 61095,
+      "saved_percent": 98.73779817699916,
+      "latency_ms": 77,
+      "coverage_percent": 2.5616394492475183,
       "fallback_required": true,
       "fallback_reasons": [
         "max_paths"
@@ -585,7 +585,7 @@
       "notes": [
         "rg --files compact baseline_digest shape"
       ],
-      "output_excerpt": "rg_files_compact\npaths_total: 3122\nextensions: c=6, h=5, js=4, json=269, md=179, ps1=18, py=77, rs=1868, toml=137, ts=558, yaml=1\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+104\npaths: 80 shown, 3042 omitted\nfallback_required: true\nfallback_reason: max_paths\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncodex-rs/cloud-requirements/Cargo.toml\ncodex-rs/cloud-tasks-client/Cargo.toml\ncodex-rs/cloud-tasks..."
+      "output_excerpt": "rg_files_compact\npaths_total: 3123\nextensions: c=6, h=5, js=4, json=269, md=179, ps1=19, py=77, rs=1868, toml=137, ts=558, yaml=1\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+104\npaths: 80 shown, 3043 omitted\nfallback_required: true\nfallback_reason: max_paths\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncodex-rs/cloud-requirements/Cargo.toml\ncodex-rs/cloud-tasks-client/Cargo.toml\ncodex-rs/cloud-tasks..."
     },
     {
       "family": "listing",
@@ -600,12 +600,12 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "shadow_only",
-      "baseline_tokens": 40116,
+      "baseline_tokens": 40148,
       "candidate_tokens": 778,
-      "saved_tokens": 39338,
-      "saved_percent": 98.06062418984943,
-      "latency_ms": 9,
-      "coverage_percent": 2.521273242987709,
+      "saved_tokens": 39370,
+      "saved_percent": 98.06216997110691,
+      "latency_ms": 4,
+      "coverage_percent": 2.5188916876574305,
       "fallback_required": true,
       "fallback_reasons": [
         "max_paths"
@@ -613,7 +613,7 @@
       "notes": [
         "recursive file inventory surrogate for directory listing output"
       ],
-      "output_excerpt": "directory_listing_compact\npaths_total: 3173\nextensions: c=6, h=5, js=4, json=279, md=201, ps1=19, py=88, rs=1868, toml=145, ts=558\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+117\npaths: 80 shown, 3093 omitted\nfallback_required: true\nfallback_reason: max_paths\n.devcontainer/README.md\n.devcontainer/codex-install/package.json\n.github/workflows/README.md\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncode..."
+      "output_excerpt": "directory_listing_compact\npaths_total: 3176\nextensions: c=6, h=5, js=4, json=279, md=202, ps1=20, py=89, rs=1868, toml=145, ts=558\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+118\npaths: 80 shown, 3096 omitted\nfallback_required: true\nfallback_reason: max_paths\n.devcontainer/README.md\n.devcontainer/codex-install/package.json\n.github/workflows/README.md\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncode..."
     },
     {
       "family": "read",
@@ -968,7 +968,7 @@
       "candidate_tokens": 232,
       "saved_tokens": 5332,
       "saved_percent": 95.83033788641265,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -996,7 +996,7 @@
       "candidate_tokens": 992,
       "saved_tokens": 4572,
       "saved_percent": 82.17109992810927,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1024,7 +1024,7 @@
       "candidate_tokens": 735,
       "saved_tokens": 4829,
       "saved_percent": 86.7900790797987,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1052,14 +1052,14 @@
       "candidate_tokens": 869,
       "saved_tokens": -11,
       "saved_percent": -1.2820512820512822,
-      "latency_ms": 225,
+      "latency_ms": 318,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [
         "git diff --stat"
       ],
-      "output_excerpt": "git_diffstat_compact\nlines: 55\nnon_empty: 55\n codex-rs/Cargo.lock                                |   9 +\n codex-rs/Cargo.toml                                |   2 +\n .../collaboration-mode-templates/templates/plan.md |   3 +-\n codex-rs/core/Cargo.toml                           |   1 +\n codex-rs/core/src/config/config_tests.rs           |  36 ++\n codex-rs/core/src/config/mod.rs                    |  34 +-\n codex-rs/core/src/session/first_moves.rs           |  17 +-\n codex-rs/core/src/session/mod.rs                   |  18 +-\n codex-rs/core/src/session/tests.rs                 |  36 ++\n codex-rs/core/src/tools/handlers/context_ops.rs    |   5 -\n .../handlers/context_ops/git_worktree_summary.rs   | 368 -------------------\n .../core/src/tools/handlers/multi_agents_tests.rs  | 407 +++++++++++++++++++++\n .../handlers/multi_agents_v2/compact_agent.rs      |  10 +\n .../handlers/multi_agents_v2/restart_agent.rs      |  10 +\n .../src/tools/handlers/multi_agents_v2/spawn.rs    |  21 ++\n .../core/src/tools/handlers/replacement_shadow.rs  |  12 +\n codex-rs/desktop-automation/src/windows.rs         |  88 ++++-\n codex-rs/first-moves/src/format.rs                 |   2 +-\n codex-rs/first-moves/src/lib.rs                    |   2 +\n codex-rs/first-moves/src/predict.rs                | 122 +++++-\n .../src/collaboration_mode_presets_tests.rs        |  22 ++\n codex-rs/replacement-shadow/src/baseline_digest.rs | 145 +++++++-\n codex-rs/replacement-shadow/src/classify.rs        |  58 ++-\n codex-rs/replacement-shadow/src/lib.rs             | 170 +++++++++\n codex-rs/repo-context-scout/src/format.rs..."
+      "output_excerpt": "git_diffstat_compact\nlines: 55\nnon_empty: 55\n codex-rs/Cargo.lock                                |   9 +\n codex-rs/Cargo.toml                                |   2 +\n .../collaboration-mode-templates/templates/plan.md |   3 +-\n codex-rs/core/Cargo.toml                           |   1 +\n codex-rs/core/src/config/config_tests.rs           |  36 ++\n codex-rs/core/src/config/mod.rs                    |  34 +-\n codex-rs/core/src/session/first_moves.rs           |  17 +-\n codex-rs/core/src/session/mod.rs                   |  18 +-\n codex-rs/core/src/session/tests.rs                 |  36 ++\n codex-rs/core/src/tools/handlers/context_ops.rs    |   5 -\n .../handlers/context_ops/git_worktree_summary.rs   | 368 -------------------\n .../core/src/tools/handlers/multi_agents_tests.rs  | 407 +++++++++++++++++++++\n .../handlers/multi_agents_v2/compact_agent.rs      |  10 +\n .../handlers/multi_agents_v2/restart_agent.rs      |  10 +\n .../src/tools/handlers/multi_agents_v2/spawn.rs    |  21 ++\n .../core/src/tools/handlers/replacement_shadow.rs  |  12 +\n codex-rs/desktop-automation/src/windows.rs         | 134 +++++--\n codex-rs/first-moves/src/format.rs                 |   2 +-\n codex-rs/first-moves/src/lib.rs                    |   2 +\n codex-rs/first-moves/src/predict.rs                | 122 +++++-\n .../src/collaboration_mode_presets_tests.rs        |  22 ++\n codex-rs/replacement-shadow/src/baseline_digest.rs | 145 +++++++-\n codex-rs/replacement-shadow/src/classify.rs        |  31 ++\n codex-rs/replacement-shadow/src/lib.rs             | 170 +++++++++\n codex-rs/repo-context-scout/src/format.r..."
     },
     {
       "family": "git",
@@ -1078,7 +1078,7 @@
       "candidate_tokens": 574,
       "saved_tokens": -10,
       "saved_percent": -1.7730496453900708,
-      "latency_ms": 143,
+      "latency_ms": 130,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -1104,7 +1104,7 @@
       "candidate_tokens": 603,
       "saved_tokens": -12,
       "saved_percent": -2.030456852791878,
-      "latency_ms": 179,
+      "latency_ms": 122,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -1127,17 +1127,17 @@
       "case_name": "codex_context_reducers",
       "verdict": "shadow_only",
       "baseline_tokens": 631,
-      "candidate_tokens": 641,
-      "saved_tokens": -10,
-      "saved_percent": -1.5847860538827259,
-      "latency_ms": 225,
+      "candidate_tokens": 642,
+      "saved_tokens": -11,
+      "saved_percent": -1.7432646592709984,
+      "latency_ms": 196,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [
         "git diff --numstat"
       ],
-      "output_excerpt": "git_numstat_compact\nlines: 54\nnon_empty: 54\n9\t0\tcodex-rs/Cargo.lock\n2\t0\tcodex-rs/Cargo.toml\n2\t1\tcodex-rs/collaboration-mode-templates/templates/plan.md\n1\t0\tcodex-rs/core/Cargo.toml\n36\t0\tcodex-rs/core/src/config/config_tests.rs\n25\t9\tcodex-rs/core/src/config/mod.rs\n14\t3\tcodex-rs/core/src/session/first_moves.rs\n16\t2\tcodex-rs/core/src/session/mod.rs\n36\t0\tcodex-rs/core/src/session/tests.rs\n0\t5\tcodex-rs/core/src/tools/handlers/context_ops.rs\n0\t368\tcodex-rs/core/src/tools/handlers/context_ops/git_worktree_summary.rs\n407\t0\tcodex-rs/core/src/tools/handlers/multi_agents_tests.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/compact_agent.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/restart_agent.rs\n21\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs\n12\t0\tcodex-rs/core/src/tools/handlers/replacement_shadow.rs\n77\t11\tcodex-rs/desktop-automation/src/windows.rs\n1\t1\tcodex-rs/first-moves/src/format.rs\n2\t0\tcodex-rs/first-moves/src/lib.rs\n117\t5\tcodex-rs/first-moves/src/predict.rs\n22\t0\tcodex-rs/models-manager/src/collaboration_mode_presets_tests.rs\n140\t5\tcodex-rs/replacement-shadow/src/baseline_digest.rs\n56\t2\tcodex-rs/replacement-shadow/src/classify.rs\n170\t0\tcodex-rs/replacement-shadow/src/lib.rs\n22\t8\tcodex-rs/repo-context-scout/src/format.rs\n64\t1\tcodex-rs/repo-context-scout/src/index.rs\n46\t15\tcodex-rs/repo-context-scout/src/lib.rs\n75\t9\tcodex-rs/repo-context-scout/src/rank.rs\n4\t0\tcodex-rs/repo-context-scout/src/types.rs\n18\t11\tcodex-rs/tools/src/agent_tool.rs\n47\t1\tcodex-rs/tools/src/agent_tool_tests.rs\n10\t24\tcodex-rs/tools/src/context_ops.rs\n1\t4\tcodex-rs/tools/src..."
+      "output_excerpt": "git_numstat_compact\nlines: 54\nnon_empty: 54\n9\t0\tcodex-rs/Cargo.lock\n2\t0\tcodex-rs/Cargo.toml\n2\t1\tcodex-rs/collaboration-mode-templates/templates/plan.md\n1\t0\tcodex-rs/core/Cargo.toml\n36\t0\tcodex-rs/core/src/config/config_tests.rs\n25\t9\tcodex-rs/core/src/config/mod.rs\n14\t3\tcodex-rs/core/src/session/first_moves.rs\n16\t2\tcodex-rs/core/src/session/mod.rs\n36\t0\tcodex-rs/core/src/session/tests.rs\n0\t5\tcodex-rs/core/src/tools/handlers/context_ops.rs\n0\t368\tcodex-rs/core/src/tools/handlers/context_ops/git_worktree_summary.rs\n407\t0\tcodex-rs/core/src/tools/handlers/multi_agents_tests.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/compact_agent.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/restart_agent.rs\n21\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs\n12\t0\tcodex-rs/core/src/tools/handlers/replacement_shadow.rs\n108\t26\tcodex-rs/desktop-automation/src/windows.rs\n1\t1\tcodex-rs/first-moves/src/format.rs\n2\t0\tcodex-rs/first-moves/src/lib.rs\n117\t5\tcodex-rs/first-moves/src/predict.rs\n22\t0\tcodex-rs/models-manager/src/collaboration_mode_presets_tests.rs\n140\t5\tcodex-rs/replacement-shadow/src/baseline_digest.rs\n31\t0\tcodex-rs/replacement-shadow/src/classify.rs\n170\t0\tcodex-rs/replacement-shadow/src/lib.rs\n22\t8\tcodex-rs/repo-context-scout/src/format.rs\n64\t1\tcodex-rs/repo-context-scout/src/index.rs\n46\t15\tcodex-rs/repo-context-scout/src/lib.rs\n75\t9\tcodex-rs/repo-context-scout/src/rank.rs\n4\t0\tcodex-rs/repo-context-scout/src/types.rs\n18\t11\tcodex-rs/tools/src/agent_tool.rs\n47\t1\tcodex-rs/tools/src/agent_tool_tests.rs\n10\t24\tcodex-rs/tools/src/context_ops.rs\n1\t4\tcodex-rs/tools/sr..."
     },
     {
       "family": "git",
@@ -1152,11 +1152,11 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "shadow_only",
-      "baseline_tokens": 2440,
-      "candidate_tokens": 1246,
-      "saved_tokens": 1194,
-      "saved_percent": 48.9344262295082,
-      "latency_ms": 228,
+      "baseline_tokens": 2175,
+      "candidate_tokens": 1232,
+      "saved_tokens": 943,
+      "saved_percent": 43.35632183908046,
+      "latency_ms": 396,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1165,7 +1165,7 @@
       "notes": [
         "git log --stat --max-count=5"
       ],
-      "output_excerpt": "git_history_digest\ncommits: 5\nlines_total: 176\ncommit 769e9b906fa25922752136057bda35a8f2719583\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Fri May 8 07:53:58 2026 +0300\n codex-rs/Cargo.lock                                |  20 +\n codex-rs/Cargo.toml                                |   4 +\n codex-rs/context-ops-impl/BUILD.bazel              |   6 +\n codex-rs/context-ops-impl/Cargo.toml               |  15 +\n codex-rs/context-ops-impl/src/file_outline.rs      | 313 ++++++++++\n codex-rs/context-ops-impl/src/lib.rs               |  40 ++\n codex-rs/context-ops-impl/src/search_text.rs       | 661 +++++++++++++++++++++\n codex-rs/core/Cargo.toml                           |   2 +\n .../src/tools/handlers/context_ops/file_outline.rs | 319 +---------\n .../src/tools/handlers/context_ops/search_text.rs  | 536 ++---------------\n .../core/src/tools/handlers/replacement_shadow.rs  | 295 ++-------\n codex-rs/replacement-shadow/BUILD.bazel            |   6 +\n codex-rs/replacement-shadow/Cargo.toml             |  15 +\n .../src}/baseline_digest.rs                        |  69 ---\n .../src}/classify.rs                               |  89 +--\n codex-rs/replacement-shadow/src/lib.rs             | 221 +++++++\n 16 files changed, 1453 insertions(+), 1158 deletions(-)\ncommit a2f54893ded7297de3ae5a9343db78f3b97e1dd0\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Thu May 7 23:16:06 2026 +0300\n .../schema/json/ServerNotification.json            |   4 +-\n .../json/codex_app_server_protocol.schemas.json    |   4 +-\n .../json/codex_app_server_protocol.v2.schemas.json |   4 +-\n .../schema/json/v2/ItemCo..."
+      "output_excerpt": "git_history_digest\ncommits: 5\nlines_total: 159\ncommit 8506fd5610549d93758f7b36f1495aebcd85237c\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Fri May 8 09:09:37 2026 +0300\n codex-rs/replacement-shadow/src/classify.rs | 315 ++++++++++++++++++++++++++--\n 1 file changed, 303 insertions(+), 12 deletions(-)\ncommit 769e9b906fa25922752136057bda35a8f2719583\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Fri May 8 07:53:58 2026 +0300\n codex-rs/Cargo.lock                                |  20 +\n codex-rs/Cargo.toml                                |   4 +\n codex-rs/context-ops-impl/BUILD.bazel              |   6 +\n codex-rs/context-ops-impl/Cargo.toml               |  15 +\n codex-rs/context-ops-impl/src/file_outline.rs      | 313 ++++++++++\n codex-rs/context-ops-impl/src/lib.rs               |  40 ++\n codex-rs/context-ops-impl/src/search_text.rs       | 661 +++++++++++++++++++++\n codex-rs/core/Cargo.toml                           |   2 +\n .../src/tools/handlers/context_ops/file_outline.rs | 319 +---------\n .../src/tools/handlers/context_ops/search_text.rs  | 536 ++---------------\n .../core/src/tools/handlers/replacement_shadow.rs  | 295 ++-------\n codex-rs/replacement-shadow/BUILD.bazel            |   6 +\n codex-rs/replacement-shadow/Cargo.toml             |  15 +\n .../src}/baseline_digest.rs                        |  69 ---\n .../src}/classify.rs                               |  89 +--\n codex-rs/replacement-shadow/src/lib.rs             | 221 +++++++\n 16 files changed, 1453 insertions(+), 1158 deletions(-)\ncommit a2f54893ded7297de3ae5a9343db78f3b97e1dd0\nAuthor: OgelGbuzax <ogelgbuza..."
     },
     {
       "family": "diff",
@@ -1180,18 +1180,18 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "needs_artifact",
-      "baseline_tokens": 48508,
+      "baseline_tokens": 48571,
       "candidate_tokens": 769,
-      "saved_tokens": 47739,
-      "saved_percent": 98.41469448338418,
-      "latency_ms": 118,
+      "saved_tokens": 47802,
+      "saved_percent": 98.41675073603591,
+      "latency_ms": 197,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
         "summary_is_lossy"
       ],
       "notes": [],
-      "output_excerpt": "diff_hunk_summary\nfiles: 54\nhunks: 156\nadditions: 2389\ndeletions: 555\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs\n@@ -583..."
+      "output_excerpt": "diff_hunk_summary\nfiles: 54\nhunks: 155\nadditions: 2395\ndeletions: 568\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs\n@@ -583..."
     },
     {
       "family": "diff",
@@ -1206,10 +1206,10 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "shadow_only",
-      "baseline_tokens": 48508,
-      "candidate_tokens": 1423,
-      "saved_tokens": 47085,
-      "saved_percent": 97.06646326379153,
+      "baseline_tokens": 48571,
+      "candidate_tokens": 1411,
+      "saved_tokens": 47160,
+      "saved_percent": 97.09497436742089,
       "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": true,
@@ -1217,7 +1217,7 @@
         "lossy_diff_filter"
       ],
       "notes": [],
-      "output_excerpt": "git_filtered_diff_digest\nlines_total: 4405\ndiff_headers: 54\nhunk_headers: 156\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs..."
+      "output_excerpt": "git_filtered_diff_digest\nlines_total: 4421\ndiff_headers: 54\nhunk_headers: 155\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs..."
     },
     {
       "family": "run_check",
@@ -1232,20 +1232,20 @@
       "repo": "codex",
       "case_name": "codex_context_reducers",
       "verdict": "needs_artifact",
-      "baseline_tokens": 90,
-      "candidate_tokens": 53,
-      "saved_tokens": 37,
-      "saved_percent": 41.111111111111114,
-      "latency_ms": 4,
+      "baseline_tokens": 828,
+      "candidate_tokens": 48,
+      "saved_tokens": 780,
+      "saved_percent": 94.20289855072464,
+      "latency_ms": 5,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
         "full_log_artifact_required"
       ],
       "notes": [
-        "artifact=C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\tui-request-user-input-20260508-080102.log"
+        "artifact=C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\local-codex-build-fastrelease-20260508-091955.log"
       ],
-      "output_excerpt": "run_check_digest\nartifact: C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\tui-request-user-input-20260508-080102.log\nraw_tokens: 90\n    Blocking waiting for file lock on package cache\nfallback_required: true"
+      "output_excerpt": "run_check_digest\nartifact: C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\local-codex-build-fastrelease-20260508-091955.log\nraw_tokens: 828\n      \"read_error\": null\nfallback_required: true"
     },
     {
       "family": "instruction_scope",
@@ -1288,7 +1288,7 @@
       "candidate_tokens": 1004,
       "saved_tokens": 31099,
       "saved_percent": 96.87256642681369,
-      "latency_ms": 0,
+      "latency_ms": 1,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1314,7 +1314,7 @@
       "candidate_tokens": 411,
       "saved_tokens": 9736,
       "saved_percent": 95.94954173647383,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "coverage_percent": 0.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -1366,7 +1366,7 @@
       "candidate_tokens": 411,
       "saved_tokens": 9736,
       "saved_percent": 95.94954173647383,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "coverage_percent": 0.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -1444,7 +1444,7 @@
       "candidate_tokens": 3132,
       "saved_tokens": 824,
       "saved_percent": 20.82912032355915,
-      "latency_ms": 40,
+      "latency_ms": 55,
       "coverage_percent": 90.9090909090909,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1472,7 +1472,7 @@
       "candidate_tokens": 1036,
       "saved_tokens": 2920,
       "saved_percent": 73.81193124368049,
-      "latency_ms": 40,
+      "latency_ms": 55,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1481,7 +1481,7 @@
       "notes": [
         "pattern=PyImport_ImportModule"
       ],
-      "output_excerpt": "CLAUDE.md:1\nMELTING_PLAN.md:2\ndocs\\worker2_cpp_conversion_plan_2026-05-06.md:3\nc_core\\src\\c_core_analysis_validation_facades.cpp:1\nc_core\\src\\c_core_analysis_search_facades.cpp:1\nc_core\\src\\c_core_compare_outputs_facades.cpp:1\nc_core\\src\\c_core_common.cpp:1\nc_core\\src\\c_core_analysis_leaderboard_facades.cpp:1\nc_core\\src\\c_core_analysis_finalize_facades.cpp:1\nc_core\\src\\c_core_analysis_engine_facades.cpp:1\nc_core\\src\\c_core_facade_helpers.cpp:3\ntools\\inline_same_signature_cc_calls.py:1\nc_core\\src\\c_core_folder_charts_facades.cpp:1\ntools\\gen_alias_map_cpp.py:1\ntools\\slicing_planner.py:1\nc_core\\src\\c_core_five_input_report_facades.cpp:1\ntools\\serialization_boundary_audit.py:1\ntools\\production_runtime_audit.py:1\nc_core\\src\\c_core_folder_loading_facades.cpp:1\nc_core\\src\\c_core_five_input_parity_facades.cpp:6\ntools\\native_surface_audit.py:2\nc_core\\src\\c_core_folder_loading_classes_facades.cpp:1\nc_core\\src\\c_core_folder_csv.cpp:1\nc_core\\src\\c_core_folder_run_log_facades.cpp:1\nc_core\\src\\c_core_folder_to_doc_classes_facades.cpp:2\nc_core\\src\\c_core_folder_startup_facades.cpp:2\ntools\\bridge_decouple_audit.py:6\nc_core\\src\\c_core_json_io.cpp:1\nc_core\\src\\c_core_kb_cli_facades.cpp:1\nc_core\\src\\c_core_kb_database_facades.cpp:2\nc_core\\src\\c_core_kb_index_builder_facades.cpp:2\nc_core\\src\\c_core_kb_python_ast_facades.cpp:1\nc_core\\src\\c_core_kb_query_cmds_facades.cpp:1\nc_core\\src\\c_core_kb_parse_helpers_facades.cpp:4\nc_core\\src\\c_core_kb_remaining_utils_facades.cpp:2\nc_core\\src\\c_core_kb_tree_sitter_facades.cpp:4\nc_core\\src\\c_core_method_application_facades.cpp:1\nc_core\\src\\c_core_method_cv_..."
+      "output_excerpt": "CLAUDE.md:1\nMELTING_PLAN.md:2\nc_core\\src\\c_core_analysis_finalize_facades.cpp:1\nc_core\\src\\c_core_analysis_engine_facades.cpp:1\ndocs\\worker2_cpp_conversion_plan_2026-05-06.md:3\nc_core\\src\\c_core_analysis_leaderboard_facades.cpp:1\nc_core\\src\\c_core_analysis_validation_facades.cpp:1\nc_core\\src\\c_core_analysis_search_facades.cpp:1\nc_core\\src\\c_core_common.cpp:1\nc_core\\src\\c_core_compare_outputs_facades.cpp:1\nc_core\\src\\c_core_facade_helpers.cpp:3\nc_core\\src\\c_core_five_input_parity_facades.cpp:6\nc_core\\src\\c_core_folder_csv.cpp:1\nc_core\\src\\c_core_folder_charts_facades.cpp:1\nc_core\\src\\c_core_folder_loading_classes_facades.cpp:1\nc_core\\src\\c_core_five_input_report_facades.cpp:1\nc_core\\src\\c_core_folder_loading_facades.cpp:1\nc_core\\src\\c_core_folder_run_log_facades.cpp:1\nc_core\\src\\c_core_folder_startup_facades.cpp:2\nc_core\\src\\c_core_folder_to_doc_classes_facades.cpp:2\nc_core\\src\\c_core_json_io.cpp:1\nc_core\\src\\c_core_kb_cli_facades.cpp:1\nc_core\\src\\c_core_kb_database_facades.cpp:2\nc_core\\src\\c_core_kb_parse_helpers_facades.cpp:4\nc_core\\src\\c_core_kb_index_builder_facades.cpp:2\nc_core\\src\\c_core_kb_query_cmds_facades.cpp:1\nc_core\\src\\c_core_kb_python_ast_facades.cpp:1\nc_core\\src\\c_core_kb_remaining_utils_facades.cpp:2\nc_core\\src\\c_core_kb_tree_sitter_facades.cpp:4\nc_core\\src\\c_core_method_application_facades.cpp:1\nc_core\\src\\c_core_method_cv_facades.cpp:1\nc_core\\src\\c_core_method_formulas_facades.cpp:1\nc_core\\src\\c_core_method_formulas_more_facades.cpp:1\nc_core\\src\\c_core_method_packet_mean_facades.cpp:2\nc_core\\src\\c_core_method_stats_remaining_facades.cpp:1\nc_core\\src\\c_core_..."
     },
     {
       "family": "search",
@@ -1500,7 +1500,7 @@
       "candidate_tokens": 992,
       "saved_tokens": 2964,
       "saved_percent": 74.92416582406472,
-      "latency_ms": 40,
+      "latency_ms": 55,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [
@@ -1509,7 +1509,7 @@
       "notes": [
         "pattern=PyImport_ImportModule"
       ],
-      "output_excerpt": "CLAUDE.md\nMELTING_PLAN.md\ndocs\\worker2_cpp_conversion_plan_2026-05-06.md\nc_core\\src\\c_core_analysis_engine_facades.cpp\nc_core\\src\\c_core_analysis_finalize_facades.cpp\nc_core\\src\\c_core_analysis_leaderboard_facades.cpp\nc_core\\src\\c_core_analysis_validation_facades.cpp\nc_core\\src\\c_core_analysis_search_facades.cpp\nc_core\\src\\c_core_common.cpp\nc_core\\src\\c_core_compare_outputs_facades.cpp\nc_core\\src\\c_core_facade_helpers.cpp\nc_core\\src\\c_core_five_input_parity_facades.cpp\nc_core\\src\\c_core_folder_charts_facades.cpp\nc_core\\src\\c_core_folder_csv.cpp\nc_core\\src\\c_core_five_input_report_facades.cpp\nc_core\\src\\c_core_folder_loading_facades.cpp\nc_core\\src\\c_core_folder_loading_classes_facades.cpp\ntools\\bridge_decouple_audit.py\nc_core\\src\\c_core_folder_run_log_facades.cpp\nc_core\\src\\c_core_folder_startup_facades.cpp\nc_core\\src\\c_core_folder_to_doc_classes_facades.cpp\nc_core\\src\\c_core_json_io.cpp\nc_core\\src\\c_core_kb_cli_facades.cpp\nc_core\\src\\c_core_kb_database_facades.cpp\nc_core\\src\\c_core_kb_index_builder_facades.cpp\nc_core\\src\\c_core_kb_parse_helpers_facades.cpp\nc_core\\src\\c_core_kb_python_ast_facades.cpp\nc_core\\src\\c_core_kb_query_cmds_facades.cpp\nc_core\\src\\c_core_kb_remaining_utils_facades.cpp\nc_core\\src\\c_core_kb_tree_sitter_facades.cpp\ntools\\native_surface_audit.py\nc_core\\src\\c_core_method_application_facades.cpp\ntools\\gen_alias_map_cpp.py\ntools\\inline_same_signature_cc_calls.py\ntools\\production_runtime_audit.py\nc_core\\src\\c_core_method_cv_facades.cpp\nc_core\\src\\c_core_method_formulas_facades.cpp\nc_core\\src\\c_core_method_formulas_more_facades.cpp\ntools\\slicing_planner.py\ntoo..."
+      "output_excerpt": "CLAUDE.md\nMELTING_PLAN.md\nc_core\\src\\c_core_analysis_engine_facades.cpp\ndocs\\worker2_cpp_conversion_plan_2026-05-06.md\nc_core\\src\\c_core_analysis_leaderboard_facades.cpp\nc_core\\src\\c_core_analysis_validation_facades.cpp\nc_core\\src\\c_core_analysis_finalize_facades.cpp\nc_core\\src\\c_core_analysis_search_facades.cpp\nc_core\\src\\c_core_compare_outputs_facades.cpp\nc_core\\src\\c_core_common.cpp\nc_core\\src\\c_core_folder_to_doc_classes_facades.cpp\nc_core\\src\\c_core_folder_startup_facades.cpp\nc_core\\src\\c_core_folder_run_log_facades.cpp\nc_core\\src\\c_core_five_input_parity_facades.cpp\nc_core\\src\\c_core_folder_loading_facades.cpp\nc_core\\src\\c_core_folder_loading_classes_facades.cpp\nc_core\\src\\c_core_folder_csv.cpp\nc_core\\src\\c_core_folder_charts_facades.cpp\ntools\\bridge_decouple_audit.py\nc_core\\src\\c_core_facade_helpers.cpp\nc_core\\src\\c_core_five_input_report_facades.cpp\nc_core\\src\\c_core_kb_python_ast_facades.cpp\nc_core\\src\\c_core_method_stats_remaining_facades.cpp\nc_core\\src\\c_core_json_io.cpp\nc_core\\src\\c_core_kb_parse_helpers_facades.cpp\nc_core\\src\\c_core_kb_index_builder_facades.cpp\nc_core\\src\\c_core_method_packet_mean_facades.cpp\nc_core\\src\\c_core_method_application_facades.cpp\nc_core\\src\\c_core_kb_database_facades.cpp\nc_core\\src\\c_core_method_formulas_more_facades.cpp\nc_core\\src\\c_core_kb_cli_facades.cpp\nc_core\\src\\c_core_method_formulas_facades.cpp\nc_core\\src\\c_core_kb_tree_sitter_facades.cpp\nc_core\\src\\c_core_kb_remaining_utils_facades.cpp\nc_core\\src\\c_core_method_cv_facades.cpp\ntools\\gen_alias_map_cpp.py\nc_core\\src\\c_core_kb_query_cmds_facades.cpp\nc_core\\src\\c_core_report_analy..."
     },
     {
       "family": "search",
@@ -1528,7 +1528,7 @@
       "candidate_tokens": 480,
       "saved_tokens": 3476,
       "saved_percent": 87.8665318503539,
-      "latency_ms": 40,
+      "latency_ms": 55,
       "coverage_percent": 45.45454545454545,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1556,7 +1556,7 @@
       "candidate_tokens": 752,
       "saved_tokens": 3204,
       "saved_percent": 80.99089989888776,
-      "latency_ms": 40,
+      "latency_ms": 55,
       "coverage_percent": 68.18181818181819,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1584,7 +1584,7 @@
       "candidate_tokens": 11615,
       "saved_tokens": 331919,
       "saved_percent": 96.61896639051739,
-      "latency_ms": 66,
+      "latency_ms": 62,
       "coverage_percent": 48.19277108433735,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1612,7 +1612,7 @@
       "candidate_tokens": 2033,
       "saved_tokens": 341501,
       "saved_percent": 99.40820995883959,
-      "latency_ms": 61,
+      "latency_ms": 58,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1621,7 +1621,7 @@
       "notes": [
         "pattern=PyOwnedRef"
       ],
-      "output_excerpt": "core\\pipeline_runner.cpp:32\ncore\\analysis_runner.cpp:52\nc_core\\src\\c_core_analysis_dynamic_facades.cpp:85\nc_core\\src\\c_core_analysis_cv_remaining_facades.cpp:21\nc_core\\src\\c_core_analysis_corrections_stage_facades.cpp:349\nc_core\\src\\c_core_analysis_corrections_remaining_facades.cpp:20\nc_core\\src\\c_core_analysis_corrections_more_facades.cpp:53\nc_core\\src\\c_core_analysis_corrections_cv_facades.cpp:34\nc_core\\src\\c_core_analysis_bias_facades.cpp:188\nc_core\\src\\c_core_dynamic_correction_wrappers.cpp:26\nc_core\\include\\c_core_common.h:10\nc_core\\src\\c_core_correction_models_facades.cpp:12\nc_core\\src\\c_core_axis_planning_wrappers.cpp:11\nc_core\\src\\c_core_common.cpp:10\nc_core\\src\\c_core_analysis_nlos_facades.cpp:125\nc_core\\src\\c_core_ardupilot_log_facades.cpp:48\nc_core\\src\\c_core_correction_delta_wrappers.cpp:2\nc_core\\src\\c_core_cascaded_wrappers.cpp:5\nc_core\\src\\c_core_analysis_leaderboard_facades.cpp:76\nc_core\\src\\c_core_analysis_engine_facades.cpp:295\nc_core\\src\\c_core_analysis_validation_facades.cpp:298\nc_core\\src\\c_core_compare_outputs_facades.cpp:35\nc_core\\src\\c_core_analysis_ranking_facades.cpp:27\nc_core\\src\\c_core_analysis_finalize_facades.cpp:276\nc_core\\src\\c_core_bias_config_facades.cpp:32\nc_core\\src\\c_core_folder_csv.cpp:22\nc_core\\src\\c_core_analysis_search_facades.cpp:228\nc_core\\src\\c_core_best_selection.cpp:20\nc_core\\src\\c_core_five_input_acceptance_facades.cpp:3\nc_core\\src\\c_core_five_input_parity_facades.cpp:176\nc_core\\src\\c_core_folder_charts_facades.cpp:143\nc_core\\src\\c_core_five_input_contract_facades.cpp:18\nc_core\\src\\c_core_error_tracker_facades.cpp:32\nc_core\\src\\..."
+      "output_excerpt": "core\\analysis_runner.cpp:52\ncore\\pipeline_runner.cpp:32\nc_core\\include\\c_core_common.h:10\nc_core\\src\\c_core_analysis_bias_facades.cpp:188\nc_core\\src\\c_core_analysis_corrections_cv_facades.cpp:34\nc_core\\src\\c_core_analysis_corrections_more_facades.cpp:53\nc_core\\src\\c_core_analysis_corrections_remaining_facades.cpp:20\nc_core\\src\\c_core_analysis_cv_remaining_facades.cpp:21\nc_core\\src\\c_core_analysis_corrections_stage_facades.cpp:349\nc_core\\src\\c_core_analysis_engine_facades.cpp:295\nc_core\\src\\c_core_analysis_dynamic_facades.cpp:85\nc_core\\src\\c_core_analysis_leaderboard_facades.cpp:76\nc_core\\src\\c_core_analysis_finalize_facades.cpp:276\nc_core\\src\\c_core_analysis_nlos_facades.cpp:125\nc_core\\src\\c_core_analysis_ranking_facades.cpp:27\nc_core\\src\\c_core_analysis_validation_facades.cpp:298\nc_core\\src\\c_core_axis_planning_wrappers.cpp:11\nc_core\\src\\c_core_bias_config_facades.cpp:32\nc_core\\src\\c_core_best_selection.cpp:20\nc_core\\src\\c_core_cascaded_wrappers.cpp:5\nc_core\\src\\c_core_ardupilot_log_facades.cpp:48\nc_core\\src\\c_core_common.cpp:10\nc_core\\src\\c_core_analysis_search_facades.cpp:228\nc_core\\src\\c_core_compare_outputs_facades.cpp:35\nc_core\\src\\c_core_correction_delta_wrappers.cpp:2\nc_core\\src\\c_core_dynamic_correction_wrappers.cpp:26\nc_core\\src\\c_core_correction_models_facades.cpp:12\nc_core\\src\\c_core_excel.cpp:16\nc_core\\src\\c_core_five_input_acceptance_facades.cpp:3\nc_core\\src\\c_core_estimate_series_wrappers.cpp:12\nc_core\\src\\c_core_filter_selection.cpp:35\nc_core\\src\\c_core_error_tracker_facades.cpp:32\nc_core\\src\\c_core_five_input_contract_facades.cpp:18\nc_core\\src\\c_core_five_i..."
     },
     {
       "family": "search",
@@ -1640,7 +1640,7 @@
       "candidate_tokens": 1905,
       "saved_tokens": 341629,
       "saved_percent": 99.4454697351645,
-      "latency_ms": 61,
+      "latency_ms": 58,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [
@@ -1649,7 +1649,7 @@
       "notes": [
         "pattern=PyOwnedRef"
       ],
-      "output_excerpt": "core\\pipeline_runner.cpp\nc_core\\src\\c_core_analysis_corrections_stage_facades.cpp\ncore\\analysis_runner.cpp\nc_core\\src\\c_core_analysis_corrections_remaining_facades.cpp\nc_core\\src\\c_core_analysis_corrections_cv_facades.cpp\nc_core\\src\\c_core_analysis_bias_facades.cpp\nc_core\\src\\c_core_analysis_corrections_more_facades.cpp\nc_core\\src\\c_core_analysis_engine_facades.cpp\nc_core\\src\\c_core_analysis_leaderboard_facades.cpp\nc_core\\src\\c_core_analysis_dynamic_facades.cpp\nc_core\\src\\c_core_analysis_finalize_facades.cpp\nc_core\\src\\c_core_analysis_cv_remaining_facades.cpp\nc_core\\src\\c_core_analysis_ranking_facades.cpp\nc_core\\src\\c_core_analysis_search_facades.cpp\nc_core\\src\\c_core_analysis_nlos_facades.cpp\nc_core\\src\\c_core_analysis_validation_facades.cpp\nc_core\\src\\c_core_ardupilot_log_facades.cpp\nc_core\\src\\c_core_axis_planning_wrappers.cpp\nc_core\\src\\c_core_best_selection.cpp\nc_core\\src\\c_core_bias_config_facades.cpp\nc_core\\src\\c_core_cascaded_wrappers.cpp\nc_core\\src\\c_core_common.cpp\nc_core\\src\\c_core_compare_outputs_facades.cpp\nc_core\\src\\c_core_correction_delta_wrappers.cpp\nc_core\\src\\c_core_correction_models_facades.cpp\nc_core\\src\\c_core_dynamic_correction_wrappers.cpp\nc_core\\src\\c_core_estimate_series_wrappers.cpp\nc_core\\src\\c_core_error_tracker_facades.cpp\nc_core\\src\\c_core_facade_helpers.cpp\nc_core\\include\\c_core_common.h\nc_core\\src\\c_core_excel.cpp\nc_core\\src\\c_core_filter_selection.cpp\nc_core\\src\\c_core_five_input_acceptance_facades.cpp\nc_core\\src\\c_core_five_input_contract_facades.cpp\nc_core\\src\\c_core_five_input_parity_classes_facades.cpp\ntools\\gen_alias_map_cpp.py\nc_core\\..."
+      "output_excerpt": "core\\pipeline_runner.cpp\ncore\\analysis_runner.cpp\nc_core\\include\\c_core_common.h\nc_core\\src\\c_core_analysis_ranking_facades.cpp\nc_core\\src\\c_core_analysis_nlos_facades.cpp\nc_core\\src\\c_core_analysis_leaderboard_facades.cpp\nc_core\\src\\c_core_analysis_finalize_facades.cpp\nc_core\\src\\c_core_analysis_cv_remaining_facades.cpp\nc_core\\src\\c_core_analysis_dynamic_facades.cpp\nc_core\\src\\c_core_analysis_corrections_remaining_facades.cpp\nc_core\\src\\c_core_analysis_bias_facades.cpp\nc_core\\src\\c_core_analysis_corrections_stage_facades.cpp\nc_core\\src\\c_core_analysis_corrections_cv_facades.cpp\ntools\\gen_alias_map_cpp.py\nc_core\\src\\c_core_analysis_corrections_more_facades.cpp\nc_core\\src\\c_core_analysis_engine_facades.cpp\ntools\\inline_same_signature_cc_calls.py\nc_core\\src\\c_core_common.cpp\nc_core\\src\\c_core_error_tracker_facades.cpp\nc_core\\src\\c_core_correction_delta_wrappers.cpp\nc_core\\src\\c_core_compare_outputs_facades.cpp\nc_core\\src\\c_core_excel.cpp\nc_core\\src\\c_core_correction_models_facades.cpp\nc_core\\src\\c_core_cascaded_wrappers.cpp\nc_core\\src\\c_core_dynamic_correction_wrappers.cpp\nc_core\\src\\c_core_facade_helpers.cpp\nc_core\\src\\c_core_estimate_series_wrappers.cpp\nc_core\\src\\c_core_filter_selection.cpp\nc_core\\src\\c_core_bias_config_facades.cpp\nc_core\\src\\c_core_best_selection.cpp\nc_core\\src\\c_core_axis_planning_wrappers.cpp\nc_core\\src\\c_core_ardupilot_log_facades.cpp\nc_core\\src\\c_core_five_input_acceptance_facades.cpp\nc_core\\src\\c_core_five_input_render_facades.cpp\nc_core\\src\\c_core_five_input_contract_facades.cpp\nc_core\\src\\c_core_five_input_parity_classes_facades.cpp\nc_core\\src\\c_co..."
     },
     {
       "family": "search",
@@ -1668,7 +1668,7 @@
       "candidate_tokens": 505,
       "saved_tokens": 343029,
       "saved_percent": 99.85299853871815,
-      "latency_ms": 61,
+      "latency_ms": 58,
       "coverage_percent": 24.096385542168676,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1696,7 +1696,7 @@
       "candidate_tokens": 752,
       "saved_tokens": 342782,
       "saved_percent": 99.78109881409118,
-      "latency_ms": 61,
+      "latency_ms": 58,
       "coverage_percent": 36.144578313253014,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1724,7 +1724,7 @@
       "candidate_tokens": 8037,
       "saved_tokens": 3327,
       "saved_percent": 29.276663146779303,
-      "latency_ms": 61,
+      "latency_ms": 41,
       "coverage_percent": 91.95402298850574,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1752,7 +1752,7 @@
       "candidate_tokens": 1162,
       "saved_tokens": 10202,
       "saved_percent": 89.77472720872932,
-      "latency_ms": 61,
+      "latency_ms": 41,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1761,7 +1761,7 @@
       "notes": [
         "pattern=pandas"
       ],
-      "output_excerpt": "fast_kernels.cpp:3\ninstall_windows_requirements_v8.ps1:10\nPROJECT_INVESTIGATION.md:1\nREADME.md:1\nc_core_module.cpp:20\ndocs\\worker2_cpp_conversion_plan_2026-05-06.md:1\ndocs\\cpp_orchestration_audit_2026-03-11.md:1\ndocs\\_generated_analysis_validation_slicing.md:1\ndocs\\_generated_analysis_search_slicing_after_report_facades_2026-04-30.md:1\ndocs\\_generated_analysis_corrections_slicing_after_leaderboard_facades_2026-04-30.md:1\ndocs\\_generated_method_formulas_slicing_after_validation_2026-04-30.md:1\nc_core\\include\\c_core_py_wrappers.h:1\ndocs\\_generated_method_formulas_slicing_after_report_facades_2026-04-30.md:1\ndocs\\_generated_method_formulas_slicing.md:1\nc_core\\src\\c_core_analysis_bias_facades.cpp:2\nc_core\\src\\c_core_analysis_nlos_facades.cpp:4\ndocs\\_generated_next_remaining_slicing_after_report_rows_facades_2026-04-30.md:5\ndocs\\_generated_next_python_split_after_correction_report_facades_2026-04-30.md:4\ndocs\\_generated_next_module_slicing_after_five_input_facades_2026-04-30.md:6\ntest_data_parser.py:1\ntest_analysis_engine.py:1\ntest_bridge_function_fixture.py:1\ntest_analysis_corrections.py:1\nc_core\\src\\c_core_estimate_series_wrappers.cpp:7\ntest_folder_to_doc_csv_native.py:1\ntest_folder_to_doc.py:5\ntest_correction_models.py:1\ntest_c_core_parsing_native.py:1\ntest_c_core_apply_methods_batch.py:1\ntest_c_core.py:3\ndocs\\_generated_next_app_slicing_after_correction_workbook_facades_2026-04-30.md:4\nc_core\\src\\c_core_filter_selection.cpp:1\ndocs\\_generated_python_split_planner_after_correction_facades_2026-04-30.md:5\ndocs\\_generated_python_split_planner_after_cascaded_facades_2026-04-30.md..."
+      "output_excerpt": "fast_kernels.cpp:3\ninstall_windows_requirements_v8.ps1:10\nREADME.md:1\ntest_analysis_corrections.py:1\nPROJECT_INVESTIGATION.md:1\ntest_analysis_engine.py:1\ntest_bridge_function_fixture.py:1\ntest_correction_models.py:1\ntest_c_core_apply_methods_batch.py:1\ntest_c_core.py:3\ntest_data_parser.py:1\ntest_c_core_parsing_native.py:1\ntest_folder_to_doc_csv_native.py:1\ntest_folder_to_doc.py:5\ntest_parity_loading.py:3\ntest_nlos_detection.py:1\ntest_signal_filters.py:4\nc_core\\src\\c_core_analysis_bias_facades.cpp:2\nc_core\\src\\c_core_analysis_nlos_facades.cpp:4\ndocs\\_generated_analysis_search_slicing_after_report_facades_2026-04-30.md:1\ndocs\\worker2_cpp_conversion_plan_2026-05-06.md:1\nc_core\\include\\c_core_py_wrappers.h:1\ndocs\\_generated_analysis_corrections_slicing_after_leaderboard_facades_2026-04-30.md:1\ndocs\\_generated_analysis_validation_slicing.md:1\ntools\\bridge_function_fixture.py:1\ndocs\\cpp_orchestration_audit_2026-03-11.md:1\nc_core_module.cpp:20\nc_core\\src\\c_core_estimate_series_wrappers.cpp:7\nc_core\\src\\c_core_filter_selection.cpp:1\ndocs\\_generated_next_utility_slicing_after_validation_facades_2026-04-30.md:2\nc_core\\src\\c_core_folder_csv.cpp:3\ndocs\\_generated_next_utility_slicing_after_five_input_facades_2026-04-30.md:2\ntools\\slicing_planner.py:1\ndocs\\_generated_next_report_slicing_after_utility_report_facades_2026-04-30.md:4\ndocs\\_generated_python_split_planner_after_stats_signal_2026-04-30.md:5\ndocs\\_generated_python_split_planner_after_packet_stats_2026-04-30.md:4\ndocs\\_generated_python_split_planner_2026-04-26.md:2\ndocs\\_generated_next_remaining_slicing_after_report_rows_facade..."
     },
     {
       "family": "search",
@@ -1780,7 +1780,7 @@
       "candidate_tokens": 1118,
       "saved_tokens": 10246,
       "saved_percent": 90.1619148187258,
-      "latency_ms": 61,
+      "latency_ms": 41,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [
@@ -1789,7 +1789,7 @@
       "notes": [
         "pattern=pandas"
       ],
-      "output_excerpt": "fast_kernels.cpp\ninstall_windows_requirements_v8.ps1\ntest_analysis_corrections.py\nPROJECT_INVESTIGATION.md\nREADME.md\ntest_c_core_parsing_native.py\ntest_correction_models.py\ntest_c_core_apply_methods_batch.py\ntest_analysis_engine.py\ntest_c_core.py\ntest_bridge_function_fixture.py\ntest_data_parser.py\ntest_folder_to_doc.py\ntest_signal_filters.py\ntest_parity_loading.py\ntest_nlos_detection.py\ntest_folder_to_doc_csv_native.py\nc_core\\src\\c_core_analysis_bias_facades.cpp\nc_core\\src\\c_core_analysis_nlos_facades.cpp\ntools\\bridge_function_fixture.py\nc_core\\include\\c_core_py_wrappers.h\nc_core\\src\\c_core_estimate_series_wrappers.cpp\nc_core\\src\\c_core_filter_selection.cpp\nc_core\\src\\c_core_folder_csv.cpp\ndocs\\cpp_orchestration_audit_2026-03-11.md\nc_core_module.cpp\ndocs\\_generated_analysis_corrections_slicing_after_leaderboard_facades_2026-04-30.md\ndocs\\worker2_cpp_conversion_plan_2026-05-06.md\nc_core\\src\\c_core_folder_to_doc_classes_facades.cpp\ndocs\\_generated_method_formulas_slicing_after_validation_2026-04-30.md\ndocs\\_generated_analysis_validation_slicing.md\ndocs\\_generated_method_formulas_slicing.md\ndocs\\_generated_analysis_search_slicing_after_report_facades_2026-04-30.md\ndocs\\_generated_method_formulas_slicing_after_report_facades_2026-04-30.md\ndocs\\_generated_next_app_slicing_after_correction_workbook_facades_2026-04-30.md\ntools\\slicing_planner.py\ndocs\\_generated_next_python_split_after_correction_report_facades_2026-04-30.md\ndocs\\_generated_next_remaining_slicing_after_report_rows_facades_2026-04-30.md\ndocs\\_generated_next_report_slicing_after_utility_report_facades_2026-04-30.md\nd..."
+      "output_excerpt": "install_windows_requirements_v8.ps1\nc_core_module.cpp\nfast_kernels.cpp\nc_core\\src\\c_core_analysis_bias_facades.cpp\ndocs\\cpp_orchestration_audit_2026-03-11.md\ndocs\\worker2_cpp_conversion_plan_2026-05-06.md\nc_core\\src\\c_core_analysis_nlos_facades.cpp\ndocs\\_generated_analysis_corrections_slicing_after_leaderboard_facades_2026-04-30.md\nPROJECT_INVESTIGATION.md\nc_core\\include\\c_core_py_wrappers.h\ndocs\\_generated_analysis_search_slicing_after_report_facades_2026-04-30.md\ndocs\\_generated_analysis_validation_slicing.md\nREADME.md\ntest_analysis_corrections.py\ntest_analysis_engine.py\ntest_bridge_function_fixture.py\ndocs\\_generated_method_formulas_slicing.md\nc_core\\src\\c_core_estimate_series_wrappers.cpp\ndocs\\_generated_method_formulas_slicing_after_report_facades_2026-04-30.md\nc_core\\src\\c_core_filter_selection.cpp\ndocs\\_generated_method_formulas_slicing_after_validation_2026-04-30.md\ndocs\\_generated_next_app_slicing_after_correction_workbook_facades_2026-04-30.md\nc_core\\src\\c_core_folder_csv.cpp\ntest_c_core.py\ntest_c_core_parsing_native.py\ntest_data_parser.py\ntest_correction_models.py\ntest_c_core_apply_methods_batch.py\nc_core\\src\\c_core_folder_to_doc_classes_facades.cpp\ndocs\\_generated_next_module_slicing_after_five_input_facades_2026-04-30.md\ndocs\\_generated_next_python_split_after_correction_report_facades_2026-04-30.md\ndocs\\_generated_next_remaining_slicing_after_report_rows_facades_2026-04-30.md\ndocs\\_generated_next_report_slicing_after_utility_report_facades_2026-04-30.md\ndocs\\_generated_next_utility_slicing_after_five_input_facades_2026-04-30.md\ndocs\\_generated_next_utility_sli..."
     },
     {
       "family": "search",
@@ -1808,7 +1808,7 @@
       "candidate_tokens": 541,
       "saved_tokens": 10823,
       "saved_percent": 95.23935234072509,
-      "latency_ms": 61,
+      "latency_ms": 41,
       "coverage_percent": 45.97701149425287,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1836,7 +1836,7 @@
       "candidate_tokens": 892,
       "saved_tokens": 10472,
       "saved_percent": 92.15065117916227,
-      "latency_ms": 61,
+      "latency_ms": 41,
       "coverage_percent": 68.96551724137932,
       "fallback_required": true,
       "fallback_reasons": [
@@ -1864,7 +1864,7 @@
       "candidate_tokens": 850,
       "saved_tokens": 4526,
       "saved_percent": 84.1889880952381,
-      "latency_ms": 15,
+      "latency_ms": 19,
       "coverage_percent": 16.985138004246284,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2172,7 +2172,7 @@
       "candidate_tokens": 11,
       "saved_tokens": -10,
       "saved_percent": -1000.0,
-      "latency_ms": 55,
+      "latency_ms": 91,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2198,7 +2198,7 @@
       "candidate_tokens": 10,
       "saved_tokens": -9,
       "saved_percent": -900.0,
-      "latency_ms": 65,
+      "latency_ms": 59,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2224,7 +2224,7 @@
       "candidate_tokens": 12,
       "saved_tokens": -11,
       "saved_percent": -1100.0,
-      "latency_ms": 73,
+      "latency_ms": 60,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2250,7 +2250,7 @@
       "candidate_tokens": 11,
       "saved_tokens": -10,
       "saved_percent": -1000.0,
-      "latency_ms": 57,
+      "latency_ms": 58,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2276,7 +2276,7 @@
       "candidate_tokens": 1224,
       "saved_tokens": 111,
       "saved_percent": 8.314606741573034,
-      "latency_ms": 110,
+      "latency_ms": 162,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2304,7 +2304,7 @@
       "candidate_tokens": 22,
       "saved_tokens": -21,
       "saved_percent": -2100.0,
-      "latency_ms": 55,
+      "latency_ms": 68,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2406,7 +2406,7 @@
       "candidate_tokens": 451,
       "saved_tokens": 6474,
       "saved_percent": 93.48736462093864,
-      "latency_ms": 4,
+      "latency_ms": 3,
       "coverage_percent": 50.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2432,7 +2432,7 @@
       "candidate_tokens": 417,
       "saved_tokens": 6508,
       "saved_percent": 93.9783393501805,
-      "latency_ms": 4,
+      "latency_ms": 2,
       "coverage_percent": 0.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2458,7 +2458,7 @@
       "candidate_tokens": 429,
       "saved_tokens": 6496,
       "saved_percent": 93.80505415162455,
-      "latency_ms": 7,
+      "latency_ms": 5,
       "coverage_percent": 0.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2484,7 +2484,7 @@
       "candidate_tokens": 707,
       "saved_tokens": 6218,
       "saved_percent": 89.79061371841155,
-      "latency_ms": 3,
+      "latency_ms": 2,
       "coverage_percent": 50.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2510,7 +2510,7 @@
       "candidate_tokens": 713,
       "saved_tokens": 6212,
       "saved_percent": 89.70397111913357,
-      "latency_ms": 4,
+      "latency_ms": 3,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2536,7 +2536,7 @@
       "candidate_tokens": 451,
       "saved_tokens": 107,
       "saved_percent": 19.17562724014337,
-      "latency_ms": 99,
+      "latency_ms": 136,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2562,7 +2562,7 @@
       "candidate_tokens": 75,
       "saved_tokens": 483,
       "saved_percent": 86.55913978494624,
-      "latency_ms": 99,
+      "latency_ms": 136,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2590,7 +2590,7 @@
       "candidate_tokens": 72,
       "saved_tokens": 486,
       "saved_percent": 87.09677419354838,
-      "latency_ms": 99,
+      "latency_ms": 136,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [
@@ -2599,7 +2599,7 @@
       "notes": [
         "pattern=session_find"
       ],
-      "output_excerpt": "scripts\\measure-operation-replacements.ps1\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md\ndocs\\token-saving-tools\\operation-replacement-study.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-08.md\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md\n"
+      "output_excerpt": "scripts\\measure-operation-replacements.ps1\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-08.md\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md\ndocs\\token-saving-tools\\operation-replacement-study.md\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md\n"
     },
     {
       "family": "search",
@@ -2618,7 +2618,7 @@
       "candidate_tokens": 92,
       "saved_tokens": 466,
       "saved_percent": 83.51254480286738,
-      "latency_ms": 99,
+      "latency_ms": 136,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2646,7 +2646,7 @@
       "candidate_tokens": 87,
       "saved_tokens": 471,
       "saved_percent": 84.40860215053763,
-      "latency_ms": 99,
+      "latency_ms": 136,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2674,7 +2674,7 @@
       "candidate_tokens": 111,
       "saved_tokens": -9,
       "saved_percent": -8.823529411764707,
-      "latency_ms": 83,
+      "latency_ms": 172,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2700,7 +2700,7 @@
       "candidate_tokens": 29,
       "saved_tokens": 73,
       "saved_percent": 71.56862745098039,
-      "latency_ms": 83,
+      "latency_ms": 172,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2728,7 +2728,7 @@
       "candidate_tokens": 28,
       "saved_tokens": 74,
       "saved_percent": 72.54901960784314,
-      "latency_ms": 83,
+      "latency_ms": 172,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [
@@ -2756,7 +2756,7 @@
       "candidate_tokens": 46,
       "saved_tokens": 56,
       "saved_percent": 54.90196078431372,
-      "latency_ms": 83,
+      "latency_ms": 172,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2784,7 +2784,7 @@
       "candidate_tokens": 41,
       "saved_tokens": 61,
       "saved_percent": 59.80392156862745,
-      "latency_ms": 83,
+      "latency_ms": 172,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2812,7 +2812,7 @@
       "candidate_tokens": 318,
       "saved_tokens": 68,
       "saved_percent": 17.616580310880828,
-      "latency_ms": 126,
+      "latency_ms": 182,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -2838,7 +2838,7 @@
       "candidate_tokens": 55,
       "saved_tokens": 331,
       "saved_percent": 85.75129533678756,
-      "latency_ms": 126,
+      "latency_ms": 182,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2847,7 +2847,7 @@
       "notes": [
         "pattern=state_5.sqlite"
       ],
-      "output_excerpt": "scripts\\find-codex-sessions.ps1:1\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md:5\ndocs\\token-saving-tools\\operation-replacement-study.md:2\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md:2\n"
+      "output_excerpt": "docs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md:5\ndocs\\token-saving-tools\\operation-replacement-study.md:2\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md:2\nscripts\\find-codex-sessions.ps1:1\n"
     },
     {
       "family": "search",
@@ -2866,7 +2866,7 @@
       "candidate_tokens": 53,
       "saved_tokens": 333,
       "saved_percent": 86.26943005181347,
-      "latency_ms": 126,
+      "latency_ms": 182,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [
@@ -2875,7 +2875,7 @@
       "notes": [
         "pattern=state_5.sqlite"
       ],
-      "output_excerpt": "scripts\\find-codex-sessions.ps1\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md\ndocs\\token-saving-tools\\operation-replacement-study.md\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md\n"
+      "output_excerpt": "docs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md\nscripts\\find-codex-sessions.ps1\ndocs\\token-saving-tools\\operation-replacement-study.md\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md\n"
     },
     {
       "family": "search",
@@ -2894,7 +2894,7 @@
       "candidate_tokens": 73,
       "saved_tokens": 313,
       "saved_percent": 81.0880829015544,
-      "latency_ms": 126,
+      "latency_ms": 182,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2922,7 +2922,7 @@
       "candidate_tokens": 68,
       "saved_tokens": 318,
       "saved_percent": 82.38341968911917,
-      "latency_ms": 126,
+      "latency_ms": 182,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -2946,12 +2946,12 @@
       "repo": "codex",
       "case_name": "session_discovery",
       "verdict": "shadow_only",
-      "baseline_tokens": 61866,
+      "baseline_tokens": 61876,
       "candidate_tokens": 781,
-      "saved_tokens": 61085,
-      "saved_percent": 98.73759415510943,
-      "latency_ms": 72,
-      "coverage_percent": 2.5624599615631007,
+      "saved_tokens": 61095,
+      "saved_percent": 98.73779817699916,
+      "latency_ms": 85,
+      "coverage_percent": 2.5616394492475183,
       "fallback_required": true,
       "fallback_reasons": [
         "max_paths"
@@ -2959,7 +2959,7 @@
       "notes": [
         "rg --files compact baseline_digest shape"
       ],
-      "output_excerpt": "rg_files_compact\npaths_total: 3122\nextensions: c=6, h=5, js=4, json=269, md=179, ps1=18, py=77, rs=1868, toml=137, ts=558, yaml=1\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+104\npaths: 80 shown, 3042 omitted\nfallback_required: true\nfallback_reason: max_paths\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncodex-rs/cloud-requirements/Cargo.toml\ncodex-rs/cloud-tasks-client/Cargo.toml\ncodex-rs/cloud-tasks..."
+      "output_excerpt": "rg_files_compact\npaths_total: 3123\nextensions: c=6, h=5, js=4, json=269, md=179, ps1=19, py=77, rs=1868, toml=137, ts=558, yaml=1\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+104\npaths: 80 shown, 3043 omitted\nfallback_required: true\nfallback_reason: max_paths\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncodex-rs/cloud-requirements/Cargo.toml\ncodex-rs/cloud-tasks-client/Cargo.toml\ncodex-rs/cloud-tasks..."
     },
     {
       "family": "listing",
@@ -2974,12 +2974,12 @@
       "repo": "codex",
       "case_name": "session_discovery",
       "verdict": "shadow_only",
-      "baseline_tokens": 40116,
+      "baseline_tokens": 40148,
       "candidate_tokens": 778,
-      "saved_tokens": 39338,
-      "saved_percent": 98.06062418984943,
-      "latency_ms": 9,
-      "coverage_percent": 2.521273242987709,
+      "saved_tokens": 39370,
+      "saved_percent": 98.06216997110691,
+      "latency_ms": 8,
+      "coverage_percent": 2.5188916876574305,
       "fallback_required": true,
       "fallback_reasons": [
         "max_paths"
@@ -2987,7 +2987,7 @@
       "notes": [
         "recursive file inventory surrogate for directory listing output"
       ],
-      "output_excerpt": "directory_listing_compact\npaths_total: 3173\nextensions: c=6, h=5, js=4, json=279, md=201, ps1=19, py=88, rs=1868, toml=145, ts=558\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+117\npaths: 80 shown, 3093 omitted\nfallback_required: true\nfallback_reason: max_paths\n.devcontainer/README.md\n.devcontainer/codex-install/package.json\n.github/workflows/README.md\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncode..."
+      "output_excerpt": "directory_listing_compact\npaths_total: 3176\nextensions: c=6, h=5, js=4, json=279, md=202, ps1=20, py=89, rs=1868, toml=145, ts=558\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+118\npaths: 80 shown, 3096 omitted\nfallback_required: true\nfallback_reason: max_paths\n.devcontainer/README.md\n.devcontainer/codex-install/package.json\n.github/workflows/README.md\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncode..."
     },
     {
       "family": "read",
@@ -3172,14 +3172,14 @@
       "candidate_tokens": 869,
       "saved_tokens": -11,
       "saved_percent": -1.2820512820512822,
-      "latency_ms": 251,
+      "latency_ms": 289,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [
         "git diff --stat"
       ],
-      "output_excerpt": "git_diffstat_compact\nlines: 55\nnon_empty: 55\n codex-rs/Cargo.lock                                |   9 +\n codex-rs/Cargo.toml                                |   2 +\n .../collaboration-mode-templates/templates/plan.md |   3 +-\n codex-rs/core/Cargo.toml                           |   1 +\n codex-rs/core/src/config/config_tests.rs           |  36 ++\n codex-rs/core/src/config/mod.rs                    |  34 +-\n codex-rs/core/src/session/first_moves.rs           |  17 +-\n codex-rs/core/src/session/mod.rs                   |  18 +-\n codex-rs/core/src/session/tests.rs                 |  36 ++\n codex-rs/core/src/tools/handlers/context_ops.rs    |   5 -\n .../handlers/context_ops/git_worktree_summary.rs   | 368 -------------------\n .../core/src/tools/handlers/multi_agents_tests.rs  | 407 +++++++++++++++++++++\n .../handlers/multi_agents_v2/compact_agent.rs      |  10 +\n .../handlers/multi_agents_v2/restart_agent.rs      |  10 +\n .../src/tools/handlers/multi_agents_v2/spawn.rs    |  21 ++\n .../core/src/tools/handlers/replacement_shadow.rs  |  12 +\n codex-rs/desktop-automation/src/windows.rs         |  88 ++++-\n codex-rs/first-moves/src/format.rs                 |   2 +-\n codex-rs/first-moves/src/lib.rs                    |   2 +\n codex-rs/first-moves/src/predict.rs                | 122 +++++-\n .../src/collaboration_mode_presets_tests.rs        |  22 ++\n codex-rs/replacement-shadow/src/baseline_digest.rs | 145 +++++++-\n codex-rs/replacement-shadow/src/classify.rs        |  58 ++-\n codex-rs/replacement-shadow/src/lib.rs             | 170 +++++++++\n codex-rs/repo-context-scout/src/format.rs..."
+      "output_excerpt": "git_diffstat_compact\nlines: 55\nnon_empty: 55\n codex-rs/Cargo.lock                                |   9 +\n codex-rs/Cargo.toml                                |   2 +\n .../collaboration-mode-templates/templates/plan.md |   3 +-\n codex-rs/core/Cargo.toml                           |   1 +\n codex-rs/core/src/config/config_tests.rs           |  36 ++\n codex-rs/core/src/config/mod.rs                    |  34 +-\n codex-rs/core/src/session/first_moves.rs           |  17 +-\n codex-rs/core/src/session/mod.rs                   |  18 +-\n codex-rs/core/src/session/tests.rs                 |  36 ++\n codex-rs/core/src/tools/handlers/context_ops.rs    |   5 -\n .../handlers/context_ops/git_worktree_summary.rs   | 368 -------------------\n .../core/src/tools/handlers/multi_agents_tests.rs  | 407 +++++++++++++++++++++\n .../handlers/multi_agents_v2/compact_agent.rs      |  10 +\n .../handlers/multi_agents_v2/restart_agent.rs      |  10 +\n .../src/tools/handlers/multi_agents_v2/spawn.rs    |  21 ++\n .../core/src/tools/handlers/replacement_shadow.rs  |  12 +\n codex-rs/desktop-automation/src/windows.rs         | 134 +++++--\n codex-rs/first-moves/src/format.rs                 |   2 +-\n codex-rs/first-moves/src/lib.rs                    |   2 +\n codex-rs/first-moves/src/predict.rs                | 122 +++++-\n .../src/collaboration_mode_presets_tests.rs        |  22 ++\n codex-rs/replacement-shadow/src/baseline_digest.rs | 145 +++++++-\n codex-rs/replacement-shadow/src/classify.rs        |  31 ++\n codex-rs/replacement-shadow/src/lib.rs             | 170 +++++++++\n codex-rs/repo-context-scout/src/format.r..."
     },
     {
       "family": "git",
@@ -3198,7 +3198,7 @@
       "candidate_tokens": 574,
       "saved_tokens": -10,
       "saved_percent": -1.7730496453900708,
-      "latency_ms": 134,
+      "latency_ms": 185,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -3224,7 +3224,7 @@
       "candidate_tokens": 603,
       "saved_tokens": -12,
       "saved_percent": -2.030456852791878,
-      "latency_ms": 152,
+      "latency_ms": 160,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -3247,17 +3247,17 @@
       "case_name": "session_discovery",
       "verdict": "shadow_only",
       "baseline_tokens": 631,
-      "candidate_tokens": 641,
-      "saved_tokens": -10,
-      "saved_percent": -1.5847860538827259,
-      "latency_ms": 189,
+      "candidate_tokens": 642,
+      "saved_tokens": -11,
+      "saved_percent": -1.7432646592709984,
+      "latency_ms": 223,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [
         "git diff --numstat"
       ],
-      "output_excerpt": "git_numstat_compact\nlines: 54\nnon_empty: 54\n9\t0\tcodex-rs/Cargo.lock\n2\t0\tcodex-rs/Cargo.toml\n2\t1\tcodex-rs/collaboration-mode-templates/templates/plan.md\n1\t0\tcodex-rs/core/Cargo.toml\n36\t0\tcodex-rs/core/src/config/config_tests.rs\n25\t9\tcodex-rs/core/src/config/mod.rs\n14\t3\tcodex-rs/core/src/session/first_moves.rs\n16\t2\tcodex-rs/core/src/session/mod.rs\n36\t0\tcodex-rs/core/src/session/tests.rs\n0\t5\tcodex-rs/core/src/tools/handlers/context_ops.rs\n0\t368\tcodex-rs/core/src/tools/handlers/context_ops/git_worktree_summary.rs\n407\t0\tcodex-rs/core/src/tools/handlers/multi_agents_tests.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/compact_agent.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/restart_agent.rs\n21\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs\n12\t0\tcodex-rs/core/src/tools/handlers/replacement_shadow.rs\n77\t11\tcodex-rs/desktop-automation/src/windows.rs\n1\t1\tcodex-rs/first-moves/src/format.rs\n2\t0\tcodex-rs/first-moves/src/lib.rs\n117\t5\tcodex-rs/first-moves/src/predict.rs\n22\t0\tcodex-rs/models-manager/src/collaboration_mode_presets_tests.rs\n140\t5\tcodex-rs/replacement-shadow/src/baseline_digest.rs\n56\t2\tcodex-rs/replacement-shadow/src/classify.rs\n170\t0\tcodex-rs/replacement-shadow/src/lib.rs\n22\t8\tcodex-rs/repo-context-scout/src/format.rs\n64\t1\tcodex-rs/repo-context-scout/src/index.rs\n46\t15\tcodex-rs/repo-context-scout/src/lib.rs\n75\t9\tcodex-rs/repo-context-scout/src/rank.rs\n4\t0\tcodex-rs/repo-context-scout/src/types.rs\n18\t11\tcodex-rs/tools/src/agent_tool.rs\n47\t1\tcodex-rs/tools/src/agent_tool_tests.rs\n10\t24\tcodex-rs/tools/src/context_ops.rs\n1\t4\tcodex-rs/tools/src..."
+      "output_excerpt": "git_numstat_compact\nlines: 54\nnon_empty: 54\n9\t0\tcodex-rs/Cargo.lock\n2\t0\tcodex-rs/Cargo.toml\n2\t1\tcodex-rs/collaboration-mode-templates/templates/plan.md\n1\t0\tcodex-rs/core/Cargo.toml\n36\t0\tcodex-rs/core/src/config/config_tests.rs\n25\t9\tcodex-rs/core/src/config/mod.rs\n14\t3\tcodex-rs/core/src/session/first_moves.rs\n16\t2\tcodex-rs/core/src/session/mod.rs\n36\t0\tcodex-rs/core/src/session/tests.rs\n0\t5\tcodex-rs/core/src/tools/handlers/context_ops.rs\n0\t368\tcodex-rs/core/src/tools/handlers/context_ops/git_worktree_summary.rs\n407\t0\tcodex-rs/core/src/tools/handlers/multi_agents_tests.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/compact_agent.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/restart_agent.rs\n21\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs\n12\t0\tcodex-rs/core/src/tools/handlers/replacement_shadow.rs\n108\t26\tcodex-rs/desktop-automation/src/windows.rs\n1\t1\tcodex-rs/first-moves/src/format.rs\n2\t0\tcodex-rs/first-moves/src/lib.rs\n117\t5\tcodex-rs/first-moves/src/predict.rs\n22\t0\tcodex-rs/models-manager/src/collaboration_mode_presets_tests.rs\n140\t5\tcodex-rs/replacement-shadow/src/baseline_digest.rs\n31\t0\tcodex-rs/replacement-shadow/src/classify.rs\n170\t0\tcodex-rs/replacement-shadow/src/lib.rs\n22\t8\tcodex-rs/repo-context-scout/src/format.rs\n64\t1\tcodex-rs/repo-context-scout/src/index.rs\n46\t15\tcodex-rs/repo-context-scout/src/lib.rs\n75\t9\tcodex-rs/repo-context-scout/src/rank.rs\n4\t0\tcodex-rs/repo-context-scout/src/types.rs\n18\t11\tcodex-rs/tools/src/agent_tool.rs\n47\t1\tcodex-rs/tools/src/agent_tool_tests.rs\n10\t24\tcodex-rs/tools/src/context_ops.rs\n1\t4\tcodex-rs/tools/sr..."
     },
     {
       "family": "git",
@@ -3272,11 +3272,11 @@
       "repo": "codex",
       "case_name": "session_discovery",
       "verdict": "shadow_only",
-      "baseline_tokens": 2440,
-      "candidate_tokens": 1246,
-      "saved_tokens": 1194,
-      "saved_percent": 48.9344262295082,
-      "latency_ms": 245,
+      "baseline_tokens": 2175,
+      "candidate_tokens": 1232,
+      "saved_tokens": 943,
+      "saved_percent": 43.35632183908046,
+      "latency_ms": 283,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3285,7 +3285,7 @@
       "notes": [
         "git log --stat --max-count=5"
       ],
-      "output_excerpt": "git_history_digest\ncommits: 5\nlines_total: 176\ncommit 769e9b906fa25922752136057bda35a8f2719583\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Fri May 8 07:53:58 2026 +0300\n codex-rs/Cargo.lock                                |  20 +\n codex-rs/Cargo.toml                                |   4 +\n codex-rs/context-ops-impl/BUILD.bazel              |   6 +\n codex-rs/context-ops-impl/Cargo.toml               |  15 +\n codex-rs/context-ops-impl/src/file_outline.rs      | 313 ++++++++++\n codex-rs/context-ops-impl/src/lib.rs               |  40 ++\n codex-rs/context-ops-impl/src/search_text.rs       | 661 +++++++++++++++++++++\n codex-rs/core/Cargo.toml                           |   2 +\n .../src/tools/handlers/context_ops/file_outline.rs | 319 +---------\n .../src/tools/handlers/context_ops/search_text.rs  | 536 ++---------------\n .../core/src/tools/handlers/replacement_shadow.rs  | 295 ++-------\n codex-rs/replacement-shadow/BUILD.bazel            |   6 +\n codex-rs/replacement-shadow/Cargo.toml             |  15 +\n .../src}/baseline_digest.rs                        |  69 ---\n .../src}/classify.rs                               |  89 +--\n codex-rs/replacement-shadow/src/lib.rs             | 221 +++++++\n 16 files changed, 1453 insertions(+), 1158 deletions(-)\ncommit a2f54893ded7297de3ae5a9343db78f3b97e1dd0\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Thu May 7 23:16:06 2026 +0300\n .../schema/json/ServerNotification.json            |   4 +-\n .../json/codex_app_server_protocol.schemas.json    |   4 +-\n .../json/codex_app_server_protocol.v2.schemas.json |   4 +-\n .../schema/json/v2/ItemCo..."
+      "output_excerpt": "git_history_digest\ncommits: 5\nlines_total: 159\ncommit 8506fd5610549d93758f7b36f1495aebcd85237c\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Fri May 8 09:09:37 2026 +0300\n codex-rs/replacement-shadow/src/classify.rs | 315 ++++++++++++++++++++++++++--\n 1 file changed, 303 insertions(+), 12 deletions(-)\ncommit 769e9b906fa25922752136057bda35a8f2719583\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Fri May 8 07:53:58 2026 +0300\n codex-rs/Cargo.lock                                |  20 +\n codex-rs/Cargo.toml                                |   4 +\n codex-rs/context-ops-impl/BUILD.bazel              |   6 +\n codex-rs/context-ops-impl/Cargo.toml               |  15 +\n codex-rs/context-ops-impl/src/file_outline.rs      | 313 ++++++++++\n codex-rs/context-ops-impl/src/lib.rs               |  40 ++\n codex-rs/context-ops-impl/src/search_text.rs       | 661 +++++++++++++++++++++\n codex-rs/core/Cargo.toml                           |   2 +\n .../src/tools/handlers/context_ops/file_outline.rs | 319 +---------\n .../src/tools/handlers/context_ops/search_text.rs  | 536 ++---------------\n .../core/src/tools/handlers/replacement_shadow.rs  | 295 ++-------\n codex-rs/replacement-shadow/BUILD.bazel            |   6 +\n codex-rs/replacement-shadow/Cargo.toml             |  15 +\n .../src}/baseline_digest.rs                        |  69 ---\n .../src}/classify.rs                               |  89 +--\n codex-rs/replacement-shadow/src/lib.rs             | 221 +++++++\n 16 files changed, 1453 insertions(+), 1158 deletions(-)\ncommit a2f54893ded7297de3ae5a9343db78f3b97e1dd0\nAuthor: OgelGbuzax <ogelgbuza..."
     },
     {
       "family": "diff",
@@ -3300,18 +3300,18 @@
       "repo": "codex",
       "case_name": "session_discovery",
       "verdict": "needs_artifact",
-      "baseline_tokens": 48508,
+      "baseline_tokens": 48571,
       "candidate_tokens": 769,
-      "saved_tokens": 47739,
-      "saved_percent": 98.41469448338418,
-      "latency_ms": 134,
+      "saved_tokens": 47802,
+      "saved_percent": 98.41675073603591,
+      "latency_ms": 300,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
         "summary_is_lossy"
       ],
       "notes": [],
-      "output_excerpt": "diff_hunk_summary\nfiles: 54\nhunks: 156\nadditions: 2389\ndeletions: 555\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs\n@@ -583..."
+      "output_excerpt": "diff_hunk_summary\nfiles: 54\nhunks: 155\nadditions: 2395\ndeletions: 568\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs\n@@ -583..."
     },
     {
       "family": "diff",
@@ -3326,10 +3326,10 @@
       "repo": "codex",
       "case_name": "session_discovery",
       "verdict": "shadow_only",
-      "baseline_tokens": 48508,
-      "candidate_tokens": 1423,
-      "saved_tokens": 47085,
-      "saved_percent": 97.06646326379153,
+      "baseline_tokens": 48571,
+      "candidate_tokens": 1411,
+      "saved_tokens": 47160,
+      "saved_percent": 97.09497436742089,
       "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": true,
@@ -3337,7 +3337,7 @@
         "lossy_diff_filter"
       ],
       "notes": [],
-      "output_excerpt": "git_filtered_diff_digest\nlines_total: 4405\ndiff_headers: 54\nhunk_headers: 156\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs..."
+      "output_excerpt": "git_filtered_diff_digest\nlines_total: 4421\ndiff_headers: 54\nhunk_headers: 155\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs..."
     },
     {
       "family": "run_check",
@@ -3352,20 +3352,20 @@
       "repo": "codex",
       "case_name": "session_discovery",
       "verdict": "needs_artifact",
-      "baseline_tokens": 90,
-      "candidate_tokens": 53,
-      "saved_tokens": 37,
-      "saved_percent": 41.111111111111114,
-      "latency_ms": 11,
+      "baseline_tokens": 828,
+      "candidate_tokens": 48,
+      "saved_tokens": 780,
+      "saved_percent": 94.20289855072464,
+      "latency_ms": 4,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
         "full_log_artifact_required"
       ],
       "notes": [
-        "artifact=C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\tui-request-user-input-20260508-080102.log"
+        "artifact=C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\local-codex-build-fastrelease-20260508-091955.log"
       ],
-      "output_excerpt": "run_check_digest\nartifact: C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\tui-request-user-input-20260508-080102.log\nraw_tokens: 90\n    Blocking waiting for file lock on package cache\nfallback_required: true"
+      "output_excerpt": "run_check_digest\nartifact: C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\local-codex-build-fastrelease-20260508-091955.log\nraw_tokens: 828\n      \"read_error\": null\nfallback_required: true"
     },
     {
       "family": "instruction_scope",
@@ -3384,7 +3384,7 @@
       "candidate_tokens": 52,
       "saved_tokens": 5973,
       "saved_percent": 99.13692946058092,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -3408,7 +3408,7 @@
       "candidate_tokens": 1004,
       "saved_tokens": 31099,
       "saved_percent": 96.87256642681369,
-      "latency_ms": 4,
+      "latency_ms": 1,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3460,7 +3460,7 @@
       "candidate_tokens": 436,
       "saved_tokens": 6090,
       "saved_percent": 93.31903156604352,
-      "latency_ms": 2,
+      "latency_ms": 3,
       "coverage_percent": 20.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -3509,10 +3509,10 @@
       "case_name": "token_saving_research",
       "verdict": "shadow_only",
       "baseline_tokens": 6526,
-      "candidate_tokens": 764,
-      "saved_tokens": 5762,
-      "saved_percent": 88.29298191847992,
-      "latency_ms": 1,
+      "candidate_tokens": 735,
+      "saved_tokens": 5791,
+      "saved_percent": 88.73735825927061,
+      "latency_ms": 4,
       "coverage_percent": 40.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -3535,10 +3535,10 @@
       "case_name": "token_saving_research",
       "verdict": "promote_candidate",
       "baseline_tokens": 6526,
-      "candidate_tokens": 719,
-      "saved_tokens": 5807,
-      "saved_percent": 88.9825314128103,
-      "latency_ms": 2,
+      "candidate_tokens": 714,
+      "saved_tokens": 5812,
+      "saved_percent": 89.05914802329146,
+      "latency_ms": 5,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -3564,7 +3564,7 @@
       "candidate_tokens": 7345,
       "saved_tokens": 21873,
       "saved_percent": 74.86138681634608,
-      "latency_ms": 80,
+      "latency_ms": 185,
       "coverage_percent": 70.75471698113208,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3592,7 +3592,7 @@
       "candidate_tokens": 1186,
       "saved_tokens": 28032,
       "saved_percent": 95.94085837497433,
-      "latency_ms": 79,
+      "latency_ms": 185,
       "coverage_percent": 92.45283018867924,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3601,7 +3601,7 @@
       "notes": [
         "pattern=artifact"
       ],
-      "output_excerpt": "justfile:1\nAGENTS.md:1\nMODULE.bazel.lock:1\nscripts\\analyze-replacement-shadow.ps1:9\nMODULE.bazel:1\nthird_party\\v8\\README.md:6\nscripts\\context-scout-map.ps1:40\ntools\\argument-comment-lint\\README.md:1\nscripts\\build-local-codex.ps1:13\ndocs\\codex-next-iteration-2026-05-07.md:2\ndocs\\intelligent-compaction-strategy.md:2\ncodex-cli\\scripts\\install_native_deps.py:24\ncodex-cli\\scripts\\build_npm_package.py:1\ncodex-cli\\scripts\\README.md:1\ndocs\\generated-artifact-lifecycle.md:4\nscripts\\measure-operation-replacements.ps1:7\nscripts\\install\\install.sh:2\nscripts\\run-multiagent-v2-canary.ps1:5\nscripts\\stage_npm_packages.py:2\ndocs\\MultiAgentV2TestPlan.md:2\ndocs\\local-codex-build-optimization.md:5\ndocs\\repo-review-improvement-notes.md:9\ndocs\\todo-triage.md:1\ndocs\\local-fork-action-plan.md:2\ndocs\\token-usage-reduction-broader-audit-2026-05-07.md:13\npatches\\rules_rust_windows_msvc_direct_link_args.patch:4\ndocs\\token-saving-tools\\bmad.md:8\ndocs\\local-build-incidents.md:5\nsdk\\python\\_runtime_setup.py:3\nsdk\\python\\docs\\faq.md:3\ndocs\\token-saving-tools\\waiting-window-shadow-automation-2026-05-07.md:10\ndocs\\token-saving-tools\\sr2.md:2\nsdk\\python\\tests\\test_contract_generation.py:2\nsdk\\python\\scripts\\update_sdk_artifacts.py:3\ndocs\\token-saving-tools\\shadow-alternatives-expansion-2026-05-07.md:1\nsdk\\python\\README.md:4\nsdk\\python\\tests\\test_artifact_workflow_and_binaries.py:5\ndocs\\token-saving-tools\\repomix.md:5\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md:27\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md:3\ndocs\\token-saving-tools\\README.md:1\ndocs\\token-saving-too..."
+      "output_excerpt": "AGENTS.md:1\nMODULE.bazel:1\njustfile:1\nMODULE.bazel.lock:1\ncodex-cli\\scripts\\build_npm_package.py:1\ncodex-cli\\scripts\\README.md:1\ncodex-cli\\scripts\\install_native_deps.py:24\ndocs\\generated-artifact-lifecycle.md:4\ndocs\\codex-next-iteration-2026-05-07.md:2\ndocs\\local-build-incidents.md:5\ndocs\\local-codex-build-optimization.md:5\ndocs\\local-fork-action-plan.md:2\ndocs\\repo-review-improvement-notes.md:9\ndocs\\MultiAgentV2TestPlan.md:2\nscripts\\build-local-codex.ps1:13\ndocs\\intelligent-compaction-strategy.md:2\nscripts\\analyze-replacement-shadow.ps1:9\nscripts\\context-scout-map.ps1:40\nsdk\\python\\_runtime_setup.py:3\nthird_party\\v8\\README.md:6\nsdk\\python\\tests\\test_contract_generation.py:2\ndocs\\token-usage-reduction-broader-audit-2026-05-07.md:13\nsdk\\python\\tests\\test_artifact_workflow_and_binaries.py:5\nscripts\\install\\install.sh:2\ndocs\\todo-triage.md:1\nscripts\\measure-operation-replacements.ps1:7\npatches\\rules_rust_windows_msvc_direct_link_args.patch:4\nscripts\\run-multiagent-v2-canary.ps1:5\ndocs\\token-saving-tools\\bmad.md:8\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md:27\ndocs\\token-saving-tools\\gsd2.md:14\ndocs\\token-saving-tools\\graphify.md:3\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-08.md:14\ndocs\\token-saving-tools\\README.md:1\ndocs\\token-saving-tools\\post-deploy-scout-shadow-bench-2026-05-07.md:28\ndocs\\token-saving-tools\\operation-replacement-study.md:19\ndocs\\token-saving-tools\\waiting-window-shadow-automation-2026-05-07.md:10\ndocs\\token-saving-tools\\repomix.md:5\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md:27\ndocs\\token-saving-tools\\sr2...."
     },
     {
       "family": "search",
@@ -3620,7 +3620,7 @@
       "candidate_tokens": 1129,
       "saved_tokens": 28089,
       "saved_percent": 96.13594359641317,
-      "latency_ms": 79,
+      "latency_ms": 185,
       "coverage_percent": 92.45283018867924,
       "fallback_required": false,
       "fallback_reasons": [
@@ -3629,7 +3629,7 @@
       "notes": [
         "pattern=artifact"
       ],
-      "output_excerpt": "AGENTS.md\njustfile\nMODULE.bazel\nMODULE.bazel.lock\ncodex-cli\\scripts\\README.md\ncodex-cli\\scripts\\install_native_deps.py\ncodex-cli\\scripts\\build_npm_package.py\nscripts\\analyze-replacement-shadow.ps1\npatches\\rules_rust_windows_msvc_direct_link_args.patch\nscripts\\build-local-codex.ps1\ndocs\\intelligent-compaction-strategy.md\ndocs\\generated-artifact-lifecycle.md\nthird_party\\v8\\README.md\ndocs\\codex-next-iteration-2026-05-07.md\ndocs\\MultiAgentV2TestPlan.md\ndocs\\token-usage-reduction-broader-audit-2026-05-07.md\ndocs\\local-fork-action-plan.md\ndocs\\local-codex-build-optimization.md\ndocs\\local-build-incidents.md\ndocs\\repo-review-improvement-notes.md\ndocs\\todo-triage.md\nscripts\\measure-operation-replacements.ps1\ndocs\\token-saving-tools\\operation-replacement-study.md\ndocs\\token-saving-tools\\waiting-window-shadow-automation-2026-05-07.md\ndocs\\token-saving-tools\\gsd2.md\ndocs\\token-saving-tools\\sr2.md\ndocs\\token-saving-tools\\graphify.md\ndocs\\token-saving-tools\\shadow-alternatives-expansion-2026-05-07.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-08.md\ndocs\\token-saving-tools\\repomix.md\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md\ndocs\\token-saving-tools\\bmad.md\ndocs\\token-saving-tools\\README.md\ndocs\\token-saving-tools\\post-deploy-scout-shadow-bench-2026-05-07.md\nscripts\\stage_npm_packages.py\nscripts\\run-multiagent-v2-canary.ps1\nscripts\\install\\install.sh\nscripts\\context-scout-map.ps1\ntools\\argument-comment-lint\\README.md\nsdk\\python\\_..."
+      "output_excerpt": "AGENTS.md\nMODULE.bazel\nMODULE.bazel.lock\njustfile\ncodex-cli\\scripts\\README.md\ncodex-cli\\scripts\\install_native_deps.py\ncodex-cli\\scripts\\build_npm_package.py\nscripts\\build-local-codex.ps1\nscripts\\analyze-replacement-shadow.ps1\nthird_party\\v8\\README.md\ncodex-rs\\ansi-escape\\src\\lib.rs\ndocs\\token-usage-reduction-broader-audit-2026-05-07.md\ncodex-rs\\app-server-protocol\\src\\schema_fixtures.rs\npatches\\rules_rust_windows_msvc_direct_link_args.patch\ntools\\argument-comment-lint\\README.md\nscripts\\install\\install.sh\nscripts\\context-scout-map.ps1\nscripts\\run-multiagent-v2-canary.ps1\nscripts\\measure-operation-replacements.ps1\nscripts\\stage_npm_packages.py\nsdk\\python\\_runtime_setup.py\nsdk\\python\\tests\\test_contract_generation.py\ncodex-rs\\app-server\\tests\\suite\\v2\\turn_start_zsh_fork.rs\ncodex-rs\\cli\\src\\main.rs\ncodex-rs\\cli\\src\\login.rs\nsdk\\python\\tests\\test_artifact_workflow_and_binaries.py\ncodex-rs\\app-server\\tests\\suite\\v2\\remote_thread_store.rs\nsdk\\python\\src\\codex_app_server\\generated\\notification_registry.py\nsdk\\python\\scripts\\update_sdk_artifacts.py\nsdk\\python\\README.md\nsdk\\python\\examples\\README.md\ncodex-rs\\windows-sandbox-rs\\src\\identity.rs\ndocs\\token-saving-tools\\waiting-window-shadow-automation-2026-05-07.md\ndocs\\token-saving-tools\\sr2.md\ndocs\\token-saving-tools\\shadow-alternatives-expansion-2026-05-07.md\ndocs\\token-saving-tools\\repomix.md\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md\ndocs\\token-saving-tools\\replacement-benchmark-results-2026-05-07.md\ndocs\\token-saving-tools\\README.md\ndocs\\token-saving-tools\\post-deploy-scout-shadow-bench-2026-05-07.md\ndocs\\to..."
     },
     {
       "family": "search",
@@ -3648,7 +3648,7 @@
       "candidate_tokens": 460,
       "saved_tokens": 28758,
       "saved_percent": 98.42562803751112,
-      "latency_ms": 79,
+      "latency_ms": 185,
       "coverage_percent": 33.0188679245283,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3676,7 +3676,7 @@
       "candidate_tokens": 715,
       "saved_tokens": 28503,
       "saved_percent": 97.55287836265316,
-      "latency_ms": 79,
+      "latency_ms": 185,
       "coverage_percent": 51.886792452830186,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3704,7 +3704,7 @@
       "candidate_tokens": 528,
       "saved_tokens": 223,
       "saved_percent": 29.693741677762983,
-      "latency_ms": 96,
+      "latency_ms": 105,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3732,7 +3732,7 @@
       "candidate_tokens": 69,
       "saved_tokens": 682,
       "saved_percent": 90.81225033288948,
-      "latency_ms": 96,
+      "latency_ms": 105,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3760,7 +3760,7 @@
       "candidate_tokens": 66,
       "saved_tokens": 685,
       "saved_percent": 91.21171770972038,
-      "latency_ms": 96,
+      "latency_ms": 105,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [
@@ -3769,7 +3769,7 @@
       "notes": [
         "pattern=distillate"
       ],
-      "output_excerpt": "docs\\token-usage-reduction-broader-audit-2026-05-07.md\ndocs\\token-saving-tools\\operation-replacement-study.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-08.md\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md\ndocs\\token-saving-tools\\bmad.md\n"
+      "output_excerpt": "docs\\token-usage-reduction-broader-audit-2026-05-07.md\ndocs\\token-saving-tools\\codex-fork-token-saving-plan.md\ndocs\\token-saving-tools\\bmad.md\ndocs\\token-saving-tools\\operation-replacement-study.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-08.md\n"
     },
     {
       "family": "search",
@@ -3788,7 +3788,7 @@
       "candidate_tokens": 86,
       "saved_tokens": 665,
       "saved_percent": 88.5486018641811,
-      "latency_ms": 96,
+      "latency_ms": 105,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3816,7 +3816,7 @@
       "candidate_tokens": 81,
       "saved_tokens": 670,
       "saved_percent": 89.21438082556591,
-      "latency_ms": 96,
+      "latency_ms": 105,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3844,7 +3844,7 @@
       "candidate_tokens": 1834,
       "saved_tokens": 794,
       "saved_percent": 30.2130898021309,
-      "latency_ms": 139,
+      "latency_ms": 151,
       "coverage_percent": 91.66666666666667,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3872,7 +3872,7 @@
       "candidate_tokens": 255,
       "saved_tokens": 2373,
       "saved_percent": 90.29680365296804,
-      "latency_ms": 139,
+      "latency_ms": 151,
       "coverage_percent": 91.66666666666667,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3881,7 +3881,7 @@
       "notes": [
         "pattern=repo_context_scout"
       ],
-      "output_excerpt": "codex-rs\\agent-policy\\src\\lib.rs:4\ndocs\\MultiAgentMemo.txt:1\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md:1\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md:4\nscripts\\context-scout-map.ps1:5\ncodex-rs\\config\\src\\profile_toml.rs:1\ncodex-rs\\config\\src\\config_toml.rs:1\ncodex-rs\\core\\src\\config\\mod.rs:11\ncodex-rs\\core\\src\\config\\config_tests.rs:8\ncodex-rs\\repo-context-scout\\BUILD.bazel:2\ncodex-rs\\core\\src\\session\\turn_context.rs:2\ncodex-rs\\core\\src\\session\\turn.rs:2\ncodex-rs\\core\\src\\tools\\handlers\\repo_context_scout.rs:7\ncodex-rs\\repo-context-scout\\src\\format.rs:4\ncodex-rs\\core\\src\\session\\review.rs:1\ncodex-rs\\core\\src\\session\\first_moves.rs:6\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs:2\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs:2\ncodex-rs\\tools\\src\\agent_tool.rs:1\ncodex-rs\\tools\\src\\lib.rs:3\ncodex-rs\\tools\\src\\repo_context_scout.rs:2\ncodex-rs\\tools\\src\\tool_registry_plan_tests.rs:5\ncodex-rs\\tools\\src\\tool_registry_plan.rs:3\ncodex-rs\\tools\\src\\tool_config.rs:4\n"
+      "output_excerpt": "scripts\\context-scout-map.ps1:5\ncodex-rs\\agent-policy\\src\\lib.rs:4\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md:4\ndocs\\MultiAgentMemo.txt:1\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md:1\ncodex-rs\\config\\src\\config_toml.rs:1\ncodex-rs\\config\\src\\profile_toml.rs:1\ncodex-rs\\core\\src\\config\\config_tests.rs:8\ncodex-rs\\core\\src\\config\\mod.rs:11\ncodex-rs\\core\\src\\session\\first_moves.rs:6\ncodex-rs\\core\\src\\session\\turn_context.rs:2\ncodex-rs\\core\\src\\session\\review.rs:1\ncodex-rs\\core\\src\\session\\turn.rs:2\ncodex-rs\\repo-context-scout\\src\\format.rs:4\ncodex-rs\\repo-context-scout\\BUILD.bazel:2\ncodex-rs\\tools\\src\\lib.rs:3\ncodex-rs\\tools\\src\\repo_context_scout.rs:2\ncodex-rs\\tools\\src\\tool_config.rs:4\ncodex-rs\\tools\\src\\tool_registry_plan_tests.rs:5\ncodex-rs\\tools\\src\\tool_registry_plan.rs:3\ncodex-rs\\core\\src\\tools\\handlers\\repo_context_scout.rs:7\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs:2\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs:2\ncodex-rs\\tools\\src\\agent_tool.rs:1\n"
     },
     {
       "family": "search",
@@ -3900,7 +3900,7 @@
       "candidate_tokens": 242,
       "saved_tokens": 2386,
       "saved_percent": 90.79147640791476,
-      "latency_ms": 139,
+      "latency_ms": 151,
       "coverage_percent": 91.66666666666667,
       "fallback_required": false,
       "fallback_reasons": [
@@ -3909,7 +3909,7 @@
       "notes": [
         "pattern=repo_context_scout"
       ],
-      "output_excerpt": "codex-rs\\agent-policy\\src\\lib.rs\nscripts\\context-scout-map.ps1\ndocs\\MultiAgentMemo.txt\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md\ncodex-rs\\config\\src\\profile_toml.rs\ncodex-rs\\config\\src\\config_toml.rs\ncodex-rs\\repo-context-scout\\src\\format.rs\ncodex-rs\\repo-context-scout\\BUILD.bazel\ncodex-rs\\tools\\src\\lib.rs\ncodex-rs\\tools\\src\\tool_registry_plan_tests.rs\ncodex-rs\\tools\\src\\tool_registry_plan.rs\ncodex-rs\\tools\\src\\agent_tool.rs\ncodex-rs\\tools\\src\\tool_config.rs\ncodex-rs\\tools\\src\\repo_context_scout.rs\ncodex-rs\\core\\src\\config\\mod.rs\ncodex-rs\\core\\src\\config\\config_tests.rs\ncodex-rs\\core\\src\\session\\first_moves.rs\ncodex-rs\\core\\src\\session\\turn_context.rs\ncodex-rs\\core\\src\\session\\turn.rs\ncodex-rs\\core\\src\\session\\review.rs\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs\ncodex-rs\\core\\src\\tools\\handlers\\repo_context_scout.rs\n"
+      "output_excerpt": "scripts\\context-scout-map.ps1\ndocs\\MultiAgentMemo.txt\ncodex-rs\\agent-policy\\src\\lib.rs\ndocs\\token-saving-tools\\repo-context-scout-shadow-2026-05-07.md\ndocs\\token-saving-tools\\context-reducer-lab-results-2026-05-07.md\ncodex-rs\\core\\src\\config\\mod.rs\ncodex-rs\\core\\src\\config\\config_tests.rs\ncodex-rs\\config\\src\\profile_toml.rs\ncodex-rs\\core\\src\\session\\turn_context.rs\ncodex-rs\\core\\src\\session\\turn.rs\ncodex-rs\\core\\src\\tools\\handlers\\repo_context_scout.rs\ncodex-rs\\core\\src\\session\\review.rs\ncodex-rs\\core\\src\\session\\first_moves.rs\ncodex-rs\\config\\src\\config_toml.rs\ncodex-rs\\core\\src\\tools\\handlers\\multi_agents_tests.rs\ncodex-rs\\core\\src\\tools\\handlers\\mod.rs\ncodex-rs\\repo-context-scout\\BUILD.bazel\ncodex-rs\\repo-context-scout\\src\\format.rs\ncodex-rs\\tools\\src\\tool_registry_plan_tests.rs\ncodex-rs\\tools\\src\\tool_registry_plan.rs\ncodex-rs\\tools\\src\\tool_config.rs\ncodex-rs\\tools\\src\\agent_tool.rs\ncodex-rs\\tools\\src\\lib.rs\ncodex-rs\\tools\\src\\repo_context_scout.rs\n"
     },
     {
       "family": "search",
@@ -3928,7 +3928,7 @@
       "candidate_tokens": 273,
       "saved_tokens": 2355,
       "saved_percent": 89.61187214611873,
-      "latency_ms": 139,
+      "latency_ms": 151,
       "coverage_percent": 91.66666666666667,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3956,7 +3956,7 @@
       "candidate_tokens": 274,
       "saved_tokens": 2354,
       "saved_percent": 89.57382039573821,
-      "latency_ms": 139,
+      "latency_ms": 151,
       "coverage_percent": 91.66666666666667,
       "fallback_required": true,
       "fallback_reasons": [
@@ -3980,12 +3980,12 @@
       "repo": "codex",
       "case_name": "token_saving_research",
       "verdict": "shadow_only",
-      "baseline_tokens": 61866,
+      "baseline_tokens": 61876,
       "candidate_tokens": 781,
-      "saved_tokens": 61085,
-      "saved_percent": 98.73759415510943,
+      "saved_tokens": 61095,
+      "saved_percent": 98.73779817699916,
       "latency_ms": 63,
-      "coverage_percent": 2.5624599615631007,
+      "coverage_percent": 2.5616394492475183,
       "fallback_required": true,
       "fallback_reasons": [
         "max_paths"
@@ -3993,7 +3993,7 @@
       "notes": [
         "rg --files compact baseline_digest shape"
       ],
-      "output_excerpt": "rg_files_compact\npaths_total: 3122\nextensions: c=6, h=5, js=4, json=269, md=179, ps1=18, py=77, rs=1868, toml=137, ts=558, yaml=1\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+104\npaths: 80 shown, 3042 omitted\nfallback_required: true\nfallback_reason: max_paths\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncodex-rs/cloud-requirements/Cargo.toml\ncodex-rs/cloud-tasks-client/Cargo.toml\ncodex-rs/cloud-tasks..."
+      "output_excerpt": "rg_files_compact\npaths_total: 3123\nextensions: c=6, h=5, js=4, json=269, md=179, ps1=19, py=77, rs=1868, toml=137, ts=558, yaml=1\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+104\npaths: 80 shown, 3043 omitted\nfallback_required: true\nfallback_reason: max_paths\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncodex-rs/cloud-requirements/Cargo.toml\ncodex-rs/cloud-tasks-client/Cargo.toml\ncodex-rs/cloud-tasks..."
     },
     {
       "family": "listing",
@@ -4008,12 +4008,12 @@
       "repo": "codex",
       "case_name": "token_saving_research",
       "verdict": "shadow_only",
-      "baseline_tokens": 40116,
+      "baseline_tokens": 40148,
       "candidate_tokens": 778,
-      "saved_tokens": 39338,
-      "saved_percent": 98.06062418984943,
-      "latency_ms": 14,
-      "coverage_percent": 2.521273242987709,
+      "saved_tokens": 39370,
+      "saved_percent": 98.06216997110691,
+      "latency_ms": 4,
+      "coverage_percent": 2.5188916876574305,
       "fallback_required": true,
       "fallback_reasons": [
         "max_paths"
@@ -4021,7 +4021,7 @@
       "notes": [
         "recursive file inventory surrogate for directory listing output"
       ],
-      "output_excerpt": "directory_listing_compact\npaths_total: 3173\nextensions: c=6, h=5, js=4, json=279, md=201, ps1=19, py=88, rs=1868, toml=145, ts=558\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+117\npaths: 80 shown, 3093 omitted\nfallback_required: true\nfallback_reason: max_paths\n.devcontainer/README.md\n.devcontainer/codex-install/package.json\n.github/workflows/README.md\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncode..."
+      "output_excerpt": "directory_listing_compact\npaths_total: 3176\nextensions: c=6, h=5, js=4, json=279, md=202, ps1=20, py=89, rs=1868, toml=145, ts=558\ntop_dirs: codex-rs/app-server-protocol=824, codex-rs/core=458, codex-rs/tui=252, codex-rs/app-server=146, codex-rs/utils=88, sdk/python=57, codex-rs/tools=50, codex-rs/windows-sandbox-rs=49, codex-rs/exec-server=46, codex-rs/memories=43, codex-rs/config=40, codex-rs/codex-api=38, ...+118\npaths: 80 shown, 3096 omitted\nfallback_required: true\nfallback_reason: max_paths\n.devcontainer/README.md\n.devcontainer/codex-install/package.json\n.github/workflows/README.md\nAGENTS.md\nREADME.md\ncodex-cli/package.json\ncodex-cli/scripts/README.md\ncodex-rs/Cargo.toml\ncodex-rs/README.md\ncodex-rs/agent-graph-store/Cargo.toml\ncodex-rs/agent-identity/Cargo.toml\ncodex-rs/agent-policy/Cargo.toml\ncodex-rs/analytics/Cargo.toml\ncodex-rs/ansi-escape/Cargo.toml\ncodex-rs/ansi-escape/README.md\ncodex-rs/app-server-client/Cargo.toml\ncodex-rs/app-server-client/README.md\ncodex-rs/app-server-protocol/Cargo.toml\ncodex-rs/app-server-test-client/Cargo.toml\ncodex-rs/app-server-test-client/README.md\ncodex-rs/app-server-transport/Cargo.toml\ncodex-rs/app-server/Cargo.toml\ncodex-rs/app-server/README.md\ncodex-rs/app-server/tests/common/Cargo.toml\ncodex-rs/apply-patch/Cargo.toml\ncodex-rs/apply-patch/tests/fixtures/scenarios/README.md\ncodex-rs/arg0/Cargo.toml\ncodex-rs/async-utils/Cargo.toml\ncodex-rs/aws-auth/Cargo.toml\ncodex-rs/backend-client/Cargo.toml\ncodex-rs/builtin-mcps/Cargo.toml\ncodex-rs/bwrap/Cargo.toml\ncodex-rs/chatgpt/Cargo.toml\ncodex-rs/chatgpt/README.md\ncodex-rs/cli/Cargo.toml\ncode..."
     },
     {
       "family": "read",
@@ -4234,7 +4234,7 @@
       "candidate_tokens": 953,
       "saved_tokens": -32,
       "saved_percent": -3.474484256243214,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -4262,7 +4262,7 @@
       "candidate_tokens": 459,
       "saved_tokens": 462,
       "saved_percent": 50.1628664495114,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -4456,14 +4456,14 @@
       "candidate_tokens": 869,
       "saved_tokens": -11,
       "saved_percent": -1.2820512820512822,
-      "latency_ms": 176,
+      "latency_ms": 200,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [
         "git diff --stat"
       ],
-      "output_excerpt": "git_diffstat_compact\nlines: 55\nnon_empty: 55\n codex-rs/Cargo.lock                                |   9 +\n codex-rs/Cargo.toml                                |   2 +\n .../collaboration-mode-templates/templates/plan.md |   3 +-\n codex-rs/core/Cargo.toml                           |   1 +\n codex-rs/core/src/config/config_tests.rs           |  36 ++\n codex-rs/core/src/config/mod.rs                    |  34 +-\n codex-rs/core/src/session/first_moves.rs           |  17 +-\n codex-rs/core/src/session/mod.rs                   |  18 +-\n codex-rs/core/src/session/tests.rs                 |  36 ++\n codex-rs/core/src/tools/handlers/context_ops.rs    |   5 -\n .../handlers/context_ops/git_worktree_summary.rs   | 368 -------------------\n .../core/src/tools/handlers/multi_agents_tests.rs  | 407 +++++++++++++++++++++\n .../handlers/multi_agents_v2/compact_agent.rs      |  10 +\n .../handlers/multi_agents_v2/restart_agent.rs      |  10 +\n .../src/tools/handlers/multi_agents_v2/spawn.rs    |  21 ++\n .../core/src/tools/handlers/replacement_shadow.rs  |  12 +\n codex-rs/desktop-automation/src/windows.rs         |  88 ++++-\n codex-rs/first-moves/src/format.rs                 |   2 +-\n codex-rs/first-moves/src/lib.rs                    |   2 +\n codex-rs/first-moves/src/predict.rs                | 122 +++++-\n .../src/collaboration_mode_presets_tests.rs        |  22 ++\n codex-rs/replacement-shadow/src/baseline_digest.rs | 145 +++++++-\n codex-rs/replacement-shadow/src/classify.rs        |  58 ++-\n codex-rs/replacement-shadow/src/lib.rs             | 170 +++++++++\n codex-rs/repo-context-scout/src/format.rs..."
+      "output_excerpt": "git_diffstat_compact\nlines: 55\nnon_empty: 55\n codex-rs/Cargo.lock                                |   9 +\n codex-rs/Cargo.toml                                |   2 +\n .../collaboration-mode-templates/templates/plan.md |   3 +-\n codex-rs/core/Cargo.toml                           |   1 +\n codex-rs/core/src/config/config_tests.rs           |  36 ++\n codex-rs/core/src/config/mod.rs                    |  34 +-\n codex-rs/core/src/session/first_moves.rs           |  17 +-\n codex-rs/core/src/session/mod.rs                   |  18 +-\n codex-rs/core/src/session/tests.rs                 |  36 ++\n codex-rs/core/src/tools/handlers/context_ops.rs    |   5 -\n .../handlers/context_ops/git_worktree_summary.rs   | 368 -------------------\n .../core/src/tools/handlers/multi_agents_tests.rs  | 407 +++++++++++++++++++++\n .../handlers/multi_agents_v2/compact_agent.rs      |  10 +\n .../handlers/multi_agents_v2/restart_agent.rs      |  10 +\n .../src/tools/handlers/multi_agents_v2/spawn.rs    |  21 ++\n .../core/src/tools/handlers/replacement_shadow.rs  |  12 +\n codex-rs/desktop-automation/src/windows.rs         | 134 +++++--\n codex-rs/first-moves/src/format.rs                 |   2 +-\n codex-rs/first-moves/src/lib.rs                    |   2 +\n codex-rs/first-moves/src/predict.rs                | 122 +++++-\n .../src/collaboration_mode_presets_tests.rs        |  22 ++\n codex-rs/replacement-shadow/src/baseline_digest.rs | 145 +++++++-\n codex-rs/replacement-shadow/src/classify.rs        |  31 ++\n codex-rs/replacement-shadow/src/lib.rs             | 170 +++++++++\n codex-rs/repo-context-scout/src/format.r..."
     },
     {
       "family": "git",
@@ -4482,7 +4482,7 @@
       "candidate_tokens": 574,
       "saved_tokens": -10,
       "saved_percent": -1.7730496453900708,
-      "latency_ms": 95,
+      "latency_ms": 146,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -4508,7 +4508,7 @@
       "candidate_tokens": 603,
       "saved_tokens": -12,
       "saved_percent": -2.030456852791878,
-      "latency_ms": 130,
+      "latency_ms": 126,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
@@ -4531,17 +4531,17 @@
       "case_name": "token_saving_research",
       "verdict": "shadow_only",
       "baseline_tokens": 631,
-      "candidate_tokens": 641,
-      "saved_tokens": -10,
-      "saved_percent": -1.5847860538827259,
-      "latency_ms": 158,
+      "candidate_tokens": 642,
+      "saved_tokens": -11,
+      "saved_percent": -1.7432646592709984,
+      "latency_ms": 206,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [
         "git diff --numstat"
       ],
-      "output_excerpt": "git_numstat_compact\nlines: 54\nnon_empty: 54\n9\t0\tcodex-rs/Cargo.lock\n2\t0\tcodex-rs/Cargo.toml\n2\t1\tcodex-rs/collaboration-mode-templates/templates/plan.md\n1\t0\tcodex-rs/core/Cargo.toml\n36\t0\tcodex-rs/core/src/config/config_tests.rs\n25\t9\tcodex-rs/core/src/config/mod.rs\n14\t3\tcodex-rs/core/src/session/first_moves.rs\n16\t2\tcodex-rs/core/src/session/mod.rs\n36\t0\tcodex-rs/core/src/session/tests.rs\n0\t5\tcodex-rs/core/src/tools/handlers/context_ops.rs\n0\t368\tcodex-rs/core/src/tools/handlers/context_ops/git_worktree_summary.rs\n407\t0\tcodex-rs/core/src/tools/handlers/multi_agents_tests.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/compact_agent.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/restart_agent.rs\n21\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs\n12\t0\tcodex-rs/core/src/tools/handlers/replacement_shadow.rs\n77\t11\tcodex-rs/desktop-automation/src/windows.rs\n1\t1\tcodex-rs/first-moves/src/format.rs\n2\t0\tcodex-rs/first-moves/src/lib.rs\n117\t5\tcodex-rs/first-moves/src/predict.rs\n22\t0\tcodex-rs/models-manager/src/collaboration_mode_presets_tests.rs\n140\t5\tcodex-rs/replacement-shadow/src/baseline_digest.rs\n56\t2\tcodex-rs/replacement-shadow/src/classify.rs\n170\t0\tcodex-rs/replacement-shadow/src/lib.rs\n22\t8\tcodex-rs/repo-context-scout/src/format.rs\n64\t1\tcodex-rs/repo-context-scout/src/index.rs\n46\t15\tcodex-rs/repo-context-scout/src/lib.rs\n75\t9\tcodex-rs/repo-context-scout/src/rank.rs\n4\t0\tcodex-rs/repo-context-scout/src/types.rs\n18\t11\tcodex-rs/tools/src/agent_tool.rs\n47\t1\tcodex-rs/tools/src/agent_tool_tests.rs\n10\t24\tcodex-rs/tools/src/context_ops.rs\n1\t4\tcodex-rs/tools/src..."
+      "output_excerpt": "git_numstat_compact\nlines: 54\nnon_empty: 54\n9\t0\tcodex-rs/Cargo.lock\n2\t0\tcodex-rs/Cargo.toml\n2\t1\tcodex-rs/collaboration-mode-templates/templates/plan.md\n1\t0\tcodex-rs/core/Cargo.toml\n36\t0\tcodex-rs/core/src/config/config_tests.rs\n25\t9\tcodex-rs/core/src/config/mod.rs\n14\t3\tcodex-rs/core/src/session/first_moves.rs\n16\t2\tcodex-rs/core/src/session/mod.rs\n36\t0\tcodex-rs/core/src/session/tests.rs\n0\t5\tcodex-rs/core/src/tools/handlers/context_ops.rs\n0\t368\tcodex-rs/core/src/tools/handlers/context_ops/git_worktree_summary.rs\n407\t0\tcodex-rs/core/src/tools/handlers/multi_agents_tests.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/compact_agent.rs\n10\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/restart_agent.rs\n21\t0\tcodex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs\n12\t0\tcodex-rs/core/src/tools/handlers/replacement_shadow.rs\n108\t26\tcodex-rs/desktop-automation/src/windows.rs\n1\t1\tcodex-rs/first-moves/src/format.rs\n2\t0\tcodex-rs/first-moves/src/lib.rs\n117\t5\tcodex-rs/first-moves/src/predict.rs\n22\t0\tcodex-rs/models-manager/src/collaboration_mode_presets_tests.rs\n140\t5\tcodex-rs/replacement-shadow/src/baseline_digest.rs\n31\t0\tcodex-rs/replacement-shadow/src/classify.rs\n170\t0\tcodex-rs/replacement-shadow/src/lib.rs\n22\t8\tcodex-rs/repo-context-scout/src/format.rs\n64\t1\tcodex-rs/repo-context-scout/src/index.rs\n46\t15\tcodex-rs/repo-context-scout/src/lib.rs\n75\t9\tcodex-rs/repo-context-scout/src/rank.rs\n4\t0\tcodex-rs/repo-context-scout/src/types.rs\n18\t11\tcodex-rs/tools/src/agent_tool.rs\n47\t1\tcodex-rs/tools/src/agent_tool_tests.rs\n10\t24\tcodex-rs/tools/src/context_ops.rs\n1\t4\tcodex-rs/tools/sr..."
     },
     {
       "family": "git",
@@ -4556,11 +4556,11 @@
       "repo": "codex",
       "case_name": "token_saving_research",
       "verdict": "shadow_only",
-      "baseline_tokens": 2440,
-      "candidate_tokens": 1246,
-      "saved_tokens": 1194,
-      "saved_percent": 48.9344262295082,
-      "latency_ms": 149,
+      "baseline_tokens": 2175,
+      "candidate_tokens": 1232,
+      "saved_tokens": 943,
+      "saved_percent": 43.35632183908046,
+      "latency_ms": 186,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -4569,7 +4569,7 @@
       "notes": [
         "git log --stat --max-count=5"
       ],
-      "output_excerpt": "git_history_digest\ncommits: 5\nlines_total: 176\ncommit 769e9b906fa25922752136057bda35a8f2719583\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Fri May 8 07:53:58 2026 +0300\n codex-rs/Cargo.lock                                |  20 +\n codex-rs/Cargo.toml                                |   4 +\n codex-rs/context-ops-impl/BUILD.bazel              |   6 +\n codex-rs/context-ops-impl/Cargo.toml               |  15 +\n codex-rs/context-ops-impl/src/file_outline.rs      | 313 ++++++++++\n codex-rs/context-ops-impl/src/lib.rs               |  40 ++\n codex-rs/context-ops-impl/src/search_text.rs       | 661 +++++++++++++++++++++\n codex-rs/core/Cargo.toml                           |   2 +\n .../src/tools/handlers/context_ops/file_outline.rs | 319 +---------\n .../src/tools/handlers/context_ops/search_text.rs  | 536 ++---------------\n .../core/src/tools/handlers/replacement_shadow.rs  | 295 ++-------\n codex-rs/replacement-shadow/BUILD.bazel            |   6 +\n codex-rs/replacement-shadow/Cargo.toml             |  15 +\n .../src}/baseline_digest.rs                        |  69 ---\n .../src}/classify.rs                               |  89 +--\n codex-rs/replacement-shadow/src/lib.rs             | 221 +++++++\n 16 files changed, 1453 insertions(+), 1158 deletions(-)\ncommit a2f54893ded7297de3ae5a9343db78f3b97e1dd0\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Thu May 7 23:16:06 2026 +0300\n .../schema/json/ServerNotification.json            |   4 +-\n .../json/codex_app_server_protocol.schemas.json    |   4 +-\n .../json/codex_app_server_protocol.v2.schemas.json |   4 +-\n .../schema/json/v2/ItemCo..."
+      "output_excerpt": "git_history_digest\ncommits: 5\nlines_total: 159\ncommit 8506fd5610549d93758f7b36f1495aebcd85237c\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Fri May 8 09:09:37 2026 +0300\n codex-rs/replacement-shadow/src/classify.rs | 315 ++++++++++++++++++++++++++--\n 1 file changed, 303 insertions(+), 12 deletions(-)\ncommit 769e9b906fa25922752136057bda35a8f2719583\nAuthor: OgelGbuzax <ogelgbuza@gmail.com>\nDate:   Fri May 8 07:53:58 2026 +0300\n codex-rs/Cargo.lock                                |  20 +\n codex-rs/Cargo.toml                                |   4 +\n codex-rs/context-ops-impl/BUILD.bazel              |   6 +\n codex-rs/context-ops-impl/Cargo.toml               |  15 +\n codex-rs/context-ops-impl/src/file_outline.rs      | 313 ++++++++++\n codex-rs/context-ops-impl/src/lib.rs               |  40 ++\n codex-rs/context-ops-impl/src/search_text.rs       | 661 +++++++++++++++++++++\n codex-rs/core/Cargo.toml                           |   2 +\n .../src/tools/handlers/context_ops/file_outline.rs | 319 +---------\n .../src/tools/handlers/context_ops/search_text.rs  | 536 ++---------------\n .../core/src/tools/handlers/replacement_shadow.rs  | 295 ++-------\n codex-rs/replacement-shadow/BUILD.bazel            |   6 +\n codex-rs/replacement-shadow/Cargo.toml             |  15 +\n .../src}/baseline_digest.rs                        |  69 ---\n .../src}/classify.rs                               |  89 +--\n codex-rs/replacement-shadow/src/lib.rs             | 221 +++++++\n 16 files changed, 1453 insertions(+), 1158 deletions(-)\ncommit a2f54893ded7297de3ae5a9343db78f3b97e1dd0\nAuthor: OgelGbuzax <ogelgbuza..."
     },
     {
       "family": "diff",
@@ -4584,18 +4584,18 @@
       "repo": "codex",
       "case_name": "token_saving_research",
       "verdict": "needs_artifact",
-      "baseline_tokens": 48508,
+      "baseline_tokens": 48571,
       "candidate_tokens": 769,
-      "saved_tokens": 47739,
-      "saved_percent": 98.41469448338418,
-      "latency_ms": 142,
+      "saved_tokens": 47802,
+      "saved_percent": 98.41675073603591,
+      "latency_ms": 222,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
         "summary_is_lossy"
       ],
       "notes": [],
-      "output_excerpt": "diff_hunk_summary\nfiles: 54\nhunks: 156\nadditions: 2389\ndeletions: 555\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs\n@@ -583..."
+      "output_excerpt": "diff_hunk_summary\nfiles: 54\nhunks: 155\nadditions: 2395\ndeletions: 568\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs\n@@ -583..."
     },
     {
       "family": "diff",
@@ -4610,10 +4610,10 @@
       "repo": "codex",
       "case_name": "token_saving_research",
       "verdict": "shadow_only",
-      "baseline_tokens": 48508,
-      "candidate_tokens": 1423,
-      "saved_tokens": 47085,
-      "saved_percent": 97.06646326379153,
+      "baseline_tokens": 48571,
+      "candidate_tokens": 1411,
+      "saved_tokens": 47160,
+      "saved_percent": 97.09497436742089,
       "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": true,
@@ -4621,7 +4621,7 @@
         "lossy_diff_filter"
       ],
       "notes": [],
-      "output_excerpt": "git_filtered_diff_digest\nlines_total: 4405\ndiff_headers: 54\nhunk_headers: 156\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs..."
+      "output_excerpt": "git_filtered_diff_digest\nlines_total: 4421\ndiff_headers: 54\nhunk_headers: 155\ndiff --git a/codex-rs/Cargo.lock b/codex-rs/Cargo.lock\n@@ -1782,6 +1782,13 @@ dependencies = [\n@@ -2442,6 +2449,7 @@ dependencies = [\n@@ -3781,6 +3789,7 @@ dependencies = [\ndiff --git a/codex-rs/Cargo.toml b/codex-rs/Cargo.toml\n@@ -4,6 +4,7 @@ members = [\n@@ -136,6 +137,7 @@ app_test_support = { path = \"app-server/tests/common\" }\ndiff --git a/codex-rs/collaboration-mode-templates/templates/plan.md b/codex-rs/collaboration-mode-templates/templates/plan.md\n@@ -111,11 +111,12 @@ plan content should be human and agent digestible. The final plan must be plan-o\ndiff --git a/codex-rs/core/Cargo.toml b/codex-rs/core/Cargo.toml\n@@ -27,6 +27,7 @@ chrono = { workspace = true, features = [\"serde\"] }\ndiff --git a/codex-rs/core/src/config/config_tests.rs b/codex-rs/core/src/config/config_tests.rs\n@@ -9174,6 +9174,42 @@ smart_approvals = true\ndiff --git a/codex-rs/core/src/config/mod.rs b/codex-rs/core/src/config/mod.rs\n@@ -854,16 +854,28 @@ pub struct MultiAgentV2Config {\n@@ -871,19 +883,23 @@ For repeated tasks, prefer automation over manual repetition. Ask workers to wri\ndiff --git a/codex-rs/core/src/session/first_moves.rs b/codex-rs/core/src/session/first_moves.rs\n@@ -4,6 +4,7 @@ use std::sync::Arc;\n@@ -27,12 +28,12 @@ pub(super) async fn first_moves_context_for_fresh_turn(\n@@ -143,4 +144,14 @@ mod tests {\ndiff --git a/codex-rs/core/src/session/mod.rs b/codex-rs/core/src/session/mod.rs\n@@ -1620,14 +1620,28 @@ impl Session {\ndiff --git a/codex-rs/core/src/session/tests.rs b/codex-rs/core/src/session/tests.rs..."
     },
     {
       "family": "run_check",
@@ -4636,20 +4636,20 @@
       "repo": "codex",
       "case_name": "token_saving_research",
       "verdict": "needs_artifact",
-      "baseline_tokens": 90,
-      "candidate_tokens": 53,
-      "saved_tokens": 37,
-      "saved_percent": 41.111111111111114,
-      "latency_ms": 4,
+      "baseline_tokens": 828,
+      "candidate_tokens": 48,
+      "saved_tokens": 780,
+      "saved_percent": 94.20289855072464,
+      "latency_ms": 3,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
         "full_log_artifact_required"
       ],
       "notes": [
-        "artifact=C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\tui-request-user-input-20260508-080102.log"
+        "artifact=C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\local-codex-build-fastrelease-20260508-091955.log"
       ],
-      "output_excerpt": "run_check_digest\nartifact: C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\tui-request-user-input-20260508-080102.log\nraw_tokens: 90\n    Blocking waiting for file lock on package cache\nfallback_required: true"
+      "output_excerpt": "run_check_digest\nartifact: C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\local-codex-build-fastrelease-20260508-091955.log\nraw_tokens: 828\n      \"read_error\": null\nfallback_required: true"
     },
     {
       "family": "instruction_scope",
@@ -4692,7 +4692,7 @@
       "candidate_tokens": 1004,
       "saved_tokens": 31099,
       "saved_percent": 96.87256642681369,
-      "latency_ms": 1,
+      "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": true,
       "fallback_reasons": [
@@ -4718,14 +4718,14 @@
       "candidate_tokens": 237,
       "saved_tokens": 2003,
       "saved_percent": 89.41964285714286,
-      "latency_ms": 218,
+      "latency_ms": 13,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [
         "known_root_recent_files_no_broad_jsonl_read"
       ],
-      "output_excerpt": "session_find_lab\nrecent_sessions: 8\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T01-10-18-019e047d-ddb2-79b2-b6bd-b9882ee7512b.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T07-16-57-019e05cd-8caf-7ec1-87c1-7680e01cbdf4.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\04\\30\\rollout-2026-04-30T00-38-09-019ddb2d-8d14-7512-bd36-9d1ca702e0bd.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T04-28-28-019e0533-4ddf-76c0-8fae-0644d65410ff.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T04-26-43-019e0531-b194-7e10-be11-f3687b93af4b.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T04-26-57-019e0531-e7b7-7ee3-abb4-7079d320a1af.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T04-26-57-019e0531-e7d2-71b1-a1d5-cb3d831513ac.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T04-24-36-019e052f-c3c9-7ef3-a536-fec8683daa76.jsonl"
+      "output_excerpt": "session_find_lab\nrecent_sessions: 8\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T01-10-18-019e047d-ddb2-79b2-b6bd-b9882ee7512b.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\04\\30\\rollout-2026-04-30T00-38-09-019ddb2d-8d14-7512-bd36-9d1ca702e0bd.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T09-10-41-019e0635-abba-78a1-93bb-f2a4cd87e27a.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T07-16-57-019e05cd-8caf-7ec1-87c1-7680e01cbdf4.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T04-28-28-019e0533-4ddf-76c0-8fae-0644d65410ff.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T04-26-43-019e0531-b194-7e10-be11-f3687b93af4b.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T04-26-57-019e0531-e7b7-7ee3-abb4-7079d320a1af.jsonl\n- C:\\Users\\Oleh\\.codex\\sessions\\2026\\05\\08\\rollout-2026-05-08T04-26-57-019e0531-e7d2-71b1-a1d5-cb3d831513ac.jsonl"
     },
     {
       "family": "process",
@@ -4740,16 +4740,16 @@
       "repo": "local",
       "case_name": "process_scan",
       "verdict": "promote_candidate",
-      "baseline_tokens": 4965,
+      "baseline_tokens": 4998,
       "candidate_tokens": 121,
-      "saved_tokens": 4844,
-      "saved_percent": 97.56294058408862,
-      "latency_ms": 697,
+      "saved_tokens": 4877,
+      "saved_percent": 97.57903161264505,
+      "latency_ms": 835,
       "coverage_percent": 100.0,
       "fallback_required": false,
       "fallback_reasons": [],
       "notes": [],
-      "output_excerpt": "process_table_compact\ncargo                                      416 0,09      20279296\ncargo                                     6412 4,98       8204288\ncargo                                    25048 0,70       2310144\ncodex                                     8532 2125,39  143396864\ncodex                                     9408 2475,47  128692224\npowershell                               21264 0,05      15278080\nrustc                                    21920 37,89   1717633024"
+      "output_excerpt": "process_table_compact\ncargo                                    11056 3,53      28946432\ncargo                                    16120 0,09      21819392\ncargo-release-only-rustc-wrapper          9536 0,02       4177920\ncodex                                     8532 2378,66  136769536\ncodex                                     9408 2706,12  159055872\npowershell                               24600 0,06      15421440\nrustc                                    15900 68,86   1329991680"
     },
     {
       "family": "artifact_chain",
@@ -4764,10 +4764,10 @@
       "repo": "codex",
       "case_name": "artifact_chain",
       "verdict": "needs_artifact",
-      "baseline_tokens": 90,
-      "candidate_tokens": 53,
-      "saved_tokens": 37,
-      "saved_percent": 41.111111111111114,
+      "baseline_tokens": 828,
+      "candidate_tokens": 48,
+      "saved_tokens": 780,
+      "saved_percent": 94.20289855072464,
       "latency_ms": 0,
       "coverage_percent": 100.0,
       "fallback_required": true,
@@ -4775,9 +4775,9 @@
         "artifact_read_search_required"
       ],
       "notes": [
-        "artifact=C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\tui-request-user-input-20260508-080102.log"
+        "artifact=C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\local-codex-build-fastrelease-20260508-091955.log"
       ],
-      "output_excerpt": "run_check_digest\nartifact: C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\tui-request-user-input-20260508-080102.log\nraw_tokens: 90\n    Blocking waiting for file lock on package cache\nfallback_required: true"
+      "output_excerpt": "run_check_digest\nartifact: C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex\\logs\\local-codex-build-fastrelease-20260508-091955.log\nraw_tokens: 828\n      \"read_error\": null\nfallback_required: true"
     },
     {
       "family": "codex_shadow_matrix",
@@ -5255,8 +5255,8 @@
       "variant": "gsd2_style_log_handle",
       "verdict": "needs_artifact",
       "records": 1,
-      "avg_saved_tokens": 37.0,
-      "avg_saved_percent": 41.111111111111114,
+      "avg_saved_tokens": 780.0,
+      "avg_saved_percent": 94.20289855072464,
       "avg_coverage_percent": 100.0,
       "reason": "promote=0 shadow=0 artifact=1 discard=0 fallback=1"
     },
@@ -5464,8 +5464,8 @@
       "variant": "hunk_headers_counts",
       "verdict": "needs_artifact",
       "records": 4,
-      "avg_saved_tokens": 35799.0,
-      "avg_saved_percent": -451.18897913746184,
+      "avg_saved_tokens": 35846.25,
+      "avg_saved_percent": -451.187436947973,
       "avg_coverage_percent": 100.0,
       "reason": "promote=0 shadow=0 artifact=3 discard=0 fallback=4"
     },
@@ -5475,8 +5475,8 @@
       "variant": "baseline_digest",
       "verdict": "shadow_only",
       "records": 4,
-      "avg_saved_tokens": 35309.5,
-      "avg_saved_percent": -352.20015255215634,
+      "avg_saved_tokens": 35365.75,
+      "avg_saved_percent": -352.1787692244343,
       "avg_coverage_percent": 100.0,
       "reason": "promote=0 shadow=3 artifact=0 discard=0 fallback=3"
     },
@@ -5497,8 +5497,8 @@
       "variant": "changed_first_scout_merge",
       "verdict": "discard",
       "records": 4,
-      "avg_saved_tokens": 9578.25,
-      "avg_saved_percent": 95.12844352718712,
+      "avg_saved_tokens": 9578.75,
+      "avg_saved_percent": 95.13148711131178,
       "avg_coverage_percent": 10.0,
       "reason": "promote=0 shadow=0 artifact=0 discard=4 fallback=0"
     },
@@ -5508,8 +5508,8 @@
       "variant": "native_like",
       "verdict": "discard",
       "records": 4,
-      "avg_saved_tokens": 9552.5,
-      "avg_saved_percent": 94.81526176949188,
+      "avg_saved_tokens": 9551.25,
+      "avg_saved_percent": 94.80765280918021,
       "avg_coverage_percent": 32.5,
       "reason": "promote=0 shadow=1 artifact=0 discard=3 fallback=0"
     },
@@ -5552,8 +5552,8 @@
       "variant": "baseline_digest",
       "verdict": "shadow_only",
       "records": 4,
-      "avg_saved_tokens": 923.25,
-      "avg_saved_percent": 38.77947135752441,
+      "avg_saved_tokens": 735.0,
+      "avg_saved_percent": 34.5958930647036,
       "avg_coverage_percent": 100.0,
       "reason": "promote=0 shadow=4 artifact=0 discard=0 fallback=4"
     },
@@ -5574,8 +5574,8 @@
       "variant": "parsed_baseline",
       "verdict": "shadow_only",
       "records": 4,
-      "avg_saved_tokens": -10.0,
-      "avg_saved_percent": -251.188589540412,
+      "avg_saved_tokens": -10.75,
+      "avg_saved_percent": -251.3074484944532,
       "avg_coverage_percent": 100.0,
       "reason": "promote=0 shadow=3 artifact=0 discard=0 fallback=0"
     },
@@ -5596,9 +5596,9 @@
       "variant": "grouped_path_digest",
       "verdict": "shadow_only",
       "records": 4,
-      "avg_saved_tokens": 30615.25,
-      "avg_saved_percent": 94.5218832367267,
-      "avg_coverage_percent": 5.89897096430491,
+      "avg_saved_tokens": 30639.25,
+      "avg_saved_percent": 94.52304257266981,
+      "avg_coverage_percent": 5.8971847978072,
       "reason": "promote=0 shadow=4 artifact=0 discard=0 fallback=4"
     },
     {
@@ -5607,8 +5607,8 @@
       "variant": "codex_cargo_rustc_filter",
       "verdict": "shadow_only",
       "records": 1,
-      "avg_saved_tokens": 4844.0,
-      "avg_saved_percent": 97.56294058408862,
+      "avg_saved_tokens": 4877.0,
+      "avg_saved_percent": 97.57903161264505,
       "avg_coverage_percent": 100.0,
       "reason": "promote=1 shadow=0 artifact=0 discard=0 fallback=0"
     },
@@ -5651,8 +5651,8 @@
       "variant": "prompt_anchor_map",
       "verdict": "shadow_only",
       "records": 4,
-      "avg_saved_tokens": 9274.75,
-      "avg_saved_percent": 91.67403614107462,
+      "avg_saved_tokens": 9283.75,
+      "avg_saved_percent": 91.79578277070861,
       "avg_coverage_percent": 32.5,
       "reason": "promote=0 shadow=4 artifact=0 discard=0 fallback=0"
     },
@@ -5662,8 +5662,8 @@
       "variant": "required_path_overlay",
       "verdict": "promote_candidate",
       "records": 4,
-      "avg_saved_tokens": 9280.0,
-      "avg_saved_percent": 91.78983468502449,
+      "avg_saved_tokens": 9283.0,
+      "avg_saved_percent": 91.8196413820811,
       "avg_coverage_percent": 100.0,
       "reason": "promote=4 shadow=0 artifact=0 discard=0 fallback=0"
     },
@@ -5673,8 +5673,8 @@
       "variant": "first_errors_artifact",
       "verdict": "needs_artifact",
       "records": 3,
-      "avg_saved_tokens": 37.0,
-      "avg_saved_percent": 41.111111111111114,
+      "avg_saved_tokens": 780.0,
+      "avg_saved_percent": 94.20289855072464,
       "avg_coverage_percent": 100.0,
       "reason": "promote=0 shadow=0 artifact=3 discard=0 fallback=3"
     },
@@ -5695,8 +5695,8 @@
       "variant": "baseline_digest",
       "verdict": "shadow_only",
       "records": 12,
-      "avg_saved_tokens": 33047.333333333336,
-      "avg_saved_percent": 87.9957502730723,
+      "avg_saved_tokens": 33058.666666666664,
+      "avg_saved_percent": 88.09413242591847,
       "avg_coverage_percent": 96.77847658979736,
       "reason": "promote=0 shadow=12 artifact=0 discard=0 fallback=12"
     },
@@ -5706,8 +5706,8 @@
       "variant": "baseline_digest",
       "verdict": "shadow_only",
       "records": 12,
-      "avg_saved_tokens": 33075.416666666664,
-      "avg_saved_percent": 88.49549496567245,
+      "avg_saved_tokens": 33086.75,
+      "avg_saved_percent": 88.58940520248012,
       "avg_coverage_percent": 96.77847658979736,
       "reason": "promote=7 shadow=5 artifact=0 discard=0 fallback=0"
     },
@@ -5717,9 +5717,9 @@
       "variant": "baseline_digest",
       "verdict": "shadow_only",
       "records": 4,
-      "avg_saved_tokens": 46945.25,
-      "avg_saved_percent": 95.1004426401416,
-      "avg_coverage_percent": 6.168129472233896,
+      "avg_saved_tokens": 46952.75,
+      "avg_saved_percent": 95.1005956565589,
+      "avg_coverage_percent": 6.16751408799721,
       "reason": "promote=0 shadow=4 artifact=0 discard=0 fallback=4"
     },
     {
@@ -5728,8 +5728,8 @@
       "variant": "baseline_digest",
       "verdict": "shadow_only",
       "records": 12,
-      "avg_saved_tokens": 33229.083333333336,
-      "avg_saved_percent": 87.12920386476351,
+      "avg_saved_tokens": 33240.416666666664,
+      "avg_saved_percent": 87.23876580770582,
       "avg_coverage_percent": 82.83896625651413,
       "reason": "promote=0 shadow=12 artifact=0 discard=0 fallback=12"
     },
@@ -5739,8 +5739,8 @@
       "variant": "grouped_cap_plus_one",
       "verdict": "needs_artifact",
       "records": 12,
-      "avg_saved_tokens": 30287.166666666668,
-      "avg_saved_percent": 34.378738620631346,
+      "avg_saved_tokens": 30298.916666666668,
+      "avg_saved_percent": 35.04200158924265,
       "avg_coverage_percent": 89.22495757099625,
       "reason": "promote=0 shadow=3 artifact=9 discard=0 fallback=9"
     },
@@ -5750,8 +5750,8 @@
       "variant": "baseline_digest",
       "verdict": "shadow_only",
       "records": 12,
-      "avg_saved_tokens": 33326.416666666664,
-      "avg_saved_percent": 87.45221797888651,
+      "avg_saved_tokens": 33337.75,
+      "avg_saved_percent": 87.56401587984804,
       "avg_coverage_percent": 75.52704901610609,
       "reason": "promote=0 shadow=12 artifact=0 discard=0 fallback=12"
     },
