@@ -1,3 +1,5 @@
+pub mod context_pack;
+
 use anyhow::Context;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -131,6 +133,8 @@ pub fn language_for_path(path: &str) -> &'static str {
         "python"
     } else if lower.ends_with(".ts") || lower.ends_with(".tsx") || lower.ends_with(".js") {
         "typescript"
+    } else if lower.ends_with(".bat") || lower.ends_with(".cmd") {
+        "batch"
     } else if lower.ends_with(".toml") {
         "toml"
     } else if lower.ends_with(".md") {
@@ -186,7 +190,15 @@ pub fn is_generated_path(path: &str) -> bool {
 pub fn is_candidate_file(path: &str) -> bool {
     matches!(
         language_for_path(path),
-        "rust" | "powershell" | "cpp" | "python" | "typescript" | "toml" | "markdown" | "json"
+        "rust"
+            | "powershell"
+            | "cpp"
+            | "python"
+            | "typescript"
+            | "batch"
+            | "toml"
+            | "markdown"
+            | "json"
     )
 }
 

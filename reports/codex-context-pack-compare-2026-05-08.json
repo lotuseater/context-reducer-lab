@@ -1,0 +1,68 @@
+{
+  "schema": "codex_context_pack_compare_v1",
+  "timestamp": "1778236661",
+  "sessions_scanned": 80,
+  "cases_scored": 148,
+  "root_turn_cases": 130,
+  "subagent_prompt_cases": 18,
+  "path_budgets": [
+    8,
+    16,
+    24,
+    32,
+    48
+  ],
+  "decisions": [
+    {
+      "variant": "graphify_scout_pack",
+      "records": 740,
+      "prompt_scope_candidates": 72,
+      "shadow_candidates": 438,
+      "needs_artifact": 0,
+      "discard": 230,
+      "avg_saved_percent": -47.28069524980684,
+      "avg_path_hit_percent": 31.23776273102716,
+      "recommendation": "promote_to_prompt_modifier_if_canaries_pass"
+    },
+    {
+      "variant": "gsd2_artifact_pack",
+      "records": 148,
+      "prompt_scope_candidates": 0,
+      "shadow_candidates": 0,
+      "needs_artifact": 0,
+      "discard": 148,
+      "avg_saved_percent": -313.279871555828,
+      "avg_path_hit_percent": 0.0,
+      "recommendation": "discard_active_variant"
+    },
+    {
+      "variant": "hybrid_turn_pack",
+      "records": 740,
+      "prompt_scope_candidates": 0,
+      "shadow_candidates": 305,
+      "needs_artifact": 0,
+      "discard": 435,
+      "avg_saved_percent": -355.81095314724683,
+      "avg_path_hit_percent": 31.23776273102716,
+      "recommendation": "keep_lab_candidate_improve_before_prompt_modifier"
+    },
+    {
+      "variant": "serena_symbol_pack",
+      "records": 740,
+      "prompt_scope_candidates": 61,
+      "shadow_candidates": 413,
+      "needs_artifact": 0,
+      "discard": 266,
+      "avg_saved_percent": -53.528934707830075,
+      "avg_path_hit_percent": 31.23776273102716,
+      "recommendation": "promote_to_prompt_modifier_if_canaries_pass"
+    }
+  ],
+  "notes": [
+    "This is a trace-replay score, not a direct command-output replacement benchmark.",
+    "Observed paths come from later tool calls and are used only for scoring, never for rendering candidate packs.",
+    "Prompt-visible use requires real Codex canaries; passing variants are intended for direct operational Codex prompt-modifier promotion.",
+    "Path budgets sweep 8/16/24/32/48 so the report can find the useful knee instead of assuming 12 candidates.",
+    "Public reports are sanitized aggregates. Raw replay records must be written only with --write-raw-local under ignored reports/local/."
+  ]
+}
