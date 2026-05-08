@@ -1,4 +1,13 @@
 /target
+Cargo.lock
 /.first_moves.db
+/.first_moves.db-*
 /reports/*/
 /reports/*.jsonl
+/reports/dab-apps*.json
+/reports/dab-apps*.log
+/reports/dab-apps-deep*.json
+/reports/op-compare-2026-05-08-current.json
+/reports/op-compare-2026-05-08-current.md
+/reports/op-compare-2026-05-08-current-scored-merge.json
+/reports/op-compare-2026-05-08-current-scored-merge.md
