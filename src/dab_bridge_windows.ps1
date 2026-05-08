@@ -134,14 +134,25 @@ function Get-Elements($hwnd, $maxElements) {
             control_type = $el.Current.ControlType.ProgrammaticName
             enabled = $el.Current.IsEnabled
             rect = [pscustomobject]@{
-                x = [int]$rect.X
-                y = [int]$rect.Y
-                width = [int]$rect.Width
-                height = [int]$rect.Height
+                x = Convert-UiRectNumber $rect.X
+                y = Convert-UiRectNumber $rect.Y
+                width = Convert-UiRectNumber $rect.Width
+                height = Convert-UiRectNumber $rect.Height
             }
         })
     }
     $items.ToArray()
+}
+
+function Convert-UiRectNumber($value) {
+    try {
+        $number = [double]$value
+        if ([double]::IsNaN($number) -or [double]::IsInfinity($number)) { return 0 }
+        if ($number -gt [int]::MaxValue -or $number -lt [int]::MinValue) { return 0 }
+        return [int][Math]::Round($number)
+    } catch {
+        return 0
+    }
 }
 
 function Get-VisibleText($elements) {
@@ -221,10 +232,17 @@ function Save-Screenshot($window, $argsObj) {
         $graphics.Dispose()
         $bmp.Dispose()
     }
-    $bytes = [IO.File]::ReadAllBytes($path)
+    $embedImage = $true
+    $embedProperty = $argsObj.PSObject.Properties['embed_image']
+    if ($null -ne $embedProperty) { $embedImage = [bool]$embedProperty.Value }
+    $imageUrl = $null
+    if ($embedImage) {
+        $bytes = [IO.File]::ReadAllBytes($path)
+        $imageUrl = 'data:image/png;base64,' + [Convert]::ToBase64String($bytes)
+    }
     [pscustomobject]@{
         path = $path
-        image_url = 'data:image/png;base64,' + [Convert]::ToBase64String($bytes)
+        image_url = $imageUrl
         width = $bounds.Width
         height = $bounds.Height
     }
@@ -321,7 +339,7 @@ function Get-TerminalTabs($window, $maxElements) {
 try {
     switch ($tool) {
         'dab_find_window' {
-            Write-DabResult ([pscustomobject]@{ ok = $true; windows = Find-Windows $ArgsObj })
+            Write-DabResult ([pscustomobject]@{ ok = $true; windows = @(Find-Windows $ArgsObj) })
         }
         'dab_window_check' {
             $window = Resolve-TargetWindow $ArgsObj
@@ -338,13 +356,13 @@ try {
             $window = Resolve-TargetWindow $ArgsObj
             if ($null -eq $window) { Write-DabResult ([pscustomobject]@{ ok = $false; error = 'target window not found'; elements = @() }); break }
             $max = if ($ArgsObj.max_elements) { [int]$ArgsObj.max_elements } else { 80 }
-            Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; elements = Get-Elements $window.hwnd $max })
+            Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; elements = @(Get-Elements $window.hwnd $max) })
         }
         'dab_ocr' {
             $window = Resolve-TargetWindow $ArgsObj
             if ($null -eq $window) { Write-DabResult ([pscustomobject]@{ ok = $false; error = 'target window not found'; text = ''; elements = @() }); break }
             $max = if ($ArgsObj.max_elements) { [int]$ArgsObj.max_elements } else { 120 }
-            $elements = Get-Elements $window.hwnd $max
+            $elements = @(Get-Elements $window.hwnd $max)
             $shot = if ($ArgsObj.screenshot -eq $false) { $null } else { Save-Screenshot $window $ArgsObj }
             Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; text = Get-VisibleText $elements; elements = $elements; screenshot = $shot; image_url = if ($shot) { $shot.image_url } else { $null } })
         }
@@ -353,7 +371,7 @@ try {
             if ($null -eq $window) { Write-DabResult ([pscustomobject]@{ ok = $false; error = 'target window not found'; elements = @() }); break }
             $max = if ($ArgsObj.max_elements) { [int]$ArgsObj.max_elements } else { 80 }
             $shot = if ($ArgsObj.screenshot -eq $false) { $null } else { Save-Screenshot $window $ArgsObj }
-            Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; elements = Get-Elements $window.hwnd $max; screenshot = $shot; image_url = if ($shot) { $shot.image_url } else { $null } })
+            Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; elements = @(Get-Elements $window.hwnd $max); screenshot = $shot; image_url = if ($shot) { $shot.image_url } else { $null } })
         }
         'dab_click' {
             $hasTarget = Test-HasTarget $ArgsObj
@@ -393,7 +411,7 @@ try {
             $match = $elements | Where-Object { $_.name -eq $text -or $_.automation_id -eq $text } | Select-Object -First 1
             if ($null -eq $match) { $match = $elements | Where-Object { $_.name -and $_.name.IndexOf($text, [StringComparison]::OrdinalIgnoreCase) -ge 0 } | Select-Object -First 1 }
             if ($null -eq $match) {
-                Write-DabResult ([pscustomobject]@{ ok = $false; error = 'no element matched'; available_elements = $elements | Select-Object -First 30 })
+            Write-DabResult ([pscustomobject]@{ ok = $false; error = 'no element matched'; available_elements = @($elements | Select-Object -First 30) })
                 break
             }
             $x = [int]($match.rect.x + ($match.rect.width / 2))
@@ -427,7 +445,7 @@ try {
             if ($null -eq $window) { Write-DabResult ([pscustomobject]@{ ok = $false; error = 'target terminal window not found'; tabs = @(); text = '' }); break }
             $max = if ($ArgsObj.max_elements) { [int]$ArgsObj.max_elements } else { 300 }
             $terminal = Get-TerminalTabs $window $max
-            Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; tabs = $terminal.tabs; text = $terminal.text })
+            Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; tabs = @($terminal.tabs); text = $terminal.text })
         }
         'dab_terminal_focus' {
             $window = Resolve-TerminalWindow $ArgsObj
@@ -448,13 +466,13 @@ try {
                 $tab = $terminal.tabs | Where-Object { $_.name -and $_.name.IndexOf($needle, [StringComparison]::OrdinalIgnoreCase) -ge 0 } | Select-Object -First 1
                 if ($null -eq $tab -and $terminal.text.IndexOf($needle, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
                     [void][CodexDabNative]::SetForegroundWindow((Get-Hwnd $window.hwnd))
-                    Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; focused = @{ mode = 'window_content'; text = $needle }; tabs = $terminal.tabs })
+                    Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; focused = @{ mode = 'window_content'; text = $needle }; tabs = @($terminal.tabs) })
                     break
                 }
             }
             if ($null -eq $tab) {
                 [void][CodexDabNative]::SetForegroundWindow((Get-Hwnd $window.hwnd))
-                Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; focused = @{ mode = 'window' }; tabs = $terminal.tabs })
+                Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; focused = @{ mode = 'window' }; tabs = @($terminal.tabs) })
                 break
             }
             $x = [int]($tab.rect.x + ($tab.rect.width / 2))
@@ -462,14 +480,14 @@ try {
             [void][CodexDabNative]::SetForegroundWindow((Get-Hwnd $window.hwnd))
             Start-Sleep -Milliseconds 80
             Invoke-ForegroundClick $x $y
-            Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; focused = @{ mode = 'tab'; tab = $tab; x = $x; y = $y }; tabs = $terminal.tabs })
+            Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; focused = @{ mode = 'tab'; tab = $tab; x = $x; y = $y }; tabs = @($terminal.tabs) })
         }
         default {
             Write-DabResult ([pscustomobject]@{ ok = $false; error = "unsupported DAB tool $tool" })
         }
     }
 } catch {
-    Write-DabResult ([pscustomobject]@{ ok = $false; error = $_.Exception.Message })
+    Write-DabResult ([pscustomobject]@{ ok = $false; error = $_.Exception.Message; stack = $_.ScriptStackTrace })
     exit 0
 }
 
