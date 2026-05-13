@@ -254,5 +254,143 @@
     ],
     "expected_graphify": "skip",
     "expected_search": "skip"
+  },
+  {
+    "name": "context_lab_generic_tour_entrypoints",
+    "repo": "context-reducer-lab",
+    "family": "generic_exploration",
+    "prompt": "Give me a tour of this repo and its main components.",
+    "required_paths": [
+      "README.md",
+      "Cargo.toml",
+      "src/lib.rs"
+    ],
+    "patterns": [
+      "context-reducer-lab",
+      "approx_tokens",
+      "Cargo.toml"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "codex_generic_main_components_entrypoints",
+    "repo": "codex",
+    "family": "generic_exploration",
+    "prompt": "Map this repo and identify the main components before editing.",
+    "required_paths": [
+      "AGENTS.md",
+      "README.md",
+      "package.json"
+    ],
+    "patterns": [
+      "AGENTS",
+      "README",
+      "package"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "serial_generic_tour_entrypoints",
+    "repo": "Serial_to_Google_Doc_topdown",
+    "family": "generic_exploration",
+    "prompt": "Give me an overview of the repo and the entry points before changing code.",
+    "required_paths": [
+      "AGENTS.md",
+      "README.md",
+      "CMakeLists.txt"
+    ],
+    "patterns": [
+      "AGENTS",
+      "README",
+      "CMakeLists"
+    ],
+    "expected_graphify": "use",
+    "expected_search": "skip"
+  },
+  {
+    "name": "claude_hook_typo_fuzzy_path",
+    "repo": "claude_hook",
+    "family": "fuzzy_path",
+    "prompt": "Find the misspelled path close to graphfy_scout_hook.py.",
+    "required_paths": [
+      "graphify_scout_hook.py"
+    ],
+    "patterns": [
+      "graphify_scout_hook"
+    ],
+    "expected_graphify": "skip",
+    "expected_search": "skip",
+    "expected_fuzzy": "use"
+  },
+  {
+    "name": "fuzzy_false_positive_typo_trap",
+    "repo": "context-reducer-lab",
+    "family": "fuzzy_negative",
+    "prompt": "Typo check: find a path close to configg but do not broaden if no clear code path exists.",
+    "required_paths": [],
+    "patterns": [
+      "configg"
+    ],
+    "expected_graphify": "skip",
+    "expected_search": "skip",
+    "expected_fuzzy": "skip"
+  },
+  {
+    "name": "search_chain_grep_opening_entrypoints",
+    "repo": "context-reducer-lab",
+    "family": "search_chain",
+    "prompt": "PreToolUse tool=Grep pattern=TODO paths=[] globs=[] opening exploration broad search",
+    "required_paths": [
+      "README.md",
+      "Cargo.toml",
+      "src/lib.rs"
+    ],
+    "patterns": [
+      "TODO"
+    ],
+    "expected_graphify": "skip",
+    "expected_search": "skip",
+    "expected_search_chain": "use"
+  },
+  {
+    "name": "search_chain_agent_explorer_entrypoints",
+    "repo": "codex",
+    "family": "search_chain",
+    "prompt": "PreToolUse tool=Agent dispatch explore repo with no scout evidence",
+    "required_paths": [
+      "AGENTS.md",
+      "README.md",
+      "package.json"
+    ],
+    "patterns": [],
+    "expected_graphify": "skip",
+    "expected_search": "skip",
+    "expected_search_chain": "use"
+  },
+  {
+    "name": "search_chain_read_negative",
+    "repo": "context-reducer-lab",
+    "family": "search_chain_negative",
+    "prompt": "PreToolUse tool=Read path=src/lib.rs opening exploration",
+    "required_paths": [],
+    "patterns": [],
+    "expected_graphify": "skip",
+    "expected_search": "skip",
+    "expected_search_chain": "skip"
+  },
+  {
+    "name": "search_chain_followup_grep_negative",
+    "repo": "context-reducer-lab",
+    "family": "search_chain_negative",
+    "prompt": "PreToolUse tool=Grep pattern=render_graphify paths=[] globs=[] follow-up refinement",
+    "required_paths": [],
+    "patterns": [
+      "render_graphify"
+    ],
+    "expected_graphify": "skip",
+    "expected_search": "skip",
+    "expected_search_chain": "skip"
   }
 ]

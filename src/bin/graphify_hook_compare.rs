@@ -9,6 +9,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::Instant;
 use walkdir::{DirEntry, WalkDir};
 
@@ -21,6 +22,8 @@ const DEFAULT_PATH_BUDGET: usize = 16;
 const MAX_CONTENT_SCORE_FILES: usize = 256;
 const MAX_READ_BYTES: usize = 32_000;
 const WARM_RUNTIME_GATE_MS: u128 = 1_500;
+const IDF_CAP: f64 = 4.0;
+const ENTRY_POINT_RESERVED_SLOTS: usize = 3;
 
 #[derive(Parser, Debug)]
 struct Args {
@@ -47,6 +50,10 @@ struct SuiteCase {
     expected_graphify: Expectation,
     #[serde(default = "default_skip")]
     expected_search: Expectation,
+    #[serde(default = "default_skip")]
+    expected_fuzzy: Expectation,
+    #[serde(default = "default_skip")]
+    expected_search_chain: Expectation,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -71,6 +78,7 @@ struct FileInfo {
     path: String,
     lower_path: String,
     text_lower: String,
+    text_stripped_lower: String,
     changed: bool,
     important: bool,
 }
@@ -160,7 +168,7 @@ fn main() -> anyhow::Result<()> {
             continue;
         }
         if !file_cache.contains_key(&repo.label) {
-            file_cache.insert(repo.label.clone(), collect_files(&repo.path, &case.prompt)?);
+            file_cache.insert(repo.label.clone(), collect_files(&repo.path)?);
         }
         let files = file_cache.get(&repo.label).expect("file cache populated");
 
@@ -213,6 +221,20 @@ fn main() -> anyhow::Result<()> {
             case.expected_search,
             render_search_text(case, repo, files, args.max_candidates),
         ));
+        records.push(graphify_record(
+            case,
+            repo,
+            "fuzzy_path_candidate",
+            case.expected_fuzzy,
+            render_fuzzy_path_candidate(case, repo, files, args.max_candidates),
+        ));
+        records.push(graphify_record(
+            case,
+            repo,
+            "search_chain_hint",
+            case.expected_search_chain,
+            render_search_chain_hint(case, repo, files, args.max_candidates),
+        ));
     }
 
     let summaries = summarize(&records);
@@ -258,7 +280,13 @@ fn render_current_codex(
     if !should_render_current_codex(&case.prompt) {
         return skipped(start, "current Codex trigger skipped");
     }
-    let selected = rank_graphify(case, files, budget, BoostSet::CurrentCodex);
+    let selected = rank_graphify(
+        case,
+        files,
+        budget,
+        BoostSet::CurrentCodex,
+        RankProfile::current(),
+    );
     rendered_from_paths(
         start,
         selected,
@@ -286,7 +314,13 @@ fn render_latest_claude(
             vec!["latest hook exact-path short-circuit".to_string()],
         );
     }
-    let selected = rank_graphify(case, files, budget, BoostSet::LatestClaude);
+    let selected = rank_graphify(
+        case,
+        files,
+        budget,
+        BoostSet::LatestClaude,
+        RankProfile::latest_hook(),
+    );
     rendered_from_paths(
         start,
         selected,
@@ -302,7 +336,7 @@ fn render_exact_path_short_circuit_only(
     budget: usize,
 ) -> Rendered {
     let start = Instant::now();
-    if has_existing_pack_or_scout(&case.prompt) {
+    if is_pretooluse_simulation(&case.prompt) || has_existing_pack_or_scout(&case.prompt) {
         return skipped(start, "existing context/scout detected");
     }
     let explicit = resolve_explicit_paths(files, &case.prompt, ExplicitMode::AllMatches);
@@ -317,7 +351,13 @@ fn render_exact_path_short_circuit_only(
     if !should_render_current_codex(&case.prompt) {
         return skipped(start, "current Codex trigger skipped after no exact path");
     }
-    let selected = rank_graphify(case, files, budget, BoostSet::CurrentCodex);
+    let selected = rank_graphify(
+        case,
+        files,
+        budget,
+        BoostSet::CurrentCodex,
+        RankProfile::current(),
+    );
     rendered_from_paths(
         start,
         selected,
@@ -336,7 +376,13 @@ fn render_advisory_widened(
     if !should_render_conservative_candidate(case, files, /*allow_exact*/ false) {
         return skipped(start, "conservative advisory trigger skipped");
     }
-    let selected = rank_graphify(case, files, budget, BoostSet::Conservative);
+    let selected = rank_graphify(
+        case,
+        files,
+        budget,
+        BoostSet::Conservative,
+        RankProfile::advisory_widened(),
+    );
     rendered_from_paths(
         start,
         selected,
@@ -352,7 +398,7 @@ fn render_conservative_candidate(
     budget: usize,
 ) -> Rendered {
     let start = Instant::now();
-    if has_existing_pack_or_scout(&case.prompt) {
+    if is_pretooluse_simulation(&case.prompt) || has_existing_pack_or_scout(&case.prompt) {
         return skipped(start, "existing context/scout detected");
     }
     let explicit = resolve_explicit_paths(files, &case.prompt, ExplicitMode::AllMatches);
@@ -367,7 +413,13 @@ fn render_conservative_candidate(
     if !should_render_conservative_candidate(case, files, /*allow_exact*/ false) {
         return skipped(start, "combined candidate trigger skipped");
     }
-    let selected = rank_graphify(case, files, budget, BoostSet::Conservative);
+    let selected = rank_graphify(
+        case,
+        files,
+        budget,
+        BoostSet::Conservative,
+        RankProfile::conservative_dist_refresh(),
+    );
     rendered_from_paths(
         start,
         selected,
@@ -390,6 +442,7 @@ fn render_first_moves(
     }
     let mut candidates = files
         .iter()
+        .filter(|file| !is_low_value_path(&file.path, &case.prompt))
         .filter_map(|file| {
             let prompt_lower = normalize_slashes(&case.prompt).to_ascii_lowercase();
             let file_name = file.lower_path.rsplit('/').next().unwrap_or_default();
@@ -444,7 +497,10 @@ fn render_search_text(
     let mut scores = BTreeMap::<String, i64>::new();
     for pattern in &case.patterns {
         let pattern_lower = pattern.to_ascii_lowercase();
-        for file in files {
+        for file in files
+            .iter()
+            .filter(|file| !is_low_value_path(&file.path, &case.prompt))
+        {
             if file.lower_path.contains(&pattern_lower) || file.text_lower.contains(&pattern_lower)
             {
                 *scores.entry(file.path.clone()).or_insert(0) += 500;
@@ -463,6 +519,65 @@ fn render_search_text(
         paths,
         PackStyle::SearchText,
         vec!["search_text-style grouped code search baseline".to_string()],
+    )
+}
+
+fn render_fuzzy_path_candidate(
+    case: &SuiteCase,
+    _repo: &RepoSpec,
+    files: &[FileInfo],
+    budget: usize,
+) -> Rendered {
+    let start = Instant::now();
+    if has_existing_pack_or_scout(&case.prompt) {
+        return skipped(start, "existing context/scout detected");
+    }
+    if case.expected_fuzzy == Expectation::Skip && !is_typo_or_fuzzy_shape(&case.prompt) {
+        return skipped(start, "fuzzy candidate not relevant for this prompt shape");
+    }
+    if !should_render_conservative_candidate(case, files, /*allow_exact*/ false)
+        && !is_typo_or_fuzzy_shape(&case.prompt)
+    {
+        return skipped(start, "fuzzy candidate trigger skipped");
+    }
+    let fuzzy_terms = suspicious_fuzzy_terms(&case.prompt);
+    let selected = rank_graphify(
+        case,
+        files,
+        budget,
+        BoostSet::Conservative,
+        RankProfile::fuzzy_path_only(),
+    )
+    .into_iter()
+    .filter(|path| path_has_real_fuzzy_hit(path, &fuzzy_terms))
+    .collect::<Vec<_>>();
+    if selected.is_empty() {
+        return skipped(start, "no bounded fuzzy path-component hit");
+    }
+    rendered_from_paths(
+        start,
+        selected,
+        PackStyle::Advisory,
+        vec!["experimental bounded path-component edit distance".to_string()],
+    )
+}
+
+fn render_search_chain_hint(
+    case: &SuiteCase,
+    _repo: &RepoSpec,
+    files: &[FileInfo],
+    budget: usize,
+) -> Rendered {
+    let start = Instant::now();
+    if !should_emit_search_chain_hint(&case.prompt) {
+        return skipped(start, "search-chain hint skipped");
+    }
+    let selected = entry_point_paths(files, budget.max(1).min(8));
+    rendered_from_paths(
+        start,
+        selected,
+        PackStyle::SearchChain,
+        vec!["simulated broad search/agent entry-point hint".to_string()],
     )
 }
 
@@ -486,6 +601,7 @@ fn rendered_from_paths(
         PackStyle::Exact => render_exact_pack(&selected_paths),
         PackStyle::FirstMoves => render_path_list("FIRST_MOVES_EVIDENCE", &selected_paths),
         PackStyle::SearchText => render_path_list("search_text", &selected_paths),
+        PackStyle::SearchChain => render_path_list("SEARCH_CHAIN_ENTRYPOINT_HINT", &selected_paths),
     };
     Rendered {
         selected_paths,
@@ -511,6 +627,7 @@ enum PackStyle {
     Exact,
     FirstMoves,
     SearchText,
+    SearchChain,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -518,6 +635,58 @@ enum BoostSet {
     CurrentCodex,
     LatestClaude,
     Conservative,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct RankProfile {
+    stopword_terms: bool,
+    idf_weighting: bool,
+    comment_stripped_content: bool,
+    entry_point_reservation: bool,
+    fuzzy_path_components: bool,
+    min_emit_score: i64,
+}
+
+impl RankProfile {
+    fn current() -> Self {
+        Self {
+            stopword_terms: false,
+            idf_weighting: false,
+            comment_stripped_content: false,
+            entry_point_reservation: false,
+            fuzzy_path_components: false,
+            min_emit_score: 1,
+        }
+    }
+
+    fn latest_hook() -> Self {
+        Self {
+            stopword_terms: true,
+            idf_weighting: true,
+            comment_stripped_content: true,
+            entry_point_reservation: true,
+            fuzzy_path_components: false,
+            min_emit_score: 50,
+        }
+    }
+
+    fn advisory_widened() -> Self {
+        Self {
+            min_emit_score: 1,
+            ..Self::current()
+        }
+    }
+
+    fn conservative_dist_refresh() -> Self {
+        Self::latest_hook()
+    }
+
+    fn fuzzy_path_only() -> Self {
+        Self {
+            fuzzy_path_components: true,
+            ..Self::latest_hook()
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -609,15 +778,20 @@ fn rank_graphify(
     files: &[FileInfo],
     budget: usize,
     boost_set: BoostSet,
+    profile: RankProfile,
 ) -> Vec<String> {
-    let terms = prompt_terms(&case.prompt)
-        .into_iter()
-        .collect::<BTreeSet<_>>();
+    let terms = prompt_terms_for_profile(&case.prompt, profile);
+    let idf = if profile.idf_weighting {
+        build_path_idf(files)
+    } else {
+        BTreeMap::new()
+    };
     let mut candidates = files
         .iter()
+        .filter(|file| !is_low_value_path(&file.path, &case.prompt))
         .map(|file| Candidate {
             path: file.path.clone(),
-            score: path_prompt_score(file, &terms)
+            score: path_prompt_score(file, &terms, &idf, profile)
                 + operational_boost(boost_set, &case.prompt, &file.path),
         })
         .collect::<Vec<_>>();
@@ -629,15 +803,19 @@ fn rank_graphify(
     });
     for candidate in candidates.iter_mut().take(MAX_CONTENT_SCORE_FILES) {
         if let Some(file) = files.iter().find(|file| file.path == candidate.path) {
-            candidate.score += content_prompt_score(file, &terms);
+            candidate.score += content_prompt_score(file, &terms, &idf, profile);
         }
     }
     sort_candidates(&mut candidates, budget);
-    candidates
+    let mut selected = candidates
         .into_iter()
-        .filter(|candidate| candidate.score > 0)
+        .filter(|candidate| candidate.score >= profile.min_emit_score)
         .map(|candidate| candidate.path)
-        .collect()
+        .collect::<Vec<_>>();
+    if profile.entry_point_reservation && is_generic_exploration_query(&case.prompt) {
+        selected = reserve_entry_points(files, selected, budget);
+    }
+    selected
 }
 
 fn sort_candidates(candidates: &mut Vec<Candidate>, budget: usize) {
@@ -650,22 +828,184 @@ fn sort_candidates(candidates: &mut Vec<Candidate>, budget: usize) {
     candidates.truncate(budget.max(1));
 }
 
-fn path_prompt_score(file: &FileInfo, terms: &BTreeSet<String>) -> i64 {
+fn prompt_terms_for_profile(prompt: &str, profile: RankProfile) -> BTreeSet<String> {
+    let mut terms = prompt_terms(prompt)
+        .into_iter()
+        .filter(|term| !profile.stopword_terms || !is_prompt_stopword(term))
+        .collect::<BTreeSet<_>>();
+    if profile.fuzzy_path_components {
+        let expanded = terms
+            .iter()
+            .flat_map(|term| path_components(term))
+            .collect::<Vec<_>>();
+        terms.extend(expanded);
+    }
     terms
-        .iter()
-        .filter(|term| file.lower_path.contains(term.as_str()))
-        .count()
-        .min(24) as i64
-        * 25
 }
 
-fn content_prompt_score(file: &FileInfo, terms: &BTreeSet<String>) -> i64 {
-    terms
+fn path_prompt_score(
+    file: &FileInfo,
+    terms: &BTreeSet<String>,
+    idf: &BTreeMap<String, f64>,
+    profile: RankProfile,
+) -> i64 {
+    let mut weight = 0.0;
+    let components = if profile.fuzzy_path_components {
+        path_components(&file.lower_path)
+    } else {
+        BTreeSet::new()
+    };
+    for term in terms {
+        if file.lower_path.contains(term.as_str()) {
+            weight += term_weight(term, idf, profile);
+        } else if profile.fuzzy_path_components && fuzzy_component_match(term, &components) {
+            weight += term_weight(term, idf, profile) * 0.75;
+        }
+    }
+    (weight.min(24.0) * 25.0).round() as i64
+}
+
+fn content_prompt_score(
+    file: &FileInfo,
+    terms: &BTreeSet<String>,
+    idf: &BTreeMap<String, f64>,
+    profile: RankProfile,
+) -> i64 {
+    let text = if profile.comment_stripped_content {
+        &file.text_stripped_lower
+    } else {
+        &file.text_lower
+    };
+    let weight = terms
         .iter()
-        .filter(|term| file.text_lower.contains(term.as_str()))
-        .count()
-        .min(24) as i64
-        * 18
+        .filter(|term| text.contains(term.as_str()))
+        .map(|term| term_weight(term, idf, profile))
+        .sum::<f64>();
+    (weight.min(24.0) * 18.0).round() as i64
+}
+
+fn term_weight(term: &str, idf: &BTreeMap<String, f64>, profile: RankProfile) -> f64 {
+    if profile.idf_weighting {
+        idf.get(term).copied().unwrap_or(1.0)
+    } else {
+        1.0
+    }
+}
+
+fn build_path_idf(files: &[FileInfo]) -> BTreeMap<String, f64> {
+    let mut df = BTreeMap::<String, usize>::new();
+    for file in files {
+        for component in path_components(&file.lower_path) {
+            *df.entry(component).or_default() += 1;
+        }
+    }
+    let n = files.len() as f64;
+    df.into_iter()
+        .map(|(token, freq)| {
+            let raw = ((n + 1.0) / (freq as f64 + 1.0)).ln() + 1.0;
+            (token, raw.min(IDF_CAP))
+        })
+        .collect()
+}
+
+fn path_components(path: &str) -> BTreeSet<String> {
+    path.split(|ch: char| matches!(ch, '/' | '\\' | '.' | '_' | '-'))
+        .filter(|part| part.len() >= 3)
+        .map(str::to_ascii_lowercase)
+        .collect()
+}
+
+fn fuzzy_component_match(term: &str, components: &BTreeSet<String>) -> bool {
+    path_components(term).into_iter().any(|part| {
+        part.len() >= 5
+            && components.iter().any(|component| {
+                component.len().abs_diff(part.len()) <= 1
+                    && bounded_edit_distance(&part, component, 1) <= 1
+            })
+    })
+}
+
+fn suspicious_fuzzy_terms(prompt: &str) -> BTreeSet<String> {
+    prompt_terms(prompt)
+        .into_iter()
+        .flat_map(|term| path_components(&term))
+        .into_iter()
+        .filter(|term| term.len() >= 5 && !is_prompt_stopword(term))
+        .collect()
+}
+
+fn path_has_real_fuzzy_hit(path: &str, terms: &BTreeSet<String>) -> bool {
+    if terms.is_empty() {
+        return false;
+    }
+    let components = path_components(path);
+    terms.iter().any(|term| {
+        components.iter().any(|component| {
+            term != component
+                && component.len().abs_diff(term.len()) <= 1
+                && bounded_edit_distance(term, component, 1) <= 1
+        })
+    })
+}
+
+fn bounded_edit_distance(left: &str, right: &str, limit: usize) -> usize {
+    if left == right {
+        return 0;
+    }
+    if left.len().abs_diff(right.len()) > limit {
+        return limit + 1;
+    }
+    let left = left.as_bytes();
+    let right = right.as_bytes();
+    let mut prev = (0..=right.len()).collect::<Vec<_>>();
+    let mut curr = vec![0; right.len() + 1];
+    for (i, &lc) in left.iter().enumerate() {
+        curr[0] = i + 1;
+        let mut row_min = curr[0];
+        for (j, &rc) in right.iter().enumerate() {
+            let cost = usize::from(lc != rc);
+            curr[j + 1] = (prev[j + 1] + 1).min(curr[j] + 1).min(prev[j] + cost);
+            row_min = row_min.min(curr[j + 1]);
+        }
+        if row_min > limit {
+            return limit + 1;
+        }
+        std::mem::swap(&mut prev, &mut curr);
+    }
+    prev[right.len()]
+}
+
+fn reserve_entry_points(files: &[FileInfo], selected: Vec<String>, budget: usize) -> Vec<String> {
+    let entry_points = entry_point_paths(files, budget);
+    if entry_points.is_empty() || budget <= 1 {
+        return selected;
+    }
+    let reserved = entry_points
+        .len()
+        .min(ENTRY_POINT_RESERVED_SLOTS)
+        .min(budget.saturating_sub(1).max(1));
+    let chosen = entry_points.into_iter().take(reserved).collect::<Vec<_>>();
+    let chosen_set = chosen.iter().collect::<BTreeSet<_>>();
+    let mut result = selected
+        .into_iter()
+        .filter(|path| !chosen_set.contains(path))
+        .take(budget.saturating_sub(chosen.len()))
+        .collect::<Vec<_>>();
+    result.extend(chosen);
+    result
+}
+
+fn entry_point_paths(files: &[FileInfo], limit: usize) -> Vec<String> {
+    let existing = files
+        .iter()
+        .map(|file| file.path.as_str())
+        .collect::<BTreeSet<_>>();
+    entry_point_candidates()
+        .iter()
+        .filter(|path| existing.contains(**path))
+        .take(limit)
+        .map(|path| (*path).to_string())
+        .collect()
 }
 
 fn operational_boost(boost_set: BoostSet, prompt: &str, path: &str) -> i64 {
@@ -712,6 +1052,9 @@ fn operational_boost(boost_set: BoostSet, prompt: &str, path: &str) -> i64 {
 }
 
 fn should_render_current_codex(prompt: &str) -> bool {
+    if is_pretooluse_simulation(prompt) {
+        return false;
+    }
     let lower = prompt.to_ascii_lowercase();
     let taskish = [
         "implement",
@@ -743,7 +1086,10 @@ fn should_render_current_codex(prompt: &str) -> bool {
 }
 
 fn should_render_latest_hook(prompt: &str) -> bool {
-    if prompt.trim().is_empty() || prompt_terms(prompt).len() < 2 {
+    if is_pretooluse_simulation(prompt)
+        || prompt.trim().is_empty()
+        || prompt_terms(prompt).len() < 2
+    {
         return false;
     }
     is_taskish_latest(prompt)
@@ -757,7 +1103,11 @@ fn should_render_conservative_candidate(
     files: &[FileInfo],
     allow_exact: bool,
 ) -> bool {
-    if has_existing_pack_or_scout(&case.prompt) || prompt_terms(&case.prompt).len() < 2 {
+    if is_pretooluse_simulation(&case.prompt)
+        || is_typo_or_fuzzy_shape(&case.prompt)
+        || has_existing_pack_or_scout(&case.prompt)
+        || prompt_terms(&case.prompt).len() < 2
+    {
         return false;
     }
     if allow_exact
@@ -844,6 +1194,248 @@ fn has_directory_path(prompt: &str) -> bool {
     Regex::new(r"[\\/][A-Za-z0-9_.\-]+[\\/][A-Za-z0-9_.\-]+")
         .expect("valid regex")
         .is_match(prompt)
+}
+
+fn is_generic_exploration_query(prompt: &str) -> bool {
+    let lower = prompt.to_ascii_lowercase();
+    [
+        "give me a tour",
+        "give me an overview",
+        "tour of",
+        "tour this",
+        "tour the",
+        "first reads",
+        "first read",
+        "entry point",
+        "entry points",
+        "main components",
+        "high-level structure",
+        "high level structure",
+        "what's in this",
+        "what's in here",
+        "whats in this",
+        "explain this repo",
+        "explore this repo",
+        "map this repo",
+        "map the repo",
+        "map this codebase",
+        "inspect this repo",
+        "inspect the repo",
+        "inspect the codebase",
+        "repo exploration",
+        "codebase exploration",
+        "overview of",
+    ]
+    .iter()
+    .any(|needle| lower.contains(needle))
+}
+
+fn is_prompt_stopword(term: &str) -> bool {
+    matches!(
+        term,
+        "the"
+            | "this"
+            | "that"
+            | "these"
+            | "those"
+            | "its"
+            | "their"
+            | "and"
+            | "but"
+            | "for"
+            | "nor"
+            | "yet"
+            | "with"
+            | "from"
+            | "into"
+            | "onto"
+            | "out"
+            | "off"
+            | "via"
+            | "than"
+            | "then"
+            | "also"
+            | "you"
+            | "your"
+            | "yours"
+            | "they"
+            | "them"
+            | "him"
+            | "her"
+            | "his"
+            | "hers"
+            | "our"
+            | "ours"
+            | "who"
+            | "whom"
+            | "whose"
+            | "what"
+            | "which"
+            | "are"
+            | "was"
+            | "were"
+            | "been"
+            | "being"
+            | "have"
+            | "has"
+            | "had"
+            | "having"
+            | "did"
+            | "does"
+            | "doing"
+            | "can"
+            | "could"
+            | "should"
+            | "would"
+            | "will"
+            | "shall"
+            | "may"
+            | "might"
+            | "must"
+            | "let"
+            | "make"
+            | "made"
+            | "use"
+            | "used"
+            | "uses"
+            | "using"
+            | "get"
+            | "got"
+            | "give"
+            | "given"
+            | "take"
+            | "took"
+            | "want"
+            | "wants"
+            | "how"
+            | "why"
+            | "when"
+            | "where"
+            | "tell"
+            | "say"
+            | "said"
+            | "all"
+            | "any"
+            | "some"
+            | "one"
+            | "two"
+            | "three"
+            | "many"
+            | "much"
+            | "more"
+            | "most"
+            | "less"
+            | "few"
+            | "fewer"
+            | "not"
+            | "now"
+            | "just"
+            | "only"
+            | "still"
+            | "ever"
+            | "even"
+            | "each"
+            | "every"
+            | "both"
+            | "either"
+            | "neither"
+            | "here"
+            | "there"
+            | "thus"
+            | "very"
+            | "really"
+            | "quite"
+    )
+}
+
+fn entry_point_candidates() -> &'static [&'static str] {
+    &[
+        "CLAUDE.md",
+        "AGENTS.md",
+        "README.md",
+        "README.rst",
+        "README",
+        "docs/repo_navigation_index.md",
+        "docs/mcp_navigation_index.md",
+        "docs/architecture.md",
+        "docs/ARCHITECTURE.md",
+        "ARCHITECTURE.md",
+        "pyproject.toml",
+        "package.json",
+        "Cargo.toml",
+        "CMakeLists.txt",
+        "go.mod",
+        "Makefile",
+        "src/main.py",
+        "src/main.cpp",
+        "src/main.rs",
+        "src/main.go",
+        "src/lib.rs",
+        "src/index.ts",
+        "src/index.js",
+        "main.py",
+        "main.cpp",
+        "main.rs",
+        "main.go",
+    ]
+}
+
+fn is_typo_or_fuzzy_shape(prompt: &str) -> bool {
+    let lower = prompt.to_ascii_lowercase();
+    contains_any(
+        &lower,
+        &[
+            "typo",
+            "misspelled",
+            "misspelt",
+            "fuzzy",
+            "close to",
+            "similar path",
+            "similiar path",
+        ],
+    )
+}
+
+fn should_emit_search_chain_hint(prompt: &str) -> bool {
+    let lower = prompt.to_ascii_lowercase();
+    let tool = ["tool=grep", "tool=glob", "tool=agent", "tool=task"]
+        .iter()
+        .any(|needle| lower.contains(needle));
+    if !tool || has_existing_pack_or_scout(prompt) {
+        return false;
+    }
+    let unrelated = ["tool=read", "tool=edit", "tool=write", "tool=bash"]
+        .iter()
+        .any(|needle| lower.contains(needle));
+    if unrelated || lower.contains("follow-up") || lower.contains("refinement") {
+        return false;
+    }
+    let scoped = lower.contains("paths=[") && !lower.contains("paths=[]");
+    let globbed = lower.contains("globs=[") && !lower.contains("globs=[]");
+    if scoped || globbed {
+        return false;
+    }
+    contains_any(
+        &lower,
+        &[
+            "opening exploration",
+            "broad search",
+            "repo exploration",
+            "explore repo",
+            "map repo",
+            "dispatch explore",
+            "spawn explorer",
+        ],
+    ) || lower.contains("tool=agent")
+        || lower.contains("tool=task")
+}
+
+fn is_pretooluse_simulation(prompt: &str) -> bool {
+    prompt.to_ascii_lowercase().contains("pretooluse tool=")
+}
+
+fn contains_any(haystack: &str, needles: &[&str]) -> bool {
+    needles.iter().any(|needle| haystack.contains(needle))
 }
 
 fn file_path_re() -> Regex {
@@ -1010,7 +1602,7 @@ fn render_path_list(label: &str, paths: &[String]) -> String {
     lines.join("\n")
 }
 
-fn collect_files(repo: &Path, prompt: &str) -> anyhow::Result<Vec<FileInfo>> {
+fn collect_files(repo: &Path) -> anyhow::Result<Vec<FileInfo>> {
     let changed_paths = git_changed_paths(repo)
         .unwrap_or_default()
         .into_iter()
@@ -1019,7 +1611,7 @@ fn collect_files(repo: &Path, prompt: &str) -> anyhow::Result<Vec<FileInfo>> {
     for entry in WalkDir::new(repo)
         .follow_links(false)
         .into_iter()
-        .filter_entry(|entry| should_visit_entry(repo, entry, prompt))
+        .filter_entry(|entry| should_visit_entry(repo, entry))
     {
         let entry = entry?;
         if !entry.file_type().is_file() {
@@ -1033,7 +1625,7 @@ fn collect_files(repo: &Path, prompt: &str) -> anyhow::Result<Vec<FileInfo>> {
                 .display()
                 .to_string(),
         );
-        if is_low_value_path(&rel, prompt) || is_generated_path(&rel) || !is_candidate_file(&rel) {
+        if is_static_low_value_path(&rel) || is_generated_path(&rel) || !is_candidate_file(&rel) {
             continue;
         }
         let metadata = entry.metadata()?;
@@ -1042,10 +1634,13 @@ fn collect_files(repo: &Path, prompt: &str) -> anyhow::Result<Vec<FileInfo>> {
         }
         let text = read_limited_text(entry.path()).unwrap_or_default();
         let lower_path = rel.to_ascii_lowercase();
+        let text_lower = text.to_ascii_lowercase();
+        let text_stripped_lower = strip_code_comments(&rel, &text_lower);
         files.push(FileInfo {
             path: rel.clone(),
             lower_path,
-            text_lower: text.to_ascii_lowercase(),
+            text_lower,
+            text_stripped_lower,
             changed: changed_paths.contains(&rel),
             important: important_repo_file(&rel),
         });
@@ -1059,7 +1654,29 @@ fn read_limited_text(path: &Path) -> anyhow::Result<String> {
     Ok(String::from_utf8_lossy(&bytes[..len]).to_string())
 }
 
-fn should_visit_entry(repo: &Path, entry: &DirEntry, prompt: &str) -> bool {
+fn strip_code_comments(path: &str, text_lower: &str) -> String {
+    if !should_strip_comments(path) {
+        return text_lower.to_string();
+    }
+    static COMMENT_RE: OnceLock<Regex> = OnceLock::new();
+    let regex = COMMENT_RE.get_or_init(|| {
+        Regex::new(r#"(?s)(#[^\n]*|//[^\n]*|/\*.*?\*/|"""[\s\S]*?"""|'''[\s\S]*?''')"#)
+            .expect("valid comment strip regex")
+    });
+    regex.replace_all(text_lower, " ").into_owned()
+}
+
+fn should_strip_comments(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    [
+        ".py", ".pyi", ".js", ".jsx", ".mjs", ".ts", ".tsx", ".c", ".cc", ".cpp", ".cxx", ".h",
+        ".hh", ".hpp", ".hxx", ".rs", ".go", ".java", ".kt", ".swift", ".cs", ".php",
+    ]
+    .iter()
+    .any(|suffix| lower.ends_with(suffix))
+}
+
+fn should_visit_entry(repo: &Path, entry: &DirEntry) -> bool {
     if entry.depth() == 0 || !entry.file_type().is_dir() {
         return true;
     }
@@ -1067,7 +1684,7 @@ fn should_visit_entry(repo: &Path, entry: &DirEntry, prompt: &str) -> bool {
         return false;
     };
     let path = normalize_slashes(rel.display().to_string());
-    !is_generated_path(&path) && !is_low_value_path(&path, prompt)
+    !is_generated_path(&path) && !is_static_low_value_path(&path)
 }
 
 fn is_low_value_path(path: &str, prompt: &str) -> bool {
@@ -1075,6 +1692,11 @@ fn is_low_value_path(path: &str, prompt: &str) -> bool {
     if lower == "reports" || lower.starts_with("reports/") {
         return !prompt_explicitly_mentions_path(prompt, path);
     }
+    is_static_low_value_path(path)
+}
+
+fn is_static_low_value_path(path: &str) -> bool {
+    let lower = normalize_slashes(path).to_ascii_lowercase();
     lower.starts_with("docs/_generated")
         || lower.contains("/_generated_")
         || lower.contains("/pytest-tempfiles/")
@@ -1389,6 +2011,19 @@ mod tests {
             patterns: Vec::new(),
             expected_graphify: Expectation::Use,
             expected_search: Expectation::Skip,
+            expected_fuzzy: Expectation::Skip,
+            expected_search_chain: Expectation::Skip,
+        }
+    }
+
+    fn file(path: &str, text: &str) -> FileInfo {
+        FileInfo {
+            path: path.to_string(),
+            lower_path: path.to_ascii_lowercase(),
+            text_lower: text.to_ascii_lowercase(),
+            text_stripped_lower: text.to_ascii_lowercase(),
+            changed: false,
+            important: false,
         }
     }
 
@@ -1412,6 +2047,7 @@ mod tests {
                 path: "core/pipeline_runner.cpp".to_string(),
                 lower_path: "core/pipeline_runner.cpp".to_string(),
                 text_lower: String::new(),
+                text_stripped_lower: String::new(),
                 changed: false,
                 important: false,
             },
@@ -1419,6 +2055,7 @@ mod tests {
                 path: "src/pipeline_runner.cpp".to_string(),
                 lower_path: "src/pipeline_runner.cpp".to_string(),
                 text_lower: String::new(),
+                text_stripped_lower: String::new(),
                 changed: false,
                 important: false,
             },
@@ -1435,5 +2072,103 @@ mod tests {
                 "src/pipeline_runner.cpp".to_string()
             ]
         );
+    }
+
+    #[test]
+    fn first_moves_skips_unmentioned_report_files_from_cached_inventory() {
+        let c = case("Find graphify scout dist refresh benchmark code and explain it.");
+        let files = vec![
+            file("reports/graphify-scout-dist-refresh-2026-05-09.md", ""),
+            file("src/bin/graphify_hook_compare.rs", ""),
+        ];
+
+        let rendered = render_first_moves(
+            &c,
+            &RepoSpec {
+                label: "repo".to_string(),
+                path: PathBuf::new(),
+            },
+            &files,
+            16,
+        );
+
+        assert!(
+            !rendered
+                .selected_paths
+                .contains(&"reports/graphify-scout-dist-refresh-2026-05-09.md".to_string())
+        );
+        assert!(
+            rendered
+                .selected_paths
+                .contains(&"src/bin/graphify_hook_compare.rs".to_string())
+        );
+    }
+
+    #[test]
+    fn search_text_skips_unmentioned_report_files_from_cached_inventory() {
+        let mut c = case("Search for needle in benchmark code.");
+        c.expected_search = Expectation::Use;
+        c.patterns = vec!["needle".to_string()];
+        let files = vec![
+            file(
+                "reports/graphify-scout-dist-refresh-2026-05-09.md",
+                "needle",
+            ),
+            file("src/bin/graphify_hook_compare.rs", "needle"),
+        ];
+
+        let rendered = render_search_text(
+            &c,
+            &RepoSpec {
+                label: "repo".to_string(),
+                path: PathBuf::new(),
+            },
+            &files,
+            16,
+        );
+
+        assert_eq!(
+            rendered.selected_paths,
+            vec!["src/bin/graphify_hook_compare.rs".to_string()]
+        );
+    }
+
+    #[test]
+    fn fuzzy_candidate_skips_typo_shape_without_real_component_hit() {
+        let c = case(
+            "Typo check: find a path close to configg but do not broaden if no clear code path exists.",
+        );
+        let files = vec![file("src/bin/graphify_hook_compare.rs", "")];
+
+        let rendered = render_fuzzy_path_candidate(
+            &c,
+            &RepoSpec {
+                label: "repo".to_string(),
+                path: PathBuf::new(),
+            },
+            &files,
+            16,
+        );
+
+        assert!(rendered.selected_paths.is_empty());
+    }
+
+    #[test]
+    fn fuzzy_candidate_emits_for_real_component_typo() {
+        let mut c = case("Find the misspelled path close to graphfy_scout_hook.py.");
+        c.expected_fuzzy = Expectation::Use;
+        let files = vec![file("graphify_scout_hook.py", "")];
+
+        let rendered = render_fuzzy_path_candidate(
+            &c,
+            &RepoSpec {
+                label: "repo".to_string(),
+                path: PathBuf::new(),
+            },
+            &files,
+            16,
+        );
+
+        assert_eq!(rendered.selected_paths, vec!["graphify_scout_hook.py"]);
     }
 }

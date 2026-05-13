@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "name": "feature_implementation_demo_first",
+      "prompt": "Implement a new Codex feature for project/problem memory and prompt context injection.",
+      "signals": ["tool_runtime", "expensive_verification"],
+      "expected": {
+        "prototype_first_policy": true,
+        "scope": "feature_or_runtime",
+        "actions": ["prototype_first_policy", "project_problem_memory"]
+      }
+    },
+    {
+      "name": "context_reducer_demo_first",
+      "prompt": "Improve context reducer prompt narrowing and first_moves injection for Codex.",
+      "signals": ["context_reducer"],
+      "expected": {
+        "prototype_first_policy": true,
+        "scope": "feature_or_runtime",
+        "actions": ["prototype_first_policy", "project_problem_memory"]
+      }
+    },
+    {
+      "name": "live_gui_dab_demo_first",
+      "prompt": "Fix live GUI DAB window inspection for a Windows app and verify screenshots.",
+      "signals": ["gui_live"],
+      "expected": {
+        "prototype_first_policy": true,
+        "scope": "live_runtime",
+        "actions": ["prototype_first_policy", "live_gui_inspection", "project_problem_memory"]
+      }
+    },
+    {
+      "name": "concrete_build_failure_stays_focused",
+      "prompt": "Fix failing test cargo test -p codex-core --release first_moves_context_for_fresh_turn.",
+      "signals": [],
+      "expected": {
+        "prototype_first_policy": false,
+        "scope": "narrow_failure",
+        "actions": ["focused_failure_context"]
+      }
+    },
+    {
+      "name": "session_discovery_uses_index",
+      "prompt": "Find recent Codex sessions and logs without broad JSONL scans.",
+      "signals": [],
+      "expected": {
+        "prototype_first_policy": false,
+        "scope": "indexed_session_discovery",
+        "actions": ["session_index_lookup"]
+      }
+    },
+    {
+      "name": "agent_orchestration_uses_graph",
+      "prompt": "Improve multi-agent worker reuse before spawning new helper agents.",
+      "signals": ["tool_runtime"],
+      "expected": {
+        "prototype_first_policy": true,
+        "scope": "orchestration",
+        "actions": ["prototype_first_policy", "agent_graph_scout", "project_problem_memory"]
+      }
+    },
+    {
+      "name": "short_continuation_no_extra_context",
+      "prompt": "go on",
+      "signals": [],
+      "expected": {
+        "prototype_first_policy": false,
+        "scope": "narrow_continuation",
+        "actions": ["no_extra_context"]
+      }
+    },
+    {
+      "name": "exact_one_file_fix_no_broad_context",
+      "prompt": "Fix only src/lib.rs exact typo.",
+      "signals": [],
+      "expected": {
+        "prototype_first_policy": false,
+        "scope": "narrow_exact_fix",
+        "actions": ["exact_path_focus", "no_extra_context"]
+      }
+    },
+    {
+      "name": "cross_repo_transfer_uses_memory",
+      "prompt": "Study the Cognos feature and transfer the useful approach into Codex.",
+      "signals": [],
+      "expected": {
+        "prototype_first_policy": true,
+        "scope": "broad_research",
+        "actions": ["prototype_first_policy", "project_problem_memory"]
+      }
+    }
+  ]
+}
