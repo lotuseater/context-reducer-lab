@@ -19,6 +19,9 @@ use serde_json::Map;
 use serde_json::Value;
 use serde_json::json;
 
+use context_reducer_lab::dab_semantic;
+use context_reducer_lab::dab_semantic::Point;
+
 const BRIDGE_SCRIPT: &str = include_str!("../dab_bridge_windows.ps1");
 
 #[derive(Debug, Clone, Copy)]
@@ -98,6 +101,24 @@ struct Args {
     #[arg(long)]
     text: Option<String>,
 
+    #[arg(long)]
+    label: Option<String>,
+
+    #[arg(long, default_value = "all")]
+    kind: String,
+
+    #[arg(long)]
+    roi: Option<String>,
+
+    #[arg(long)]
+    source_path: Option<String>,
+
+    #[arg(long)]
+    value: Option<String>,
+
+    #[arg(long, default_value_t = 0)]
+    occurrence: usize,
+
     #[arg(long, default_value_t = 20)]
     timeout_seconds: u64,
 
@@ -127,11 +148,7 @@ fn main() -> Result<()> {
         run_suite(suite, &args)?
     } else {
         let input = build_input(&args);
-        let value = run_bridge_value(
-            &args.tool,
-            &input,
-            Duration::from_secs(args.timeout_seconds),
-        )?;
+        let value = run_tool_value(&args.tool, &input, &args)?;
         validate_canary(&args.tool, &value, args.expect_ok)?;
         value
     };
@@ -154,6 +171,18 @@ fn build_input(args: &Args) -> Value {
     insert_string(&mut map, "destination", &args.destination);
     insert_string(&mut map, "tab_title", &args.tab_title);
     insert_string(&mut map, "text", &args.text);
+    insert_string(&mut map, "label", &args.label);
+    insert_string(&mut map, "source_path", &args.source_path);
+    insert_string(&mut map, "value", &args.value);
+    if !args.kind.trim().is_empty() {
+        map.insert("kind".to_string(), json!(args.kind));
+    }
+    if let Some(roi) = args.roi.as_ref().filter(|value| !value.trim().is_empty()) {
+        map.insert("roi".to_string(), json!(roi));
+    }
+    if args.occurrence > 0 {
+        map.insert("occurrence".to_string(), json!(args.occurrence));
+    }
     if args.limit > 0 {
         map.insert("limit".to_string(), json!(args.limit));
     }
@@ -202,17 +231,21 @@ fn insert_string(map: &mut Map<String, Value>, key: &str, value: &Option<String>
 fn run_suite(suite: &str, args: &Args) -> Result<Value> {
     match suite {
         "smoke" => run_smoke_suite(args),
+        "semantic-controls" | "semantic_controls" => run_semantic_controls_suite(args),
         "apps" => run_apps_suite(args),
         "all" => {
             let smoke = run_smoke_suite(args)?;
+            let semantic = run_semantic_controls_suite(args)?;
             let apps = run_apps_suite(args)?;
             Ok(json!({
-                "ok": suite_ok(&[smoke.clone(), apps.clone()]),
+                "ok": suite_ok(&[smoke.clone(), semantic.clone(), apps.clone()]),
                 "suite": "all",
-                "suites": [smoke, apps],
+                "suites": [smoke, semantic, apps],
             }))
         }
-        other => bail!("unsupported suite `{other}`; expected smoke, apps, or all"),
+        other => {
+            bail!("unsupported suite `{other}`; expected smoke, semantic-controls, apps, or all")
+        }
     }
 }
 
@@ -359,6 +392,98 @@ fn run_smoke_suite(args: &Args) -> Result<Value> {
     Ok(json!({
         "ok": results.iter().all(case_passed),
         "suite": "smoke",
+        "target": title,
+        "results": results,
+    }))
+}
+
+fn run_semantic_controls_suite(args: &Args) -> Result<Value> {
+    let title = format!("Codex DAB Semantic {}", unique_id());
+    let mut child = start_controlled_window(&title)?;
+    let result = run_semantic_controls_suite_inner(args, &title);
+    if !args.keep_apps {
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+    result
+}
+
+fn run_semantic_controls_suite_inner(args: &Args, title: &str) -> Result<Value> {
+    let mut results = Vec::new();
+    let wait = wait_for_window(&title, Duration::from_secs(args.timeout_seconds))?;
+    results.push(pass_result(
+        "semantic_window_started",
+        "dab_find_window",
+        wait.clone(),
+    ));
+    let hwnd = wait
+        .get("hwnd")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+
+    let map_input = json!({ "hwnd": hwnd, "kind": "all", "max_elements": 120 });
+    match run_tool_value("dab_element_map", &map_input, args) {
+        Ok(value) => {
+            let mut missing = Vec::new();
+            for (kind, label) in [
+                ("checkbox", "Enable logs"),
+                ("input", "Name"),
+                ("dropdown", "Mode"),
+                ("button", "Apply"),
+            ] {
+                if !semantic_output_has_control(&value, kind, label) {
+                    missing.push(format!("{kind}:{label}"));
+                }
+            }
+            if missing.is_empty() {
+                results.push(pass_result(
+                    "semantic_element_map",
+                    "dab_element_map",
+                    value,
+                ));
+            } else {
+                results.push(json!({
+                    "case": "semantic_element_map",
+                    "tool": "dab_element_map",
+                    "status": "failed",
+                    "error": format!("missing semantic controls: {}", missing.join(", ")),
+                    "output": compact_value(value),
+                }));
+            }
+        }
+        Err(error) => results.push(failed_result(
+            "semantic_element_map",
+            "dab_element_map",
+            &error.to_string(),
+        )),
+    }
+
+    results.push(run_case(
+        "semantic_smart_click_checkbox",
+        "dab_smart_click",
+        json!({ "hwnd": hwnd, "text": "Enable logs" }),
+        true,
+        args,
+    ));
+    results.push(run_case(
+        "semantic_select_dropdown_value",
+        "dab_select_dropdown",
+        json!({ "hwnd": hwnd, "label": "Mode", "value": "Manual" }),
+        true,
+        args,
+    ));
+    results.push(run_case(
+        "semantic_select_dropdown_index",
+        "dab_select_dropdown",
+        json!({ "hwnd": hwnd, "label": "Mode", "index": 2 }),
+        true,
+        args,
+    ));
+
+    Ok(json!({
+        "ok": results.iter().all(case_passed),
+        "suite": "semantic-controls",
         "target": title,
         "results": results,
     }))
@@ -954,25 +1079,61 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 $form = New-Object System.Windows.Forms.Form
 $form.Text = '{escaped_title}'
-$form.Width = 640
-$form.Height = 360
+$form.Width = 700
+$form.Height = 430
 $label = New-Object System.Windows.Forms.Label
 $label.Text = 'Codex DAB controlled smoke window'
 $label.AutoSize = $true
 $label.Location = New-Object System.Drawing.Point(20, 20)
+$checkbox = New-Object System.Windows.Forms.CheckBox
+$checkbox.Text = 'Enable logs'
+$checkbox.Name = 'EnableLogs'
+$checkbox.AccessibleName = 'Enable logs'
+$checkbox.AutoSize = $true
+$checkbox.Location = New-Object System.Drawing.Point(20, 58)
+$nameLabel = New-Object System.Windows.Forms.Label
+$nameLabel.Text = 'Name'
+$nameLabel.AutoSize = $true
+$nameLabel.Location = New-Object System.Drawing.Point(20, 101)
 $text = New-Object System.Windows.Forms.TextBox
 $text.Name = 'SmokeInput'
+$text.AccessibleName = 'Name'
 $text.Text = 'ready'
 $text.Width = 360
-$text.Location = New-Object System.Drawing.Point(20, 60)
+$text.Location = New-Object System.Drawing.Point(100, 96)
+$modeLabel = New-Object System.Windows.Forms.Label
+$modeLabel.Text = 'Mode'
+$modeLabel.AutoSize = $true
+$modeLabel.Location = New-Object System.Drawing.Point(20, 147)
+$combo = New-Object System.Windows.Forms.ComboBox
+$combo.Name = 'SemanticMode'
+$combo.AccessibleName = 'Mode'
+$combo.Width = 220
+$combo.Location = New-Object System.Drawing.Point(100, 142)
+[void]$combo.Items.Add('Automatic')
+[void]$combo.Items.Add('Manual')
+[void]$combo.Items.Add('Safe')
+$combo.Text = 'Automatic'
 $button = New-Object System.Windows.Forms.Button
-$button.Text = 'OK'
-$button.Name = 'SmokeOk'
+$button.Text = 'Apply'
+$button.Name = 'ApplyButton'
+$button.AccessibleName = 'Apply'
 $button.Width = 100
-$button.Location = New-Object System.Drawing.Point(20, 105)
+$button.Location = New-Object System.Drawing.Point(100, 190)
+$okButton = New-Object System.Windows.Forms.Button
+$okButton.Text = 'OK'
+$okButton.Name = 'SmokeOk'
+$okButton.AccessibleName = 'OK'
+$okButton.Width = 100
+$okButton.Location = New-Object System.Drawing.Point(215, 190)
 $form.Controls.Add($label)
+$form.Controls.Add($checkbox)
+$form.Controls.Add($nameLabel)
 $form.Controls.Add($text)
+$form.Controls.Add($modeLabel)
+$form.Controls.Add($combo)
 $form.Controls.Add($button)
+$form.Controls.Add($okButton)
 [System.Windows.Forms.Application]::Run($form)
 "#
     );
@@ -993,7 +1154,7 @@ $form.Controls.Add($button)
 }
 
 fn run_case(case_name: &str, tool_name: &str, input: Value, expect_ok: bool, args: &Args) -> Value {
-    match run_bridge_value(tool_name, &input, Duration::from_secs(args.timeout_seconds)) {
+    match run_tool_value(tool_name, &input, args) {
         Ok(value) => match validate_canary(tool_name, &value, expect_ok) {
             Ok(()) => json!({
                 "case": case_name,
@@ -1016,6 +1177,442 @@ fn run_case(case_name: &str, tool_name: &str, input: Value, expect_ok: bool, arg
             "error": error.to_string(),
         }),
     }
+}
+
+fn run_tool_value(tool_name: &str, input: &Value, args: &Args) -> Result<Value> {
+    if is_semantic_tool(tool_name) {
+        run_semantic_tool(tool_name, input, args)
+    } else {
+        run_bridge_value(tool_name, input, Duration::from_secs(args.timeout_seconds))
+    }
+}
+
+fn is_semantic_tool(tool_name: &str) -> bool {
+    matches!(
+        tool_name,
+        "dab_locate_visual" | "dab_element_map" | "dab_smart_click" | "dab_select_dropdown"
+    )
+}
+
+fn run_semantic_tool(tool_name: &str, input: &Value, args: &Args) -> Result<Value> {
+    match tool_name {
+        "dab_locate_visual" => run_semantic_locate_visual(input, args),
+        "dab_element_map" => run_semantic_element_map(input, args),
+        "dab_smart_click" => run_semantic_smart_click(input, args),
+        "dab_select_dropdown" => run_semantic_select_dropdown(input, args),
+        other => bail!("unsupported semantic DAB tool {other}"),
+    }
+}
+
+struct SemanticSource {
+    image: image::DynamicImage,
+    window: Option<Value>,
+    source: Value,
+    screen_offset: Option<Point>,
+    screenshot_ms: Option<f64>,
+    uia_elements: Vec<Value>,
+    uia_ms: Option<f64>,
+}
+
+fn run_semantic_locate_visual(input: &Value, args: &Args) -> Result<Value> {
+    let total_started = Instant::now();
+    let source = load_semantic_source(input, args, false)?;
+    let kind = input
+        .get("kind")
+        .and_then(Value::as_str)
+        .unwrap_or(args.kind.as_str());
+    let max_count = semantic_max_candidates(input, args);
+    let roi = dab_semantic::parse_roi(
+        input
+            .get("roi")
+            .and_then(Value::as_str)
+            .or(args.roi.as_deref()),
+    );
+    let mut map = dab_semantic::locate_visual_controls(
+        &source.image,
+        kind,
+        max_count,
+        roi,
+        source.screen_offset,
+    );
+    let mut timing = map.timing_ms.clone();
+    if let Some(ms) = source.screenshot_ms {
+        timing.insert("screenshot".to_string(), ms);
+    }
+    timing.insert("total".to_string(), elapsed_ms(total_started));
+    map.timing_ms = timing;
+    let controls = serde_json::to_value(&map.controls)?;
+    Ok(json!({
+        "ok": true,
+        "kind": dab_semantic::normalize_kind(kind),
+        "source": source.source,
+        "window": source.window,
+        "coordinate_space": if source.screen_offset.is_some() { "window" } else { "image" },
+        "size": { "width": source.image.width(), "height": source.image.height() },
+        "timing_ms": map.timing_ms,
+        "candidate_count": map.controls.len(),
+        "candidates": controls,
+    }))
+}
+
+fn run_semantic_element_map(input: &Value, args: &Args) -> Result<Value> {
+    let total_started = Instant::now();
+    let source = load_semantic_source(input, args, true)?;
+    let kind = input
+        .get("kind")
+        .and_then(Value::as_str)
+        .unwrap_or(args.kind.as_str());
+    let max_count = semantic_max_candidates(input, args);
+    let roi = dab_semantic::parse_roi(
+        input
+            .get("roi")
+            .and_then(Value::as_str)
+            .or(args.roi.as_deref()),
+    );
+    let text_elements =
+        dab_semantic::text_elements_from_uia(&source.uia_elements, source.screen_offset);
+    let uia_controls = dab_semantic::controls_from_uia(&source.uia_elements, source.screen_offset);
+    let mut map = dab_semantic::build_semantic_map(
+        &source.image,
+        kind,
+        max_count,
+        roi,
+        text_elements,
+        uia_controls,
+        source.screen_offset,
+    );
+    let mut timing = map.timing_ms.clone();
+    if let Some(ms) = source.screenshot_ms {
+        timing.insert("screenshot".to_string(), ms);
+    }
+    if let Some(ms) = source.uia_ms {
+        timing.insert("uia".to_string(), ms);
+    }
+    timing.insert("total".to_string(), elapsed_ms(total_started));
+    map.timing_ms = timing;
+    let controls = serde_json::to_value(&map.controls)?;
+    Ok(json!({
+        "ok": true,
+        "kind": dab_semantic::normalize_kind(kind),
+        "source": source.source,
+        "window": source.window,
+        "coordinate_space": if source.screen_offset.is_some() { "window" } else { "image" },
+        "size": { "width": source.image.width(), "height": source.image.height() },
+        "timing_ms": map.timing_ms,
+        "text_element_count": map.text_elements.len(),
+        "control_count": map.controls.len(),
+        "controls": controls.clone(),
+        "elements": controls,
+    }))
+}
+
+fn run_semantic_smart_click(input: &Value, args: &Args) -> Result<Value> {
+    let text = input
+        .get("text")
+        .and_then(Value::as_str)
+        .or_else(|| input.get("label").and_then(Value::as_str))
+        .unwrap_or_default();
+    let mut map_input = input.as_object().cloned().unwrap_or_default();
+    map_input
+        .entry("max_elements".to_string())
+        .or_insert_with(|| json!(120));
+    let map = run_semantic_element_map(&Value::Object(map_input), args)?;
+    validate_canary("dab_element_map", &map, true)?;
+    let controls = map
+        .get("controls")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let semantic_controls = serde_json::from_value::<Vec<dab_semantic::SemanticControl>>(
+        Value::Array(controls.clone()),
+    )?;
+    let occurrence = input
+        .get("occurrence")
+        .and_then(Value::as_u64)
+        .unwrap_or(args.occurrence as u64) as usize;
+    let Some(control) = dab_semantic::find_control(&semantic_controls, text, occurrence, None)
+    else {
+        return Ok(json!({
+            "ok": false,
+            "error": "no semantic control matched",
+            "available_controls": controls.into_iter().take(30).collect::<Vec<_>>(),
+        }));
+    };
+    let (hwnd, click) = semantic_click_target(input, &map, control)?;
+    let click_value = run_bridge_value(
+        "dab_click",
+        &json!({ "hwnd": hwnd, "x": click.x, "y": click.y }),
+        Duration::from_secs(args.timeout_seconds),
+    )?;
+    validate_canary("dab_click", &click_value, true)?;
+    Ok(json!({
+        "ok": true,
+        "window": map.get("window").cloned().unwrap_or(Value::Null),
+        "matched": control,
+        "clicked": { "x": click.x, "y": click.y, "mode": "semantic" },
+        "click_result": compact_value(click_value),
+    }))
+}
+
+fn run_semantic_select_dropdown(input: &Value, args: &Args) -> Result<Value> {
+    let value = input
+        .get("value")
+        .and_then(Value::as_str)
+        .filter(|value| !value.trim().is_empty());
+    let index = input.get("index").and_then(Value::as_i64);
+    if value.is_some() == index.is_some() {
+        return Ok(json!({
+            "ok": false,
+            "error": "provide exactly one of value or index for dab_select_dropdown",
+        }));
+    }
+    if let Some(index) = index
+        && index < 0
+    {
+        return Ok(json!({
+            "ok": false,
+            "error": "index must be >= 0 for dab_select_dropdown",
+        }));
+    }
+
+    let label = input
+        .get("label")
+        .and_then(Value::as_str)
+        .or_else(|| input.get("text").and_then(Value::as_str))
+        .unwrap_or_default();
+    let mut map_input = input.as_object().cloned().unwrap_or_default();
+    map_input.insert("kind".to_string(), json!("dropdown"));
+    map_input
+        .entry("max_elements".to_string())
+        .or_insert_with(|| json!(120));
+    let map = run_semantic_element_map(&Value::Object(map_input), args)?;
+    validate_canary("dab_element_map", &map, true)?;
+    let controls = map
+        .get("controls")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let semantic_controls = serde_json::from_value::<Vec<dab_semantic::SemanticControl>>(
+        Value::Array(controls.clone()),
+    )?;
+    let occurrence = input
+        .get("occurrence")
+        .and_then(Value::as_u64)
+        .unwrap_or(args.occurrence as u64) as usize;
+    let Some(control) =
+        dab_semantic::find_control(&semantic_controls, label, occurrence, Some("dropdown"))
+    else {
+        return Ok(json!({
+            "ok": false,
+            "error": "no semantic dropdown matched",
+            "available_controls": controls.into_iter().take(30).collect::<Vec<_>>(),
+        }));
+    };
+    let (hwnd, click) = semantic_click_target(input, &map, control)?;
+    let click_value = run_bridge_value(
+        "dab_click",
+        &json!({ "hwnd": hwnd, "x": click.x, "y": click.y }),
+        Duration::from_secs(args.timeout_seconds),
+    )?;
+    validate_canary("dab_click", &click_value, true)?;
+    let keys = if let Some(value) = value {
+        format!("%{{DOWN}}{}{{ENTER}}", sendkeys_text(value))
+    } else {
+        let mut keys = "%{DOWN}{HOME}".to_string();
+        for _ in 0..index.unwrap_or(0) {
+            keys.push_str("{DOWN}");
+        }
+        keys.push_str("{ENTER}");
+        keys
+    };
+    let key_value = run_bridge_value(
+        "dab_send_keys",
+        &json!({ "hwnd": hwnd, "keys": keys }),
+        Duration::from_secs(args.timeout_seconds),
+    )?;
+    validate_canary("dab_send_keys", &key_value, true)?;
+    Ok(json!({
+        "ok": true,
+        "window": map.get("window").cloned().unwrap_or(Value::Null),
+        "matched": control,
+        "clicked": { "x": click.x, "y": click.y, "mode": "semantic_dropdown" },
+        "selection": {
+            "label": label,
+            "value": value,
+            "index": index,
+        },
+        "click_result": compact_value(click_value),
+        "keys_result": compact_value(key_value),
+    }))
+}
+
+fn load_semantic_source(input: &Value, args: &Args, include_uia: bool) -> Result<SemanticSource> {
+    if let Some(source_path) = input
+        .get("source_path")
+        .and_then(Value::as_str)
+        .or(args.source_path.as_deref())
+        .filter(|value| !value.trim().is_empty())
+    {
+        let path = PathBuf::from(source_path);
+        let image = image::ImageReader::open(&path)
+            .with_context(|| format!("failed to open source image {}", path.display()))?
+            .decode()
+            .with_context(|| format!("failed to decode source image {}", path.display()))?;
+        return Ok(SemanticSource {
+            image,
+            window: None,
+            source: json!({ "type": "image", "path": path.display().to_string() }),
+            screen_offset: None,
+            screenshot_ms: None,
+            uia_elements: Vec::new(),
+            uia_ms: None,
+        });
+    }
+
+    let mut screenshot_input = input.as_object().cloned().unwrap_or_default();
+    screenshot_input.insert("embed_image".to_string(), json!(false));
+    let screenshot_started = Instant::now();
+    let screenshot = run_bridge_value(
+        "dab_screenshot",
+        &Value::Object(screenshot_input),
+        Duration::from_secs(args.timeout_seconds.max(45)),
+    )?;
+    validate_canary("dab_screenshot", &screenshot, true)?;
+    let screenshot_ms = elapsed_ms(screenshot_started);
+    let path = screenshot
+        .get("screenshot")
+        .and_then(|screenshot| screenshot.get("path"))
+        .and_then(Value::as_str)
+        .map(PathBuf::from)
+        .context("semantic DAB screenshot did not include a path")?;
+    let image = image::ImageReader::open(&path)
+        .with_context(|| format!("failed to open screenshot {}", path.display()))?
+        .decode()
+        .with_context(|| format!("failed to decode screenshot {}", path.display()))?;
+    let window = screenshot.get("window").cloned();
+    let screen_offset = window.as_ref().and_then(window_screen_offset);
+    let source = json!({
+        "type": "window_capture",
+        "path": path.display().to_string(),
+        "coordinate_space": "window",
+    });
+
+    let (uia_elements, uia_ms) = if include_uia {
+        let uia_started = Instant::now();
+        let mut map_input = input.as_object().cloned().unwrap_or_default();
+        if !map_input.contains_key("max_elements") {
+            map_input.insert(
+                "max_elements".to_string(),
+                json!(semantic_max_candidates(input, args).max(80)),
+            );
+        }
+        let uia = run_bridge_value(
+            "dab_element_map",
+            &Value::Object(map_input),
+            Duration::from_secs(args.timeout_seconds.max(30)),
+        )?;
+        let elements = uia
+            .get("elements")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        (elements, Some(elapsed_ms(uia_started)))
+    } else {
+        (Vec::new(), None)
+    };
+
+    Ok(SemanticSource {
+        image,
+        window,
+        source,
+        screen_offset,
+        screenshot_ms: Some(screenshot_ms),
+        uia_elements,
+        uia_ms,
+    })
+}
+
+fn semantic_click_target(
+    input: &Value,
+    map: &Value,
+    control: &dab_semantic::SemanticControl,
+) -> Result<(String, Point)> {
+    let hwnd = input
+        .get("hwnd")
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .or_else(|| {
+            map.get("window")
+                .and_then(|window| window.get("hwnd"))
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
+        .context("semantic control click needs an hwnd-backed window source")?;
+    let click = control
+        .screen_click_point
+        .or_else(|| {
+            map.get("window")
+                .and_then(window_screen_offset)
+                .map(|offset| Point {
+                    x: control.click_point.x + offset.x,
+                    y: control.click_point.y + offset.y,
+                })
+        })
+        .context("semantic control did not include a screen click point")?;
+    Ok((hwnd, click))
+}
+
+fn semantic_max_candidates(input: &Value, args: &Args) -> usize {
+    let value = input
+        .get("max_elements")
+        .and_then(Value::as_u64)
+        .or_else(|| input.get("limit").and_then(Value::as_u64))
+        .unwrap_or(args.limit as u64);
+    value.clamp(1, 200) as usize
+}
+
+fn window_screen_offset(window: &Value) -> Option<Point> {
+    let rect = window.get("rect")?;
+    Some(Point {
+        x: rect.get("x").and_then(Value::as_i64)? as i32,
+        y: rect.get("y").and_then(Value::as_i64)? as i32,
+    })
+}
+
+fn semantic_output_has_control(value: &Value, kind: &str, label: &str) -> bool {
+    let needle = label.to_ascii_lowercase();
+    value
+        .get("controls")
+        .and_then(Value::as_array)
+        .is_some_and(|controls| {
+            controls.iter().any(|control| {
+                control
+                    .get("kind")
+                    .and_then(Value::as_str)
+                    .is_some_and(|candidate| dab_semantic::normalize_kind(candidate) == kind)
+                    && control
+                        .get("name")
+                        .and_then(Value::as_str)
+                        .map(str::to_ascii_lowercase)
+                        .is_some_and(|name| name.contains(&needle))
+            })
+        })
+}
+
+fn sendkeys_text(value: &str) -> String {
+    value
+        .chars()
+        .map(|ch| match ch {
+            '+' | '^' | '%' | '~' | '(' | ')' | '[' | ']' | '{' | '}' => format!("{{{ch}}}"),
+            _ => ch.to_string(),
+        })
+        .collect::<Vec<_>>()
+        .join("")
+}
+
+fn elapsed_ms(started: Instant) -> f64 {
+    let ms = started.elapsed().as_secs_f64() * 1000.0;
+    (ms * 1000.0).round() / 1000.0
 }
 
 fn screenshot_path(case_name: &str, input: Value, args: &Args) -> Result<PathBuf> {
@@ -1280,6 +1877,28 @@ fn validate_canary(tool_name: &str, value: &Value, expect_ok: bool) -> Result<()
                 bail!("{tool_name} did not return a tabs array: {value}");
             }
         }
+        "dab_locate_visual" => {
+            if !value.get("candidates").is_some_and(Value::is_array) {
+                bail!("dab_locate_visual did not return a candidates array: {value}");
+            }
+        }
+        "dab_element_map" => {
+            if !value.get("controls").is_some_and(Value::is_array)
+                || !value.get("elements").is_some_and(Value::is_array)
+            {
+                bail!("dab_element_map did not return controls/elements arrays: {value}");
+            }
+        }
+        "dab_smart_click" => {
+            if !value.get("clicked").is_some_and(Value::is_object) {
+                bail!("dab_smart_click did not return clicked metadata: {value}");
+            }
+        }
+        "dab_select_dropdown" => {
+            if !value.get("selection").is_some_and(Value::is_object) {
+                bail!("dab_select_dropdown did not return selection metadata: {value}");
+            }
+        }
         _ => {}
     }
     Ok(())
@@ -1289,7 +1908,8 @@ fn wait_for_window(title: &str, timeout: Duration) -> Result<Value> {
     let started_at = Instant::now();
     let input = json!({ "title": title, "limit": 1 });
     loop {
-        let value = run_bridge_value("dab_find_window", &input, Duration::from_secs(8))?;
+        let probe_timeout = Duration::from_secs(timeout.as_secs().clamp(12, 20));
+        let value = run_bridge_value("dab_find_window", &input, probe_timeout)?;
         if let Some(window) = value
             .get("windows")
             .and_then(Value::as_array)
@@ -1308,7 +1928,8 @@ fn wait_for_process(process: &str, timeout: Duration) -> Result<Value> {
     let started_at = Instant::now();
     let input = json!({ "process": process, "limit": 1 });
     loop {
-        let value = run_bridge_value("dab_find_window", &input, Duration::from_secs(8))?;
+        let probe_timeout = Duration::from_secs(timeout.as_secs().clamp(12, 20));
+        let value = run_bridge_value("dab_find_window", &input, probe_timeout)?;
         if let Some(window) = value
             .get("windows")
             .and_then(Value::as_array)
@@ -1356,7 +1977,8 @@ fn wait_for_any_window(candidates: &[Value], timeout: Duration) -> Result<Value>
     let started_at = Instant::now();
     loop {
         for input in candidates {
-            let value = run_bridge_value("dab_find_window", input, Duration::from_secs(8))?;
+            let probe_timeout = Duration::from_secs(timeout.as_secs().clamp(12, 20));
+            let value = run_bridge_value("dab_find_window", input, probe_timeout)?;
             if let Some(window) = value
                 .get("windows")
                 .and_then(Value::as_array)

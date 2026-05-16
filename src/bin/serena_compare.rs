@@ -1686,11 +1686,8 @@ mod tests {
         );
         assert_eq!(alpha[0].path, "src/alpha.rs");
 
-        let beta = rank_graphify_scout(
-            &case("Find beta", &[], SerenaExpectation::Skip),
-            &files,
-            16,
-        );
+        let beta =
+            rank_graphify_scout(&case("Find beta", &[], SerenaExpectation::Skip), &files, 16);
         assert_eq!(beta[0].path, "src/beta.rs");
     }
 

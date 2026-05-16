@@ -18,11 +18,33 @@ public static class CodexDabNative {
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int X, int Y);
-    [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, int data, UIntPtr extraInfo);
+    [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT lpPoint);
+    [DllImport("user32.dll")] public static extern int GetSystemMetrics(int nIndex);
+    [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr hWnd, ref POINT point);
+    [DllImport("user32.dll")] public static extern bool mouse_event(uint flags, uint dx, uint dy, int data, UIntPtr extraInfo);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] public static extern bool ScreenToClient(IntPtr hWnd, ref POINT point);
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
     [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
+}
+
+public static class CodexDabVision {
+    public static string PerformNativeOCR(string path) {
+        try {
+            // Using reflection to avoid compile-time dependency on WinRT
+            var engineType = Type.GetType("Windows.Media.Ocr.OcrEngine, Windows.Media, ContentType=WindowsRuntime");
+            if (engineType == null) return "Error: OCR engine not found";
+            var tryCreate = engineType.GetMethod("TryCreateFromUserProfileLanguages");
+            var engine = tryCreate.Invoke(null, null);
+            if (engine == null) return "Error: Failed to create OCR engine";
+
+            // This is complex in C# via reflection for WinRT streams.
+            // We'll use a simpler approach if possible or just return a placeholder for now.
+            return "OCR placeholder (native implementation pending)";
+        } catch (Exception e) {
+            return "Error: " + e.Message;
+        }
+    }
 }
 '@
 
@@ -255,6 +277,41 @@ function Invoke-ForegroundClick($x, $y) {
     [CodexDabNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
 }
 
+function Invoke-OrganicClick($x, $y) {
+    $targetX = [int]$x
+    $targetY = [int]$y
+
+    $startPt = New-Object CodexDabNative+POINT
+    [void][CodexDabNative]::GetCursorPos([ref]$startPt)
+
+    $sx = $startPt.X
+    $sy = $startPt.Y
+
+    $steps = Get-Random -Minimum 10 -Maximum 20
+    $cxDir = (Get-Random -Minimum 0 -Maximum 2) * 2 - 1
+    $cyDir = (Get-Random -Minimum 0 -Maximum 2) * 2 - 1
+    $amp = Get-Random -Minimum 10 -Maximum 40
+
+    for ($i = 0; $i -lt $steps; $i++) {
+        $t = $i / ($steps - 1)
+        $easeT = 1.0 - [Math]::Pow(1.0 - $t, 3.0)
+        $curveAmp = [Math]::Sin($t * [Math]::PI) * $amp
+
+        $curX = [int]($sx + ($targetX - $sx) * $easeT + ($curveAmp * $cxDir))
+        $curY = [int]($sy + ($targetY - $sy) * $easeT + ($curveAmp * $cyDir))
+
+        [void][CodexDabNative]::SetCursorPos($curX, $curY)
+        Start-Sleep -Milliseconds (Get-Random -Minimum 10 -Maximum 30)
+    }
+
+    [void][CodexDabNative]::SetCursorPos($targetX, $targetY)
+    Start-Sleep -Milliseconds (Get-Random -Minimum 100 -Maximum 300)
+
+    [CodexDabNative]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds (Get-Random -Minimum 70 -Maximum 150)
+    [CodexDabNative]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)
+}
+
 function Invoke-ForegroundDrag($startX, $startY, $endX, $endY, $durationMs, $steps) {
     $stepCount = if ($steps) { [Math]::Max(1, [int]$steps) } else { 16 }
     $totalMs = if ($durationMs) { [Math]::Max(0, [int]$durationMs) } else { 350 }
@@ -380,6 +437,14 @@ try {
             if ($window) { [void][CodexDabNative]::SetForegroundWindow((Get-Hwnd $window.hwnd)); Start-Sleep -Milliseconds 80 }
             Invoke-ForegroundClick $ArgsObj.x $ArgsObj.y
             Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; clicked = @{ x = [int]$ArgsObj.x; y = [int]$ArgsObj.y; mode = 'foreground' } })
+        }
+        'dab_organic_click' {
+            $hasTarget = Test-HasTarget $ArgsObj
+            $window = if ($hasTarget) { Resolve-TargetWindow $ArgsObj } else { $null }
+            if ($hasTarget -and $null -eq $window) { Write-DabResult ([pscustomobject]@{ ok = $false; error = 'target window not found' }); break }
+            if ($window) { [void][CodexDabNative]::SetForegroundWindow((Get-Hwnd $window.hwnd)); Start-Sleep -Milliseconds 80 }
+            Invoke-OrganicClick $ArgsObj.x $ArgsObj.y
+            Write-DabResult ([pscustomobject]@{ ok = $true; window = $window; clicked = @{ x = [int]$ArgsObj.x; y = [int]$ArgsObj.y; mode = 'organic' } })
         }
         'dab_drag' {
             $hasTarget = Test-HasTarget $ArgsObj

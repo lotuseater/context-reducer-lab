@@ -1,0 +1,182 @@
+{
+  "name": "workflow-batch-canary",
+  "vars": {
+    "counter": 0,
+    "max": 3
+  },
+  "steps": [
+    {
+      "id": "probe_version",
+      "run": [
+        "python",
+        "--version"
+      ],
+      "timeout_sec": 10
+    },
+    {
+      "id": "mark_probe",
+      "set": {
+        "python_ok": {
+          "eq": [
+            {
+              "ref": "steps.probe_version.rc"
+            },
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "branch_on_probe",
+      "if": {
+        "ref": "vars.python_ok"
+      },
+      "then": [
+        {
+          "id": "python_ready",
+          "run": [
+            "python",
+            "-c",
+            "print('branch:then')"
+          ]
+        }
+      ],
+      "else": [
+        {
+          "id": "python_missing",
+          "run": [
+            "python",
+            "-c",
+            "print('branch:else')"
+          ],
+          "fail_on_nonzero": false
+        }
+      ]
+    },
+    {
+      "id": "bounded_counter",
+      "while": {
+        "lt": [
+          {
+            "ref": "vars.counter"
+          },
+          {
+            "ref": "vars.max"
+          }
+        ]
+      },
+      "max_iterations": 5,
+      "steps": [
+        {
+          "id": "echo_counter",
+          "run": [
+            "python",
+            "-c",
+            "print('counter=${vars.counter}')"
+          ]
+        },
+        {
+          "id": "increment",
+          "set": {
+            "counter": {
+              "add": [
+                {
+                  "ref": "vars.counter"
+                },
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "list_cases",
+      "run": [
+        "python",
+        "-c",
+        "from pathlib import Path\nprint('\\n'.join(sorted(p.name for p in Path('cases').glob('*.json'))))"
+      ]
+    },
+    {
+      "id": "functional_transforms",
+      "set": {
+        "case_lines": {
+          "map": {
+            "items": {
+              "lines": {
+                "ref": "steps.list_cases.stdout"
+              }
+            },
+            "as": "line",
+            "expr": {
+              "strip": {
+                "ref": "vars.line"
+              }
+            }
+          }
+        },
+        "workflow_cases": {
+          "filter": {
+            "items": {
+              "ref": "vars.case_lines"
+            },
+            "as": "case_name",
+            "if": {
+              "contains": [
+                {
+                  "ref": "vars.case_name"
+                },
+                "workflow"
+              ]
+            }
+          }
+        },
+        "workflow_case_count": {
+          "reduce": {
+            "items": {
+              "ref": "vars.workflow_cases"
+            },
+            "initial": 0,
+            "acc": "count",
+            "as": "case_name",
+            "expr": {
+              "add": [
+                {
+                  "ref": "vars.count"
+                },
+                1
+              ]
+            }
+          }
+        },
+        "workflow_case_names": {
+          "join": {
+            "items": {
+              "ref": "vars.workflow_cases"
+            },
+            "sep": ","
+          }
+        }
+      }
+    },
+    {
+      "id": "visit_workflow_cases",
+      "for_each": {
+        "ref": "vars.workflow_cases"
+      },
+      "as": "case_name",
+      "index_as": "case_index",
+      "steps": [
+        {
+          "id": "echo_case",
+          "run": [
+            "python",
+            "-c",
+            "print('case-${vars.case_index}:${vars.case_name}')"
+          ]
+        }
+      ]
+    }
+  ]
+}

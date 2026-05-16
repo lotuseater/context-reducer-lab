@@ -1,0 +1,178 @@
+{
+  "name": "workflow-batch-codex-real-tasks",
+  "vars": {
+    "codex_root": "C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex"
+  },
+  "steps": [
+    {
+      "id": "build_status",
+      "run": [
+        "powershell",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts\\build-local-codex.ps1",
+        "-Mode",
+        "Status"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 120
+    },
+    {
+      "id": "mark_build_status",
+      "set": {
+        "build_status_ok": {
+          "eq": [
+            {
+              "ref": "steps.build_status.rc"
+            },
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "deployed_version",
+      "if": {
+        "ref": "vars.build_status_ok"
+      },
+      "then": [
+        {
+          "id": "version",
+          "run": [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            "$s = powershell -ExecutionPolicy Bypass -File scripts\\build-local-codex.ps1 -Mode Status | ConvertFrom-Json; & $s.wrapper_real_exe --version"
+          ],
+          "cwd": "${vars.codex_root}",
+          "timeout_sec": 120
+        }
+      ],
+      "else": [
+        {
+          "id": "status_unavailable",
+          "run": [
+            "python",
+            "-c",
+            "print('build status unavailable')"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "git_status",
+      "run": [
+        "git",
+        "status",
+        "--short",
+        "--branch"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30
+    },
+    {
+      "id": "summarize_dirty_tree",
+      "set": {
+        "git_status_lines": {
+          "lines": {
+            "ref": "steps.git_status.stdout"
+          }
+        },
+        "dirty_lines": {
+          "filter": {
+            "items": {
+              "ref": "vars.git_status_lines"
+            },
+            "as": "line",
+            "if": {
+              "not": {
+                "or": [
+                  {
+                    "eq": [
+                      {
+                        "ref": "vars.line"
+                      },
+                      ""
+                    ]
+                  },
+                  {
+                    "contains": [
+                      {
+                        "ref": "vars.line"
+                      },
+                      "## "
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "dirty_count": {
+          "reduce": {
+            "items": {
+              "ref": "vars.dirty_lines"
+            },
+            "initial": 0,
+            "acc": "count",
+            "as": "line",
+            "expr": {
+              "add": [
+                {
+                  "ref": "vars.count"
+                },
+                1
+              ]
+            }
+          }
+        },
+        "dirty_summary": {
+          "join": {
+            "items": {
+              "ref": "vars.dirty_lines"
+            },
+            "sep": " | "
+          }
+        }
+      }
+    },
+    {
+      "id": "check_dirty_whitespace",
+      "if": {
+        "gt": [
+          {
+            "ref": "vars.dirty_count"
+          },
+          0
+        ]
+      },
+      "then": [
+        {
+          "id": "diff_check",
+          "run": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "cwd": "${vars.codex_root}",
+          "timeout_sec": 60,
+          "fail_on_nonzero": false
+        }
+      ],
+      "else": [
+        {
+          "id": "clean_tree",
+          "run": [
+            "python",
+            "-c",
+            "print('codex tree clean')"
+          ]
+        }
+      ]
+    }
+  ]
+}

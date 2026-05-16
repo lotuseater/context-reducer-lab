@@ -1,0 +1,116 @@
+[
+  {
+    "case_id": "path_inventory_fixture",
+    "items": [
+      {
+        "id": "tool-output-paths",
+        "source": "shell_output:rg --files",
+        "text_lines": [
+          "codex-rs/core/src/session/turn.rs",
+          "codex-rs/core/src/context_manager/history.rs",
+          "codex-rs/core/src/context_manager/prompt_elision.rs",
+          "codex-rs/core/src/client.rs",
+          "codex-rs/core/src/client_common.rs",
+          "codex-rs/core/src/compact.rs",
+          "codex-rs/core/src/compact_remote.rs",
+          "codex-rs/core/src/prompt_debug.rs",
+          "codex-rs/protocol/src/models.rs",
+          "codex-rs/config/src/config_toml.rs",
+          "codex-rs/config/src/types.rs",
+          "codex-rs/core/config.schema.json",
+          "codex-rs/replacement-shadow/src/lib.rs",
+          "codex-rs/replacement-shadow/src/classify.rs",
+          "codex-rs/replacement-shadow/src/baseline_digest.rs",
+          "codex-rs/tools/src/context_ops.rs",
+          "codex-rs/context-pack/src/lib.rs",
+          "codex-rs/repo-context-scout/src/lib.rs",
+          "codex-rs/first-moves/src/lib.rs",
+          "docs/token-saving-tools/codex-token-quality-audit-2026-05-15.md",
+          "scripts/test-local-codex-release.ps1",
+          "scripts/build-local-codex.ps1"
+        ]
+      },
+      {
+        "id": "tool-output-paths-duplicate",
+        "source": "shell_output:rg --files",
+        "text_lines": [
+          "codex-rs/core/src/session/turn.rs",
+          "codex-rs/core/src/context_manager/history.rs",
+          "codex-rs/core/src/context_manager/prompt_elision.rs",
+          "codex-rs/core/src/client.rs",
+          "codex-rs/core/src/client_common.rs",
+          "codex-rs/core/src/compact.rs",
+          "codex-rs/core/src/compact_remote.rs",
+          "codex-rs/core/src/prompt_debug.rs",
+          "codex-rs/protocol/src/models.rs",
+          "codex-rs/config/src/config_toml.rs",
+          "codex-rs/config/src/types.rs",
+          "codex-rs/core/config.schema.json",
+          "codex-rs/replacement-shadow/src/lib.rs",
+          "codex-rs/replacement-shadow/src/classify.rs",
+          "codex-rs/replacement-shadow/src/baseline_digest.rs",
+          "codex-rs/tools/src/context_ops.rs",
+          "codex-rs/context-pack/src/lib.rs",
+          "codex-rs/repo-context-scout/src/lib.rs",
+          "codex-rs/first-moves/src/lib.rs",
+          "docs/token-saving-tools/codex-token-quality-audit-2026-05-15.md",
+          "scripts/test-local-codex-release.ps1",
+          "scripts/build-local-codex.ps1"
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "self_review_fixture",
+    "items": [
+      {
+        "id": "self-review-user-message",
+        "source": "message:user",
+        "text_lines": [
+          "Automatic self-review of the just-completed work slice.",
+          "Review anchor:",
+          "- repository: C:/Users/Oleh/Documents/GitHub/open_ai/codex",
+          "- dirty tracked files: .codex/MEMORY.md, AGENTS.md, codex-rs/Cargo.lock, codex-rs/Cargo.toml, codex-rs/config/src/types.rs, codex-rs/core/config.schema.json, codex-rs/models-manager/self_review_instructions.md, codex-rs/self-review/src/lib.rs, codex-rs/tui-render/src/color.rs, codex-rs/tui-render/src/diff_model.rs, codex-rs/tui-render/src/diff_render.rs, codex-rs/tui-render/src/exec_cell/mod.rs, codex-rs/tui-render/src/exec_cell/model.rs, codex-rs/tui-render/src/exec_cell/render.rs, codex-rs/tui-render/src/exec_command.rs, codex-rs/tui-render/src/history_cell/approvals.rs, codex-rs/tui-render/src/history_cell/base.rs, codex-rs/tui-render/src/history_cell/exec.rs, codex-rs/tui-render/src/history_cell/hook_cell.rs",
+          "- staged files at anchor: codex-rs/tui-render/src/history_cell/mcp.rs, codex-rs/tui-render/src/history_cell/messages.rs, codex-rs/tui-render/src/history_cell/mod.rs, codex-rs/tui-render/src/history_cell/notices.rs, codex-rs/tui-render/src/history_cell/patches.rs, codex-rs/tui-render/src/history_cell/plans.rs, codex-rs/tui-render/src/history_cell/request_user_input.rs, codex-rs/tui-render/src/history_cell/search.rs, codex-rs/tui-render/src/history_cell/separators.rs, codex-rs/tui-render/src/history_cell/session.rs",
+          "Exact diff commands to inspect:",
+          "- `git diff -- codex-rs/core/src/session/turn.rs codex-rs/core/src/context_manager/history.rs`",
+          "- `git diff --no-index -- C:/Users/Oleh/AppData/Local/Temp/base_turn.rs C:/Users/Oleh/Documents/GitHub/open_ai/codex/codex-rs/core/src/session/turn.rs`"
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "json_tool_fixture",
+    "items": [
+      {
+        "id": "tool-output-json",
+        "source": "tool_output:list_agents",
+        "text_lines": [
+          "[",
+          "  {\"task_name\":\"worker_1\",\"status\":\"completed\",\"tokens\":123456,\"notes\":\"large structured status payload\"},",
+          "  {\"task_name\":\"worker_2\",\"status\":\"running\",\"tokens\":234567,\"notes\":\"large structured status payload\"},",
+          "  {\"task_name\":\"worker_3\",\"status\":\"queued\",\"tokens\":345678,\"notes\":\"large structured status payload\"},",
+          "  {\"task_name\":\"worker_4\",\"status\":\"completed\",\"tokens\":456789,\"notes\":\"large structured status payload\"},",
+          "  {\"task_name\":\"worker_5\",\"status\":\"completed\",\"tokens\":567890,\"notes\":\"large structured status payload\"},",
+          "  {\"task_name\":\"worker_6\",\"status\":\"completed\",\"tokens\":678901,\"notes\":\"large structured status payload\"}",
+          "]"
+        ]
+      }
+    ]
+  },
+  {
+    "case_id": "diff_preserve_fixture",
+    "items": [
+      {
+        "id": "diff-output",
+        "source": "shell_output:git diff",
+        "text_lines": [
+          "diff --git a/codex-rs/core/src/session/turn.rs b/codex-rs/core/src/session/turn.rs",
+          "@@ -1,4 +1,4 @@",
+          "-let input = history.for_prompt(&modalities);",
+          "+let input = reduce(history.for_prompt(&modalities));"
+        ]
+      }
+    ]
+  }
+]

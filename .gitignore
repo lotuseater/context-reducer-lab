@@ -1,12 +1,17 @@
 /target
+__pycache__/
+scripts/__pycache__/
 Cargo.lock
 /.first_moves.db
 /.first_moves.db-*
 /reports/*/
 /reports/*.jsonl
+/reports/prompt_reduce_lab_*.json
 /reports/dab-apps*.json
 /reports/dab-apps*.log
 /reports/dab-apps-deep*.json
+/reports/semantic_fixture_probe.png
+/reports/tmp-*
 /reports/op-compare-2026-05-08-current.json
 /reports/op-compare-2026-05-08-current.md
 /reports/op-compare-2026-05-08-current-scored-merge.json
