@@ -30,7 +30,7 @@
     {
       "id": "probe_version",
       "status": "ok",
-      "elapsed_ms": 80,
+      "elapsed_ms": 307,
       "rc": 0,
       "stdout_digest": "f61ccc592a7c6c2905382b32f752c97fe4a4a4ab",
       "stdout_preview": "Python 3.14.4",
@@ -52,7 +52,7 @@
     {
       "id": "branch_on_probe.python_ready",
       "status": "ok",
-      "elapsed_ms": 1033,
+      "elapsed_ms": 1240,
       "rc": 0,
       "stdout_digest": "d633ede0f704771d7ab4aea0d4187424458dcf14",
       "stdout_preview": "branch:then",
@@ -74,7 +74,7 @@
     {
       "id": "bounded_counter[1].echo_counter",
       "status": "ok",
-      "elapsed_ms": 706,
+      "elapsed_ms": 787,
       "rc": 0,
       "stdout_digest": "d8448d264289d3289e1a9e8fc7bd43e26f7cc7b9",
       "stdout_preview": "counter=0",
@@ -96,7 +96,7 @@
     {
       "id": "bounded_counter[2].echo_counter",
       "status": "ok",
-      "elapsed_ms": 555,
+      "elapsed_ms": 854,
       "rc": 0,
       "stdout_digest": "10220ceefe91f093768a6f3ad17b8e7ca3718cd0",
       "stdout_preview": "counter=1",
@@ -118,7 +118,7 @@
     {
       "id": "bounded_counter[3].echo_counter",
       "status": "ok",
-      "elapsed_ms": 475,
+      "elapsed_ms": 740,
       "rc": 0,
       "stdout_digest": "fc51e9e2ce74f82908de82b6b4222a92bfe4c37d",
       "stdout_preview": "counter=2",
@@ -151,7 +151,7 @@
     {
       "id": "list_cases",
       "status": "ok",
-      "elapsed_ms": 306,
+      "elapsed_ms": 1038,
       "rc": 0,
       "stdout_digest": "4e10680fccc215f3022845f6b3268525c012e6f3",
       "stdout_preview": "default_cases.json\ngraphify_hook_use_cases.json\nprompt_reduce_fixtures.json\nprototype_first_cases.json\nserena_benchmark_cases.json\nworkflow_batch_canary.json\nworkflow_batch_codex_r...[truncated]",
@@ -173,7 +173,7 @@
     {
       "id": "visit_workflow_cases[0].echo_case",
       "status": "ok",
-      "elapsed_ms": 414,
+      "elapsed_ms": 1147,
       "rc": 0,
       "stdout_digest": "575af6f6a1d4c8df9e4a90b1b1877c919f1dbc26",
       "stdout_preview": "case-0:workflow_batch_canary.json",
@@ -184,7 +184,7 @@
     {
       "id": "visit_workflow_cases[1].echo_case",
       "status": "ok",
-      "elapsed_ms": 330,
+      "elapsed_ms": 896,
       "rc": 0,
       "stdout_digest": "59f70671afae77fd8eb6df8e335269c9cbb1b6cd",
       "stdout_preview": "case-1:workflow_batch_codex_real_tasks.json",

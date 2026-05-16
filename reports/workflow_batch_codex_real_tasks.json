@@ -103,10 +103,10 @@
     {
       "id": "build_status",
       "status": "ok",
-      "elapsed_ms": 5724,
+      "elapsed_ms": 15441,
       "rc": 0,
-      "stdout_digest": "4951661196387db64b04ffe4926b6592d54be5e4",
-      "stdout_preview": "{\n  \"status\": \"ok\",\n  \"mode\": \"Status\",\n  \"repo_root\": \"C:\\\\Users\\\\Oleh\\\\Documents\\\\GitHub\\\\open_ai\\\\codex\",\n  \"active_build_processes\": [],\n  \"release_binary\": {\n    \"path\": \"C:\\\\...[truncated]",
+      "stdout_digest": "b225c73e705d0d8c2118339ca48d4e16d989d147",
+      "stdout_preview": "{\n  \"status\": \"ok\",\n  \"mode\": \"Status\",\n  \"repo_root\": \"C:\\\\Users\\\\Oleh\\\\Documents\\\\GitHub\\\\open_ai\\\\codex\",\n  \"active_build_processes\": [\n    {\n      \"process_name\": \"rustc.exe\",\n...[truncated]",
       "stderr_preview": null,
       "note": null,
       "iteration": null
@@ -125,7 +125,7 @@
     {
       "id": "deployed_version.version",
       "status": "ok",
-      "elapsed_ms": 3887,
+      "elapsed_ms": 23488,
       "rc": 0,
       "stdout_digest": "639a78115dcef2e2f83511f7c6934887060e1aa3",
       "stdout_preview": "codex-cli 0.0.0 (local build 2026-05-17T00:41:45+03:00)",
@@ -147,7 +147,7 @@
     {
       "id": "git_status",
       "status": "ok",
-      "elapsed_ms": 143,
+      "elapsed_ms": 365,
       "rc": 0,
       "stdout_digest": "068b0edb46b9abd45fea2e465d92aeec40b49501",
       "stdout_preview": "## slow-context-budget-mode...origin/slow-context-budget-mode\n M codex-rs/Cargo.lock\n M codex-rs/Cargo.toml\n M codex-rs/agent-policy/src/lib.rs\n M codex-rs/analytics/src/facts.rs\n ...[truncated]",
@@ -169,7 +169,7 @@
     {
       "id": "check_dirty_whitespace.diff_check",
       "status": "ok",
-      "elapsed_ms": 296,
+      "elapsed_ms": 607,
       "rc": 0,
       "stdout_digest": null,
       "stdout_preview": null,
