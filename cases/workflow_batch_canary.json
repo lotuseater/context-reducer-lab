@@ -161,6 +161,353 @@
       }
     },
     {
+      "id": "algorithm_transforms",
+      "set": {
+        "scan_totals": {
+          "scan": {
+            "items": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "initial": 0,
+            "acc": "total",
+            "as": "n",
+            "expr": {
+              "add": [
+                {
+                  "ref": "vars.total"
+                },
+                {
+                  "ref": "vars.n"
+                }
+              ]
+            }
+          }
+        },
+        "case_partition": {
+          "partition": {
+            "items": {
+              "ref": "vars.case_lines"
+            },
+            "as": "case_name",
+            "if": {
+              "starts_with": [
+                {
+                  "ref": "vars.case_name"
+                },
+                "workflow_batch"
+              ]
+            }
+          }
+        },
+        "case_groups": {
+          "group_by": {
+            "items": {
+              "ref": "vars.case_lines"
+            },
+            "as": "case_name",
+            "key": {
+              "contains": [
+                {
+                  "ref": "vars.case_name"
+                },
+                "codex"
+              ]
+            }
+          }
+        },
+        "workflow_case_count_if": {
+          "count_if": {
+            "items": {
+              "ref": "vars.case_lines"
+            },
+            "as": "case_name",
+            "if": {
+              "contains": [
+                {
+                  "ref": "vars.case_name"
+                },
+                "workflow"
+              ]
+            }
+          }
+        },
+        "first_workflow_case": {
+          "find_if": {
+            "items": {
+              "ref": "vars.case_lines"
+            },
+            "as": "case_name",
+            "if": {
+              "contains": [
+                {
+                  "ref": "vars.case_name"
+                },
+                "workflow"
+              ]
+            }
+          }
+        },
+        "set_union_probe": {
+          "set_union": [
+            [
+              "alpha",
+              "beta"
+            ],
+            [
+              "beta",
+              "gamma"
+            ]
+          ]
+        },
+        "set_intersection_probe": {
+          "set_intersection": [
+            [
+              "alpha",
+              "beta"
+            ],
+            [
+              "beta",
+              "gamma"
+            ]
+          ]
+        },
+        "set_difference_probe": {
+          "set_difference": [
+            [
+              "alpha",
+              "beta",
+              "gamma"
+            ],
+            [
+              "beta"
+            ]
+          ]
+        },
+        "merged_object": {
+          "merge": [
+            {
+              "literal": {
+                "alpha": 1,
+                "beta": 2
+              }
+            },
+            {
+              "literal": {
+                "beta": 3,
+                "gamma": 4
+              }
+            }
+          ]
+        },
+        "picked_object": {
+          "pick": {
+            "object": {
+              "ref": "vars.merged_object"
+            },
+            "keys": [
+              "beta"
+            ]
+          }
+        },
+        "entries_round_trip": {
+          "from_entries": {
+            "entries": {
+              "ref": "vars.picked_object"
+            }
+          }
+        },
+        "json_round_trip": {
+          "parse_json": {
+            "to_json": {
+              "ref": "vars.entries_round_trip"
+            }
+          }
+        },
+        "enumerated_probe": {
+          "enumerate": [
+            "left",
+            "right"
+          ]
+        },
+        "zipped_probe": {
+          "zip": [
+            [
+              "a",
+              "b"
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "assert_algorithm_transforms",
+      "assert": {
+        "and": [
+          {
+            "eq": [
+              {
+                "get": {
+                  "from": {
+                    "ref": "vars.scan_totals"
+                  },
+                  "key": 3
+                }
+              },
+              10
+            ]
+          },
+          {
+            "eq": [
+              {
+                "ref": "vars.workflow_case_count_if"
+              },
+              {
+                "ref": "vars.workflow_case_count"
+              }
+            ]
+          },
+          {
+            "set_includes": [
+              {
+                "ref": "vars.set_union_probe"
+              },
+              [
+                "alpha",
+                "gamma"
+              ]
+            ]
+          },
+          {
+            "eq": [
+              {
+                "get": {
+                  "from": {
+                    "ref": "vars.json_round_trip"
+                  },
+                  "key": "beta"
+                }
+              },
+              3
+            ]
+          },
+          {
+            "all_of": {
+              "items": {
+                "ref": "vars.workflow_cases"
+              },
+              "as": "case_name",
+              "if": {
+                "ends_with": [
+                  {
+                    "ref": "vars.case_name"
+                  },
+                  ".json"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "write_edit_fixture",
+      "write_file": {
+        "path": "reports/tmp-workflow-batch-canary/edit.txt",
+        "content": "alpha\nbeta\ngamma\n"
+      }
+    },
+    {
+      "id": "edit_fixture_any_position",
+      "edit_file": {
+        "path": "reports/tmp-workflow-batch-canary/edit.txt",
+        "operations": [
+          {
+            "op": "insert_at_position",
+            "line": 2,
+            "column": 5,
+            "content": "-MID"
+          },
+          {
+            "op": "replace_span",
+            "start_line": 3,
+            "start_column": 1,
+            "end_line": 3,
+            "end_column": 6,
+            "content": "GAMMA"
+          }
+        ]
+      }
+    },
+    {
+      "id": "read_edited_fixture",
+      "read_file": {
+        "path": "reports/tmp-workflow-batch-canary/edit.txt",
+        "var": "edited_fixture"
+      }
+    },
+    {
+      "id": "assert_edit_fixture",
+      "assert": {
+        "and": [
+          {
+            "contains": [
+              {
+                "ref": "vars.edited_fixture"
+              },
+              "beta-MID"
+            ]
+          },
+          {
+            "contains": [
+              {
+                "ref": "vars.edited_fixture"
+              },
+              "GAMMA"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "write_algorithm_json",
+      "write_json": {
+        "path": "reports/tmp-workflow-batch-canary/algorithm.json",
+        "value": {
+          "ref": "vars.merged_object"
+        }
+      }
+    },
+    {
+      "id": "read_algorithm_json",
+      "read_json": {
+        "path": "reports/tmp-workflow-batch-canary/algorithm.json",
+        "var": "algorithm_json"
+      }
+    },
+    {
+      "id": "assert_algorithm_json",
+      "assert": {
+        "eq": [
+          {
+            "get": {
+              "from": {
+                "ref": "vars.algorithm_json"
+              },
+              "key": "gamma"
+            }
+          },
+          4
+        ]
+      }
+    },
+    {
       "id": "visit_workflow_cases",
       "for_each": {
         "ref": "vars.workflow_cases"

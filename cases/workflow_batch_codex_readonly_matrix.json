@@ -1,0 +1,236 @@
+{
+  "name": "workflow-batch-codex-readonly-matrix",
+  "vars": {
+    "codex_root": "C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex",
+    "probe_pattern": "Tool|tool|plan|shell|policy|workflow",
+    "probe_files": [
+      "codex-rs/agent-policy/src/lib.rs",
+      "codex-rs/core/src/tools/handlers/shell/shell_command.rs",
+      "codex-rs/tools/src/tool_config.rs"
+    ]
+  },
+  "steps": [
+    {
+      "id": "repo_root",
+      "run": [
+        "git",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30
+    },
+    {
+      "id": "branch",
+      "run": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30
+    },
+    {
+      "id": "git_status",
+      "run": [
+        "git",
+        "status",
+        "--short",
+        "--branch"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30
+    },
+    {
+      "id": "status_analysis",
+      "set": {
+        "status_lines": {
+          "lines": {
+            "ref": "steps.git_status.stdout"
+          }
+        },
+        "dirty_lines": {
+          "filter": {
+            "items": {
+              "ref": "vars.status_lines"
+            },
+            "as": "line",
+            "if": {
+              "not": {
+                "starts_with": [
+                  {
+                    "ref": "vars.line"
+                  },
+                  "## "
+                ]
+              }
+            }
+          }
+        },
+        "dirty_count": {
+          "len": {
+            "ref": "vars.dirty_lines"
+          }
+        },
+        "codex_rs_dirty_lines": {
+          "filter": {
+            "items": {
+              "ref": "vars.dirty_lines"
+            },
+            "as": "line",
+            "if": {
+              "contains": [
+                {
+                  "ref": "vars.line"
+                },
+                "codex-rs/"
+              ]
+            }
+          }
+        },
+        "rust_dirty_lines": {
+          "filter": {
+            "items": {
+              "ref": "vars.dirty_lines"
+            },
+            "as": "line",
+            "if": {
+              "matches": [
+                {
+                  "ref": "vars.line"
+                },
+                "\\.rs$"
+              ]
+            }
+          }
+        },
+        "status_prefixes": {
+          "unique": {
+            "map": {
+              "items": {
+                "ref": "vars.dirty_lines"
+              },
+              "as": "line",
+              "expr": {
+                "get": {
+                  "from": {
+                    "split": [
+                      {
+                        "strip": {
+                          "ref": "vars.line"
+                        }
+                      },
+                      " "
+                    ]
+                  },
+                  "key": 0,
+                  "default": ""
+                }
+              }
+            }
+          }
+        },
+        "sorted_dirty_preview": {
+          "take": [
+            {
+              "sort": {
+                "ref": "vars.dirty_lines"
+              }
+            },
+            8
+          ]
+        },
+        "dirty_preview": {
+          "join": {
+            "items": {
+              "ref": "vars.sorted_dirty_preview"
+            },
+            "sep": " | "
+          }
+        }
+      }
+    },
+    {
+      "id": "probe_sources",
+      "for_each": {
+        "ref": "vars.probe_files"
+      },
+      "as": "probe_file",
+      "index_as": "probe_index",
+      "steps": [
+        {
+          "id": "rg_probe",
+          "run": [
+            "rg",
+            "-n",
+            "${vars.probe_pattern}",
+            "${vars.probe_file}"
+          ],
+          "cwd": "${vars.codex_root}",
+          "timeout_sec": 30
+        }
+      ]
+    },
+    {
+      "id": "build_status",
+      "run": [
+        "powershell",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts\\build-local-codex.ps1",
+        "-Mode",
+        "Status"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 60
+    },
+    {
+      "id": "deployed_wrapper_version",
+      "if": {
+        "eq": [
+          {
+            "ref": "steps.build_status.rc"
+          },
+          0
+        ]
+      },
+      "then": [
+        {
+          "id": "codex_version",
+          "run": [
+            "powershell",
+            "-NoProfile",
+            "-Command",
+            "$status = powershell -ExecutionPolicy Bypass -File scripts\\build-local-codex.ps1 -Mode Status | ConvertFrom-Json; & $status.wrapper_real_exe --version"
+          ],
+          "cwd": "${vars.codex_root}",
+          "timeout_sec": 60
+        }
+      ],
+      "else": [
+        {
+          "id": "skip_version",
+          "run": [
+            "python",
+            "-c",
+            "print('build status unavailable')"
+          ],
+          "timeout_sec": 30
+        }
+      ]
+    },
+    {
+      "id": "diff_check",
+      "run": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 60,
+      "fail_on_nonzero": false
+    }
+  ]
+}

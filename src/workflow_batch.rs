@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 use std::fs;
 use std::fs::OpenOptions;
 use std::io::Write;
@@ -227,6 +228,22 @@ fn execute_steps(
             set_vars(ctx, &step_id, values, iteration)?;
         } else if step.contains_key("run") {
             run_command(ctx, &step_id, step, iteration)?;
+        } else if step.contains_key("copy_file") {
+            copy_file(ctx, &step_id, step, iteration)?;
+        } else if step.contains_key("write_file") {
+            write_file(ctx, &step_id, step, iteration, WriteMode::Overwrite)?;
+        } else if step.contains_key("append_file") {
+            write_file(ctx, &step_id, step, iteration, WriteMode::Append)?;
+        } else if step.contains_key("edit_file") {
+            edit_file(ctx, &step_id, step, iteration)?;
+        } else if step.contains_key("read_file") {
+            read_file(ctx, &step_id, step, iteration)?;
+        } else if step.contains_key("read_json") {
+            read_json(ctx, &step_id, step, iteration)?;
+        } else if step.contains_key("write_json") {
+            write_json(ctx, &step_id, step, iteration)?;
+        } else if step.contains_key("assert") {
+            assert_step(ctx, &step_id, step, iteration)?;
         } else if step.contains_key("for_each") {
             for_each(ctx, &step_id, step, iteration)?;
         } else if step.contains_key("while") {
@@ -483,7 +500,18 @@ fn run_command(
     let stderr = String::from_utf8_lossy(&output.stderr).to_string();
     let (stdout_digest, stdout_preview) = compact_text(&stdout);
     let (_stderr_digest, stderr_preview) = compact_text(&stderr);
-    let status = if output.rc == 0 { "ok" } else { "failed" };
+    let status = if output.rc == 0 || !fail_on_nonzero {
+        "ok"
+    } else {
+        "failed"
+    };
+    let note = if output.timed_out {
+        Some("timed out".to_string())
+    } else if output.rc != 0 && !fail_on_nonzero {
+        Some("nonzero tolerated".to_string())
+    } else {
+        None
+    };
 
     ctx.steps.insert(
         step_id.to_string(),
@@ -519,7 +547,7 @@ fn run_command(
         stdout_digest: stdout_digest.filter(|digest| !digest.is_empty()),
         stdout_preview,
         stderr_preview,
-        note: output.timed_out.then_some("timed out".to_string()),
+        note,
         iteration,
     });
 
@@ -528,6 +556,625 @@ fn run_command(
         bail!("`{step_id}` exited with {}", output.rc);
     }
     Ok(())
+}
+
+enum WriteMode {
+    Overwrite,
+    Append,
+}
+
+fn copy_file(
+    ctx: &mut WorkflowContext,
+    step_id: &str,
+    step: &Map<String, Value>,
+    iteration: Option<usize>,
+) -> anyhow::Result<()> {
+    let spec = step
+        .get("copy_file")
+        .and_then(Value::as_object)
+        .with_context(|| format!("`{step_id}` copy_file must be an object"))?;
+    let from = resolve_input_path(
+        ctx,
+        spec.get("from")
+            .with_context(|| format!("`{step_id}` copy_file missing from"))?,
+    )?;
+    let to = resolve_output_path(
+        ctx,
+        spec.get("to")
+            .with_context(|| format!("`{step_id}` copy_file missing to"))?,
+    )?;
+    if let Some(parent) = to.parent() {
+        fs::create_dir_all(parent)
+            .with_context(|| format!("failed to create {}", parent.display()))?;
+    }
+    let bytes = fs::copy(&from, &to)
+        .with_context(|| format!("failed to copy {} to {}", from.display(), to.display()))?;
+    ctx.steps.insert(
+        step_id.to_string(),
+        json_object([
+            ("status", Value::String("ok".to_string())),
+            ("from", Value::String(from.to_string_lossy().to_string())),
+            ("path", Value::String(to.to_string_lossy().to_string())),
+            ("bytes", Value::Number(Number::from(bytes))),
+        ]),
+    );
+    ctx.log(json_object([
+        ("event", Value::String("copy_file".to_string())),
+        ("id", Value::String(step_id.to_string())),
+        ("from", Value::String(from.to_string_lossy().to_string())),
+        ("path", Value::String(to.to_string_lossy().to_string())),
+        ("bytes", Value::Number(Number::from(bytes))),
+        ("iteration", option_usize_value(iteration)),
+    ]))?;
+    ctx.records.push(StepRecord {
+        id: step_id.to_string(),
+        status: "ok".to_string(),
+        elapsed_ms: 0,
+        rc: None,
+        stdout_digest: None,
+        stdout_preview: None,
+        stderr_preview: None,
+        note: Some(format!("bytes={bytes}")),
+        iteration,
+    });
+    Ok(())
+}
+
+fn write_file(
+    ctx: &mut WorkflowContext,
+    step_id: &str,
+    step: &Map<String, Value>,
+    iteration: Option<usize>,
+    mode: WriteMode,
+) -> anyhow::Result<()> {
+    let key = match mode {
+        WriteMode::Overwrite => "write_file",
+        WriteMode::Append => "append_file",
+    };
+    let spec = step
+        .get(key)
+        .and_then(Value::as_object)
+        .with_context(|| format!("`{step_id}` {key} must be an object"))?;
+    let path = resolve_output_path(
+        ctx,
+        spec.get("path")
+            .with_context(|| format!("`{step_id}` {key} missing path"))?,
+    )?;
+    let content = spec
+        .get("content")
+        .map(|value| eval_expr(ctx, value).map(|value| value_to_string(&value)))
+        .transpose()?
+        .unwrap_or_default();
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)
+            .with_context(|| format!("failed to create {}", parent.display()))?;
+    }
+    match mode {
+        WriteMode::Overwrite => fs::write(&path, &content)?,
+        WriteMode::Append => {
+            let mut file = OpenOptions::new().create(true).append(true).open(&path)?;
+            file.write_all(content.as_bytes())?;
+        }
+    }
+    let bytes = content.len();
+    ctx.steps.insert(
+        step_id.to_string(),
+        json_object([
+            ("status", Value::String("ok".to_string())),
+            ("path", Value::String(path.to_string_lossy().to_string())),
+            ("bytes", Value::Number(Number::from(bytes))),
+        ]),
+    );
+    ctx.log(json_object([
+        ("event", Value::String(key.to_string())),
+        ("id", Value::String(step_id.to_string())),
+        ("path", Value::String(path.to_string_lossy().to_string())),
+        ("bytes", Value::Number(Number::from(bytes))),
+        ("iteration", option_usize_value(iteration)),
+    ]))?;
+    ctx.records.push(StepRecord {
+        id: step_id.to_string(),
+        status: "ok".to_string(),
+        elapsed_ms: 0,
+        rc: None,
+        stdout_digest: None,
+        stdout_preview: None,
+        stderr_preview: None,
+        note: Some(format!("bytes={bytes}")),
+        iteration,
+    });
+    Ok(())
+}
+
+fn edit_file(
+    ctx: &mut WorkflowContext,
+    step_id: &str,
+    step: &Map<String, Value>,
+    iteration: Option<usize>,
+) -> anyhow::Result<()> {
+    let spec = step
+        .get("edit_file")
+        .and_then(Value::as_object)
+        .with_context(|| format!("`{step_id}` edit_file must be an object"))?;
+    let path = resolve_output_path(
+        ctx,
+        spec.get("path")
+            .with_context(|| format!("`{step_id}` edit_file missing path"))?,
+    )?;
+    let operations = spec
+        .get("operations")
+        .and_then(Value::as_array)
+        .with_context(|| format!("`{step_id}` edit_file missing operations"))?;
+    let mut text =
+        fs::read_to_string(&path).with_context(|| format!("failed to read {}", path.display()))?;
+    let before_len = text.len();
+    let mut changes = 0usize;
+
+    for (index, operation) in operations.iter().enumerate() {
+        let operation = operation
+            .as_object()
+            .with_context(|| format!("edit operation {} is not an object", index + 1))?;
+        changes += apply_edit_operation(ctx, &mut text, operation)
+            .with_context(|| format!("failed edit operation {} in `{step_id}`", index + 1))?;
+    }
+
+    fs::write(&path, &text).with_context(|| format!("failed to write {}", path.display()))?;
+    ctx.steps.insert(
+        step_id.to_string(),
+        json_object([
+            ("status", Value::String("ok".to_string())),
+            ("path", Value::String(path.to_string_lossy().to_string())),
+            ("changes", Value::Number(Number::from(changes))),
+            ("bytes_before", Value::Number(Number::from(before_len))),
+            ("bytes_after", Value::Number(Number::from(text.len()))),
+        ]),
+    );
+    ctx.log(json_object([
+        ("event", Value::String("edit_file".to_string())),
+        ("id", Value::String(step_id.to_string())),
+        ("path", Value::String(path.to_string_lossy().to_string())),
+        ("changes", Value::Number(Number::from(changes))),
+        ("iteration", option_usize_value(iteration)),
+    ]))?;
+    ctx.records.push(StepRecord {
+        id: step_id.to_string(),
+        status: "ok".to_string(),
+        elapsed_ms: 0,
+        rc: None,
+        stdout_digest: None,
+        stdout_preview: None,
+        stderr_preview: None,
+        note: Some(format!("changes={changes}")),
+        iteration,
+    });
+    Ok(())
+}
+
+fn apply_edit_operation(
+    ctx: &mut WorkflowContext,
+    text: &mut String,
+    operation: &Map<String, Value>,
+) -> anyhow::Result<usize> {
+    let op = operation
+        .get("op")
+        .and_then(Value::as_str)
+        .context("edit operation missing op")?;
+    let required = operation
+        .get("required")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    match op {
+        "insert_at_line" => {
+            let line = operation
+                .get("line")
+                .map(|value| eval_expr(ctx, value).and_then(|value| value_to_i64(&value)))
+                .transpose()?
+                .unwrap_or(1);
+            let content = edit_content(ctx, operation)?;
+            let offset = line_start_offset(text, line);
+            text.insert_str(offset, &content);
+            Ok(1)
+        }
+        "insert_at_position" => {
+            let line = required_i64(ctx, operation, "line")?;
+            let column = required_i64(ctx, operation, "column")?;
+            let content = edit_content(ctx, operation)?;
+            let offset = line_column_offset(text, line, column)?;
+            text.insert_str(offset, &content);
+            Ok(1)
+        }
+        "replace_span" => {
+            let start_line = required_i64(ctx, operation, "start_line")?;
+            let start_column = required_i64(ctx, operation, "start_column")?;
+            let end_line = required_i64(ctx, operation, "end_line")?;
+            let end_column = required_i64(ctx, operation, "end_column")?;
+            let content = edit_content(ctx, operation)?;
+            let start = line_column_offset(text, start_line, start_column)?;
+            let end = line_column_offset(text, end_line, end_column)?;
+            if start > end {
+                bail!("replace_span start must be before end");
+            }
+            text.replace_range(start..end, &content);
+            Ok(1)
+        }
+        "insert_before" | "insert_after" => {
+            let pattern = edit_pattern(ctx, operation)?;
+            let regex = operation
+                .get("regex")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let count = edit_count(ctx, operation)?;
+            let content = edit_content(ctx, operation)?;
+            let mut ranges = match_ranges(text, &pattern, regex)?;
+            if count > 0 {
+                ranges.truncate(count);
+            }
+            if ranges.is_empty() && required {
+                bail!("pattern `{pattern}` did not match");
+            }
+            let changed = ranges.len();
+            for (start, end) in ranges.into_iter().rev() {
+                let offset = if op == "insert_before" { start } else { end };
+                text.insert_str(offset, &content);
+            }
+            Ok(changed)
+        }
+        "replace" => {
+            let pattern = edit_pattern(ctx, operation)?;
+            let regex = operation
+                .get("regex")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let count = edit_count(ctx, operation)?;
+            let content = edit_content(ctx, operation)?;
+            let matches = match_ranges(text, &pattern, regex)?.len();
+            if matches == 0 && required {
+                bail!("pattern `{pattern}` did not match");
+            }
+            let effective_count = if count == 0 {
+                matches
+            } else {
+                matches.min(count)
+            };
+            let replaced = if regex {
+                let re = Regex::new(&pattern)?;
+                if count == 0 {
+                    re.replace_all(text, content.as_str()).to_string()
+                } else {
+                    re.replacen(text, count, content.as_str()).to_string()
+                }
+            } else if count == 0 {
+                text.replace(&pattern, &content)
+            } else {
+                text.replacen(&pattern, &content, count)
+            };
+            *text = replaced;
+            Ok(effective_count)
+        }
+        _ => bail!("unsupported edit op `{op}`"),
+    }
+}
+
+fn edit_pattern(
+    ctx: &mut WorkflowContext,
+    operation: &Map<String, Value>,
+) -> anyhow::Result<String> {
+    operation
+        .get("pattern")
+        .map(|value| eval_expr(ctx, value).map(|value| value_to_string(&value)))
+        .transpose()?
+        .context("edit operation missing pattern")
+}
+
+fn edit_content(
+    ctx: &mut WorkflowContext,
+    operation: &Map<String, Value>,
+) -> anyhow::Result<String> {
+    operation
+        .get("content")
+        .map(|value| eval_expr(ctx, value).map(|value| value_to_string(&value)))
+        .transpose()
+        .map(|value| value.unwrap_or_default())
+}
+
+fn edit_count(ctx: &mut WorkflowContext, operation: &Map<String, Value>) -> anyhow::Result<usize> {
+    let count = operation
+        .get("count")
+        .map(|value| eval_expr(ctx, value).and_then(|value| value_to_i64(&value)))
+        .transpose()?
+        .unwrap_or(1);
+    Ok(usize::try_from(count.max(0)).unwrap_or(usize::MAX))
+}
+
+fn line_start_offset(text: &str, line: i64) -> usize {
+    if line <= 1 {
+        return 0;
+    }
+    let mut current_line = 1;
+    for (index, ch) in text.char_indices() {
+        if ch == '\n' {
+            current_line += 1;
+            if current_line == line {
+                return index + 1;
+            }
+        }
+    }
+    text.len()
+}
+
+fn line_column_offset(text: &str, line: i64, column: i64) -> anyhow::Result<usize> {
+    if line < 1 || column < 1 {
+        bail!("line and column are 1-based");
+    }
+    let line_start = line_start_offset(text, line);
+    let mut current_column = 1;
+    for (relative, ch) in text[line_start..].char_indices() {
+        if current_column == column {
+            return Ok(line_start + relative);
+        }
+        if ch == '\n' {
+            break;
+        }
+        current_column += 1;
+    }
+    if current_column == column {
+        return Ok(text.len());
+    }
+    bail!("column {column} is past line {line}");
+}
+
+fn required_i64(
+    ctx: &mut WorkflowContext,
+    object: &Map<String, Value>,
+    key: &str,
+) -> anyhow::Result<i64> {
+    object
+        .get(key)
+        .with_context(|| format!("missing {key}"))
+        .and_then(|value| eval_expr(ctx, value))
+        .and_then(|value| value_to_i64(&value))
+}
+
+fn match_ranges(text: &str, pattern: &str, regex: bool) -> anyhow::Result<Vec<(usize, usize)>> {
+    if regex {
+        return Ok(Regex::new(pattern)?
+            .find_iter(text)
+            .map(|matched| (matched.start(), matched.end()))
+            .collect());
+    }
+    Ok(text
+        .match_indices(pattern)
+        .map(|(start, matched)| (start, start + matched.len()))
+        .collect())
+}
+
+fn read_file(
+    ctx: &mut WorkflowContext,
+    step_id: &str,
+    step: &Map<String, Value>,
+    iteration: Option<usize>,
+) -> anyhow::Result<()> {
+    let spec = step
+        .get("read_file")
+        .and_then(Value::as_object)
+        .with_context(|| format!("`{step_id}` read_file must be an object"))?;
+    let path = resolve_input_path(
+        ctx,
+        spec.get("path")
+            .with_context(|| format!("`{step_id}` read_file missing path"))?,
+    )?;
+    let content =
+        fs::read_to_string(&path).with_context(|| format!("failed to read {}", path.display()))?;
+    if let Some(var) = spec.get("var").and_then(Value::as_str) {
+        ctx.vars
+            .insert(var.to_string(), Value::String(content.clone()));
+    }
+    let (digest, preview) = compact_text(&content);
+    ctx.steps.insert(
+        step_id.to_string(),
+        json_object([
+            ("status", Value::String("ok".to_string())),
+            ("path", Value::String(path.to_string_lossy().to_string())),
+            ("stdout", Value::String(content)),
+        ]),
+    );
+    ctx.log(json_object([
+        ("event", Value::String("read_file".to_string())),
+        ("id", Value::String(step_id.to_string())),
+        ("path", Value::String(path.to_string_lossy().to_string())),
+        ("iteration", option_usize_value(iteration)),
+    ]))?;
+    ctx.records.push(StepRecord {
+        id: step_id.to_string(),
+        status: "ok".to_string(),
+        elapsed_ms: 0,
+        rc: None,
+        stdout_digest: digest.filter(|digest| !digest.is_empty()),
+        stdout_preview: preview,
+        stderr_preview: None,
+        note: None,
+        iteration,
+    });
+    Ok(())
+}
+
+fn read_json(
+    ctx: &mut WorkflowContext,
+    step_id: &str,
+    step: &Map<String, Value>,
+    iteration: Option<usize>,
+) -> anyhow::Result<()> {
+    let spec = step
+        .get("read_json")
+        .and_then(Value::as_object)
+        .with_context(|| format!("`{step_id}` read_json must be an object"))?;
+    let path = resolve_input_path(
+        ctx,
+        spec.get("path")
+            .with_context(|| format!("`{step_id}` read_json missing path"))?,
+    )?;
+    let content =
+        fs::read_to_string(&path).with_context(|| format!("failed to read {}", path.display()))?;
+    let parsed: Value = serde_json::from_str(&content)
+        .with_context(|| format!("failed to parse JSON from {}", path.display()))?;
+    if let Some(var) = spec.get("var").and_then(Value::as_str) {
+        ctx.vars.insert(var.to_string(), parsed.clone());
+    }
+    ctx.steps.insert(
+        step_id.to_string(),
+        json_object([
+            ("status", Value::String("ok".to_string())),
+            ("path", Value::String(path.to_string_lossy().to_string())),
+            ("value", parsed),
+        ]),
+    );
+    ctx.log(json_object([
+        ("event", Value::String("read_json".to_string())),
+        ("id", Value::String(step_id.to_string())),
+        ("path", Value::String(path.to_string_lossy().to_string())),
+        ("iteration", option_usize_value(iteration)),
+    ]))?;
+    ctx.records.push(StepRecord {
+        id: step_id.to_string(),
+        status: "ok".to_string(),
+        elapsed_ms: 0,
+        rc: None,
+        stdout_digest: None,
+        stdout_preview: None,
+        stderr_preview: None,
+        note: None,
+        iteration,
+    });
+    Ok(())
+}
+
+fn write_json(
+    ctx: &mut WorkflowContext,
+    step_id: &str,
+    step: &Map<String, Value>,
+    iteration: Option<usize>,
+) -> anyhow::Result<()> {
+    let spec = step
+        .get("write_json")
+        .and_then(Value::as_object)
+        .with_context(|| format!("`{step_id}` write_json must be an object"))?;
+    let path = resolve_output_path(
+        ctx,
+        spec.get("path")
+            .with_context(|| format!("`{step_id}` write_json missing path"))?,
+    )?;
+    let value = eval_expr(
+        ctx,
+        spec.get("value")
+            .with_context(|| format!("`{step_id}` write_json missing value"))?,
+    )?;
+    let pretty = spec.get("pretty").and_then(Value::as_bool).unwrap_or(true);
+    let mut content = if pretty {
+        serde_json::to_string_pretty(&value)?
+    } else {
+        serde_json::to_string(&value)?
+    };
+    content.push('\n');
+    ensure_parent(&path)?;
+    fs::write(&path, content).with_context(|| format!("failed to write {}", path.display()))?;
+    ctx.steps.insert(
+        step_id.to_string(),
+        json_object([
+            ("status", Value::String("ok".to_string())),
+            ("path", Value::String(path.to_string_lossy().to_string())),
+            ("value", value),
+        ]),
+    );
+    ctx.log(json_object([
+        ("event", Value::String("write_json".to_string())),
+        ("id", Value::String(step_id.to_string())),
+        ("path", Value::String(path.to_string_lossy().to_string())),
+        ("iteration", option_usize_value(iteration)),
+    ]))?;
+    ctx.records.push(StepRecord {
+        id: step_id.to_string(),
+        status: "ok".to_string(),
+        elapsed_ms: 0,
+        rc: None,
+        stdout_digest: None,
+        stdout_preview: None,
+        stderr_preview: None,
+        note: None,
+        iteration,
+    });
+    Ok(())
+}
+
+fn assert_step(
+    ctx: &mut WorkflowContext,
+    step_id: &str,
+    step: &Map<String, Value>,
+    iteration: Option<usize>,
+) -> anyhow::Result<()> {
+    let condition = step
+        .get("assert")
+        .with_context(|| format!("`{step_id}` assert missing expression"))?;
+    let value = eval_expr(ctx, condition)?;
+    if !truthy(&value) {
+        let message = if let Some(message) = step.get("message") {
+            value_to_string(&render_value(ctx, message)?)
+        } else {
+            format!("assertion `{step_id}` failed")
+        };
+        bail!("{message}");
+    }
+    ctx.steps.insert(
+        step_id.to_string(),
+        json_object([
+            ("status", Value::String("ok".to_string())),
+            ("value", value.clone()),
+        ]),
+    );
+    ctx.log(json_object([
+        ("event", Value::String("assert".to_string())),
+        ("id", Value::String(step_id.to_string())),
+        ("iteration", option_usize_value(iteration)),
+    ]))?;
+    ctx.records.push(StepRecord {
+        id: step_id.to_string(),
+        status: "ok".to_string(),
+        elapsed_ms: 0,
+        rc: None,
+        stdout_digest: None,
+        stdout_preview: Some(value_to_string(&value)),
+        stderr_preview: None,
+        note: None,
+        iteration,
+    });
+    Ok(())
+}
+
+fn resolve_input_path(ctx: &WorkflowContext, value: &Value) -> anyhow::Result<PathBuf> {
+    let rendered = value_to_string(&render_value(ctx, value)?);
+    let path = PathBuf::from(rendered);
+    Ok(if path.is_absolute() {
+        path
+    } else {
+        ctx.root.join(path)
+    })
+}
+
+fn resolve_output_path(ctx: &WorkflowContext, value: &Value) -> anyhow::Result<PathBuf> {
+    let rendered = value_to_string(&render_value(ctx, value)?);
+    let path = PathBuf::from(rendered);
+    let path = if path.is_absolute() {
+        path
+    } else {
+        ctx.root.join(path)
+    };
+    if !path.starts_with(&ctx.root) {
+        bail!(
+            "write destination {} is outside workflow root {}",
+            path.display(),
+            ctx.root.display()
+        );
+    }
+    Ok(path)
 }
 
 struct CommandOutput {
@@ -615,6 +1262,21 @@ fn eval_object_expr(ctx: &mut WorkflowContext, expr: &Map<String, Value>) -> any
     if let Some(value) = expr.get("range") {
         return eval_range(ctx, value);
     }
+    if let Some(value) = expr.get("split") {
+        return eval_split(ctx, value);
+    }
+    if let Some(value) = expr.get("sort") {
+        return eval_sort(ctx, value);
+    }
+    if let Some(value) = expr.get("unique") {
+        return eval_unique(ctx, value);
+    }
+    if let Some(value) = expr.get("take") {
+        return eval_take(ctx, value);
+    }
+    if let Some(value) = expr.get("get") {
+        return eval_get(ctx, value);
+    }
     if let Some(value) = expr.get("join") {
         return eval_join(ctx, value);
     }
@@ -626,6 +1288,84 @@ fn eval_object_expr(ctx: &mut WorkflowContext, expr: &Map<String, Value>) -> any
     }
     if let Some(value) = expr.get("reduce") {
         return eval_reduce(ctx, value);
+    }
+    if let Some(value) = expr.get("all_of") {
+        return eval_quantifier(ctx, value, Quantifier::All);
+    }
+    if let Some(value) = expr.get("any_of") {
+        return eval_quantifier(ctx, value, Quantifier::Any);
+    }
+    if let Some(value) = expr.get("none_of") {
+        return eval_quantifier(ctx, value, Quantifier::None);
+    }
+    if let Some(value) = expr.get("count_if") {
+        return eval_count_if(ctx, value);
+    }
+    if let Some(value) = expr.get("find_if") {
+        return eval_find_if(ctx, value);
+    }
+    if let Some(value) = expr.get("partition") {
+        return eval_partition(ctx, value);
+    }
+    if let Some(value) = expr.get("group_by") {
+        return eval_group_by(ctx, value);
+    }
+    if let Some(value) = expr.get("scan") {
+        return eval_scan(ctx, value);
+    }
+    if let Some(value) = expr.get("set_union") {
+        return eval_set_union(ctx, value);
+    }
+    if let Some(value) = expr.get("set_intersection") {
+        return eval_set_intersection(ctx, value);
+    }
+    if let Some(value) = expr.get("set_difference") {
+        return eval_set_difference(ctx, value);
+    }
+    if let Some(value) = expr.get("set_includes") {
+        return eval_set_includes(ctx, value);
+    }
+    if let Some(value) = expr.get("min") {
+        return eval_min_max(ctx, value, MinMax::Min);
+    }
+    if let Some(value) = expr.get("max") {
+        return eval_min_max(ctx, value, MinMax::Max);
+    }
+    if let Some(value) = expr.get("enumerate") {
+        return eval_enumerate(ctx, value);
+    }
+    if let Some(value) = expr.get("zip") {
+        return eval_zip(ctx, value);
+    }
+    if let Some(value) = expr.get("parse_json") {
+        let text = value_to_string(&eval_expr(ctx, value)?);
+        return serde_json::from_str(&text).context("parse_json expression failed");
+    }
+    if let Some(value) = expr.get("to_json") {
+        return serde_json::to_string(&eval_expr(ctx, value)?)
+            .map(Value::String)
+            .context("to_json expression failed");
+    }
+    if let Some(value) = expr.get("keys") {
+        return eval_keys(ctx, value);
+    }
+    if let Some(value) = expr.get("values") {
+        return eval_values(ctx, value);
+    }
+    if let Some(value) = expr.get("entries") {
+        return eval_entries(ctx, value);
+    }
+    if let Some(value) = expr.get("from_entries") {
+        return eval_from_entries(ctx, value);
+    }
+    if let Some(value) = expr.get("merge") {
+        return eval_merge(ctx, value);
+    }
+    if let Some(value) = expr.get("pick") {
+        return eval_pick_omit(ctx, value, PickOmit::Pick);
+    }
+    if let Some(value) = expr.get("omit") {
+        return eval_pick_omit(ctx, value, PickOmit::Omit);
     }
     if let Some(value) = expr.get("not") {
         return Ok(Value::Bool(!truthy(&eval_expr(ctx, value)?)));
@@ -655,6 +1395,23 @@ fn eval_object_expr(ctx: &mut WorkflowContext, expr: &Map<String, Value>) -> any
         return Ok(Value::Bool(
             value_to_string(&haystack).contains(&value_to_string(&needle)),
         ));
+    }
+    if let Some(value) = expr.get("starts_with") {
+        let (haystack, needle) = eval_pair(ctx, value, "starts_with")?;
+        return Ok(Value::Bool(
+            value_to_string(&haystack).starts_with(&value_to_string(&needle)),
+        ));
+    }
+    if let Some(value) = expr.get("ends_with") {
+        let (haystack, needle) = eval_pair(ctx, value, "ends_with")?;
+        return Ok(Value::Bool(
+            value_to_string(&haystack).ends_with(&value_to_string(&needle)),
+        ));
+    }
+    if let Some(value) = expr.get("matches") {
+        let (text, pattern) = eval_pair(ctx, value, "matches")?;
+        let re = Regex::new(&value_to_string(&pattern))?;
+        return Ok(Value::Bool(re.is_match(&value_to_string(&text))));
     }
     for op in ["eq", "ne", "lt", "lte", "gt", "gte", "add", "sub"] {
         if let Some(value) = expr.get(op) {
@@ -688,6 +1445,87 @@ fn eval_range(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value>
         current += step;
     }
     Ok(Value::Array(out))
+}
+
+fn eval_split(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let (text, sep) = eval_pair(ctx, value, "split")?;
+    let text = value_to_string(&text);
+    let sep = value_to_string(&sep);
+    let items = if sep.is_empty() {
+        text.chars()
+            .map(|ch| Value::String(ch.to_string()))
+            .collect()
+    } else {
+        text.split(&sep)
+            .map(|item| Value::String(item.to_string()))
+            .collect()
+    };
+    Ok(Value::Array(items))
+}
+
+fn eval_sort(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let mut items = eval_expr(ctx, value)?
+        .as_array()
+        .cloned()
+        .context("sort expression must evaluate to an array")?;
+    items.sort_by_key(value_to_string);
+    Ok(Value::Array(items))
+}
+
+fn eval_unique(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let items = eval_expr(ctx, value)?
+        .as_array()
+        .cloned()
+        .context("unique expression must evaluate to an array")?;
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = Vec::new();
+    for item in items {
+        if seen.insert(value_to_string(&item)) {
+            out.push(item);
+        }
+    }
+    Ok(Value::Array(out))
+}
+
+fn eval_take(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let (items, count) = eval_pair(ctx, value, "take")?;
+    let items = items
+        .as_array()
+        .cloned()
+        .context("take items must be an array")?;
+    let count = usize::try_from(value_to_i64(&count)?.max(0)).unwrap_or(usize::MAX);
+    Ok(Value::Array(items.into_iter().take(count).collect()))
+}
+
+fn eval_get(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let spec = value
+        .as_object()
+        .context("get expression must be an object")?;
+    let container = eval_expr(
+        ctx,
+        spec.get("from").context("get expression missing from")?,
+    )?;
+    let key = eval_expr(ctx, spec.get("key").context("get expression missing key")?)?;
+    let fallback = spec
+        .get("default")
+        .map(|value| eval_expr(ctx, value))
+        .transpose()?;
+    let resolved = if let Some(index) = key.as_i64() {
+        container
+            .as_array()
+            .and_then(|items| {
+                usize::try_from(index)
+                    .ok()
+                    .and_then(|index| items.get(index))
+            })
+            .cloned()
+    } else {
+        container
+            .as_object()
+            .and_then(|object| object.get(&value_to_string(&key)))
+            .cloned()
+    };
+    Ok(resolved.or(fallback).unwrap_or(Value::Null))
 }
 
 fn eval_join(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
@@ -794,6 +1632,447 @@ fn eval_reduce(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value
         acc = next?;
     }
     Ok(acc)
+}
+
+enum Quantifier {
+    All,
+    Any,
+    None,
+}
+
+fn eval_quantifier(
+    ctx: &mut WorkflowContext,
+    value: &Value,
+    quantifier: Quantifier,
+) -> anyhow::Result<Value> {
+    let spec = value
+        .as_object()
+        .context("quantifier expression must be an object")?;
+    let var = spec.get("as").and_then(Value::as_str).unwrap_or("item");
+    let items = eval_items(ctx, spec, "quantifier")?;
+    let condition = spec.get("if").context("quantifier expression missing if")?;
+    let mut any_match = false;
+    let mut all_match = true;
+    for item in items {
+        let snapshot = apply_temp_vars(ctx, [(var.to_string(), item)]);
+        let matched = eval_expr(ctx, condition).map(|value| truthy(&value));
+        restore_temp_vars(ctx, snapshot);
+        let matched = matched?;
+        any_match |= matched;
+        all_match &= matched;
+        match quantifier {
+            Quantifier::All if !matched => return Ok(Value::Bool(false)),
+            Quantifier::Any if matched => return Ok(Value::Bool(true)),
+            Quantifier::None if matched => return Ok(Value::Bool(false)),
+            Quantifier::All | Quantifier::Any | Quantifier::None => {}
+        }
+    }
+    Ok(Value::Bool(match quantifier {
+        Quantifier::All => all_match,
+        Quantifier::Any => any_match,
+        Quantifier::None => true,
+    }))
+}
+
+fn eval_count_if(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let spec = value
+        .as_object()
+        .context("count_if expression must be an object")?;
+    let var = spec.get("as").and_then(Value::as_str).unwrap_or("item");
+    let items = eval_items(ctx, spec, "count_if")?;
+    let condition = spec.get("if").context("count_if expression missing if")?;
+    let mut count = 0_u64;
+    for item in items {
+        let snapshot = apply_temp_vars(ctx, [(var.to_string(), item)]);
+        let matched = eval_expr(ctx, condition).map(|value| truthy(&value));
+        restore_temp_vars(ctx, snapshot);
+        if matched? {
+            count += 1;
+        }
+    }
+    Ok(Value::Number(Number::from(count)))
+}
+
+fn eval_find_if(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let spec = value
+        .as_object()
+        .context("find_if expression must be an object")?;
+    let var = spec.get("as").and_then(Value::as_str).unwrap_or("item");
+    let items = eval_items(ctx, spec, "find_if")?;
+    let condition = spec.get("if").context("find_if expression missing if")?;
+    for item in items {
+        let snapshot = apply_temp_vars(ctx, [(var.to_string(), item.clone())]);
+        let matched = eval_expr(ctx, condition).map(|value| truthy(&value));
+        restore_temp_vars(ctx, snapshot);
+        if matched? {
+            return Ok(item);
+        }
+    }
+    Ok(Value::Null)
+}
+
+fn eval_partition(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let spec = value
+        .as_object()
+        .context("partition expression must be an object")?;
+    let var = spec.get("as").and_then(Value::as_str).unwrap_or("item");
+    let items = eval_items(ctx, spec, "partition")?;
+    let condition = spec.get("if").context("partition expression missing if")?;
+    let mut matched = Vec::new();
+    let mut rest = Vec::new();
+    for item in items {
+        let snapshot = apply_temp_vars(ctx, [(var.to_string(), item.clone())]);
+        let keep = eval_expr(ctx, condition).map(|value| truthy(&value));
+        restore_temp_vars(ctx, snapshot);
+        if keep? {
+            matched.push(item);
+        } else {
+            rest.push(item);
+        }
+    }
+    Ok(json_object([
+        ("matched", Value::Array(matched)),
+        ("rest", Value::Array(rest)),
+    ]))
+}
+
+fn eval_group_by(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let spec = value
+        .as_object()
+        .context("group_by expression must be an object")?;
+    let var = spec.get("as").and_then(Value::as_str).unwrap_or("item");
+    let items = eval_items(ctx, spec, "group_by")?;
+    let key_expr = spec.get("key").context("group_by expression missing key")?;
+    let mut groups: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    for item in items {
+        let snapshot = apply_temp_vars(ctx, [(var.to_string(), item.clone())]);
+        let key = eval_expr(ctx, key_expr).map(|value| value_to_string(&value));
+        restore_temp_vars(ctx, snapshot);
+        groups.entry(key?).or_default().push(item);
+    }
+    Ok(Value::Object(
+        groups
+            .into_iter()
+            .map(|(key, values)| (key, Value::Array(values)))
+            .collect(),
+    ))
+}
+
+fn eval_scan(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let spec = value
+        .as_object()
+        .context("scan expression must be an object")?;
+    let item_var = spec.get("as").and_then(Value::as_str).unwrap_or("item");
+    let acc_var = spec.get("acc").and_then(Value::as_str).unwrap_or("acc");
+    let items = eval_items(ctx, spec, "scan")?;
+    let mut acc = eval_expr(
+        ctx,
+        spec.get("initial")
+            .context("scan expression missing initial")?,
+    )?;
+    let expr = spec.get("expr").context("scan expression missing expr")?;
+    let mut out = Vec::new();
+    if spec
+        .get("include_initial")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+    {
+        out.push(acc.clone());
+    }
+    for item in items {
+        let snapshot = apply_temp_vars(
+            ctx,
+            [(acc_var.to_string(), acc), (item_var.to_string(), item)],
+        );
+        let next = eval_expr(ctx, expr);
+        restore_temp_vars(ctx, snapshot);
+        acc = next?;
+        out.push(acc.clone());
+    }
+    Ok(Value::Array(out))
+}
+
+fn eval_set_union(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let arrays = eval_array_exprs(ctx, value, "set_union")?;
+    let mut seen = BTreeSet::new();
+    let mut out = Vec::new();
+    for array in arrays {
+        for item in array {
+            if seen.insert(value_key(&item)) {
+                out.push(item);
+            }
+        }
+    }
+    Ok(Value::Array(out))
+}
+
+fn eval_set_intersection(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let arrays = eval_array_exprs(ctx, value, "set_intersection")?;
+    let [first, rest @ ..] = arrays.as_slice() else {
+        bail!("set_intersection expects at least one array");
+    };
+    let rest_sets = rest
+        .iter()
+        .map(|items| items.iter().map(value_key).collect::<BTreeSet<_>>())
+        .collect::<Vec<_>>();
+    let mut emitted = BTreeSet::new();
+    let out = first
+        .iter()
+        .filter(|item| {
+            let key = value_key(item);
+            emitted.insert(key.clone()) && rest_sets.iter().all(|set| set.contains(&key))
+        })
+        .cloned()
+        .collect();
+    Ok(Value::Array(out))
+}
+
+fn eval_set_difference(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let arrays = eval_array_exprs(ctx, value, "set_difference")?;
+    let [first, rest @ ..] = arrays.as_slice() else {
+        bail!("set_difference expects at least one array");
+    };
+    let excluded = rest
+        .iter()
+        .flat_map(|items| items.iter().map(value_key))
+        .collect::<BTreeSet<_>>();
+    let mut emitted = BTreeSet::new();
+    let out = first
+        .iter()
+        .filter(|item| {
+            let key = value_key(item);
+            emitted.insert(key.clone()) && !excluded.contains(&key)
+        })
+        .cloned()
+        .collect();
+    Ok(Value::Array(out))
+}
+
+fn eval_set_includes(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let arrays = eval_array_exprs(ctx, value, "set_includes")?;
+    let [haystack, needle] = arrays.as_slice() else {
+        bail!("set_includes expects exactly two arrays");
+    };
+    let haystack = haystack.iter().map(value_key).collect::<BTreeSet<_>>();
+    Ok(Value::Bool(
+        needle
+            .iter()
+            .map(value_key)
+            .all(|key| haystack.contains(&key)),
+    ))
+}
+
+enum MinMax {
+    Min,
+    Max,
+}
+
+fn eval_min_max(ctx: &mut WorkflowContext, value: &Value, mode: MinMax) -> anyhow::Result<Value> {
+    let items = eval_expr(ctx, value)?
+        .as_array()
+        .cloned()
+        .context("min/max expression must evaluate to an array")?;
+    let mut best: Option<Value> = None;
+    for item in items {
+        let replace = if let Some(best) = best.as_ref() {
+            let left = value_to_f64(&item)?;
+            let right = value_to_f64(best)?;
+            match mode {
+                MinMax::Min => left < right,
+                MinMax::Max => left > right,
+            }
+        } else {
+            true
+        };
+        if replace {
+            best = Some(item);
+        }
+    }
+    Ok(best.unwrap_or(Value::Null))
+}
+
+fn eval_enumerate(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let items = eval_expr(ctx, value)?
+        .as_array()
+        .cloned()
+        .context("enumerate expression must evaluate to an array")?;
+    Ok(Value::Array(
+        items
+            .into_iter()
+            .enumerate()
+            .map(|(index, value)| {
+                json_object([
+                    ("index", Value::Number(Number::from(index as u64))),
+                    ("value", value),
+                ])
+            })
+            .collect(),
+    ))
+}
+
+fn eval_zip(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let arrays = eval_array_exprs(ctx, value, "zip")?;
+    let length = arrays.iter().map(Vec::len).min().unwrap_or(0);
+    let mut out = Vec::with_capacity(length);
+    for index in 0..length {
+        out.push(Value::Array(
+            arrays.iter().map(|items| items[index].clone()).collect(),
+        ));
+    }
+    Ok(Value::Array(out))
+}
+
+fn eval_keys(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let object = eval_expr(ctx, value)?
+        .as_object()
+        .cloned()
+        .context("keys expression must evaluate to an object")?;
+    Ok(Value::Array(
+        object.keys().cloned().map(Value::String).collect(),
+    ))
+}
+
+fn eval_values(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let object = eval_expr(ctx, value)?
+        .as_object()
+        .cloned()
+        .context("values expression must evaluate to an object")?;
+    Ok(Value::Array(object.values().cloned().collect()))
+}
+
+fn eval_entries(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let object = eval_expr(ctx, value)?
+        .as_object()
+        .cloned()
+        .context("entries expression must evaluate to an object")?;
+    Ok(Value::Array(
+        object
+            .into_iter()
+            .map(|(key, value)| json_object([("key", Value::String(key)), ("value", value)]))
+            .collect(),
+    ))
+}
+
+fn eval_from_entries(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let entries = eval_expr(ctx, value)?
+        .as_array()
+        .cloned()
+        .context("from_entries expression must evaluate to an array")?;
+    let mut object = Map::new();
+    for entry in entries {
+        if let Some(entry) = entry.as_object() {
+            let key = entry
+                .get("key")
+                .map(value_to_string)
+                .context("from_entries object entry missing key")?;
+            let value = entry
+                .get("value")
+                .cloned()
+                .context("from_entries object entry missing value")?;
+            object.insert(key, value);
+        } else if let Some(entry) = entry.as_array() {
+            let [key, value] = entry.as_slice() else {
+                bail!("from_entries array entries must contain two values");
+            };
+            object.insert(value_to_string(key), value.clone());
+        } else {
+            bail!("from_entries expects entry objects or two-item arrays");
+        }
+    }
+    Ok(Value::Object(object))
+}
+
+fn eval_merge(ctx: &mut WorkflowContext, value: &Value) -> anyhow::Result<Value> {
+    let objects = value
+        .as_array()
+        .context("merge expression must be an array")?;
+    let mut merged = Map::new();
+    for object in objects {
+        let object = eval_expr(ctx, object)?
+            .as_object()
+            .cloned()
+            .context("merge items must evaluate to objects")?;
+        for (key, value) in object {
+            merged.insert(key, value);
+        }
+    }
+    Ok(Value::Object(merged))
+}
+
+enum PickOmit {
+    Pick,
+    Omit,
+}
+
+fn eval_pick_omit(
+    ctx: &mut WorkflowContext,
+    value: &Value,
+    mode: PickOmit,
+) -> anyhow::Result<Value> {
+    let spec = value
+        .as_object()
+        .context("pick/omit expression must be an object")?;
+    let object = eval_expr(
+        ctx,
+        spec.get("object")
+            .context("pick/omit expression missing object")?,
+    )?
+    .as_object()
+    .cloned()
+    .context("pick/omit object must evaluate to an object")?;
+    let keys = eval_expr(
+        ctx,
+        spec.get("keys")
+            .context("pick/omit expression missing keys")?,
+    )?
+    .as_array()
+    .cloned()
+    .context("pick/omit keys must evaluate to an array")?
+    .iter()
+    .map(value_to_string)
+    .collect::<BTreeSet<_>>();
+    Ok(Value::Object(
+        object
+            .into_iter()
+            .filter(|(key, _)| match mode {
+                PickOmit::Pick => keys.contains(key),
+                PickOmit::Omit => !keys.contains(key),
+            })
+            .collect(),
+    ))
+}
+
+fn eval_items(
+    ctx: &mut WorkflowContext,
+    spec: &Map<String, Value>,
+    op: &str,
+) -> anyhow::Result<Vec<Value>> {
+    eval_expr(
+        ctx,
+        spec.get("items")
+            .with_context(|| format!("{op} expression missing items"))?,
+    )?
+    .as_array()
+    .cloned()
+    .with_context(|| format!("{op} items must be an array"))
+}
+
+fn eval_array_exprs(
+    ctx: &mut WorkflowContext,
+    value: &Value,
+    op: &str,
+) -> anyhow::Result<Vec<Vec<Value>>> {
+    value
+        .as_array()
+        .with_context(|| format!("{op} expression must be an array"))?
+        .iter()
+        .map(|expr| {
+            eval_expr(ctx, expr)?
+                .as_array()
+                .cloned()
+                .with_context(|| format!("{op} arguments must evaluate to arrays"))
+        })
+        .collect()
 }
 
 fn eval_pair(ctx: &mut WorkflowContext, value: &Value, op: &str) -> anyhow::Result<(Value, Value)> {
@@ -983,6 +2262,10 @@ fn value_to_string(value: &Value) -> String {
         Value::Number(value) => value.to_string(),
         Value::Array(_) | Value::Object(_) => serde_json::to_string(value).unwrap_or_default(),
     }
+}
+
+fn value_key(value: &Value) -> String {
+    serde_json::to_string(value).unwrap_or_else(|_| value_to_string(value))
 }
 
 fn value_to_i64(value: &Value) -> anyhow::Result<i64> {

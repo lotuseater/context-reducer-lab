@@ -1,9 +1,90 @@
 {
   "name": "workflow-batch-codex-real-tasks",
   "vars": {
-    "codex_root": "C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex"
+    "codex_root": "C:\\Users\\Oleh\\Documents\\GitHub\\open_ai\\codex",
+    "edit_sandbox": "reports/tmp-workflow-edit-sandbox",
+    "probe_pattern": "workflow|Tool|tool|plan|shell|policy|batch|reduce",
+    "probe_files": [
+      "codex-rs/agent-policy/src/lib.rs",
+      "codex-rs/agent-policy/src/plan_prompt.rs",
+      "codex-rs/build-policy/src/lib.rs",
+      "codex-rs/core/src/tools/handlers/shell/shell_command.rs",
+      "codex-rs/core/src/tools/spec_plan.rs",
+      "codex-rs/prompt-reducer/src/lib.rs",
+      "codex-rs/tools/src/tool_config.rs"
+    ],
+    "edit_files": [
+      {
+        "src": "codex-rs/agent-policy/src/lib.rs",
+        "dst": "agent_policy_lib.rs"
+      },
+      {
+        "src": "codex-rs/core/src/tools/handlers/shell/shell_command.rs",
+        "dst": "shell_command.rs"
+      },
+      {
+        "src": "codex-rs/tools/src/tool_config.rs",
+        "dst": "tool_config.rs"
+      }
+    ]
   },
   "steps": [
+    {
+      "id": "repo_root",
+      "run": [
+        "git",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30
+    },
+    {
+      "id": "branch",
+      "run": [
+        "git",
+        "branch",
+        "--show-current"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30
+    },
+    {
+      "id": "head",
+      "run": [
+        "git",
+        "rev-parse",
+        "--short",
+        "HEAD"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30
+    },
+    {
+      "id": "upstream",
+      "run": [
+        "git",
+        "rev-parse",
+        "--abbrev-ref",
+        "--symbolic-full-name",
+        "@{u}"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30,
+      "fail_on_nonzero": false
+    },
+    {
+      "id": "active_rust_processes",
+      "run": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "Get-Process cargo,rustc -ErrorAction SilentlyContinue | Select-Object ProcessName,Id,CPU,StartTime | ConvertTo-Json -Depth 3"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30,
+      "fail_on_nonzero": false
+    },
     {
       "id": "build_status",
       "run": [
@@ -17,49 +98,40 @@
         "Status"
       ],
       "cwd": "${vars.codex_root}",
-      "timeout_sec": 120
-    },
-    {
-      "id": "mark_build_status",
-      "set": {
-        "build_status_ok": {
-          "eq": [
-            {
-              "ref": "steps.build_status.rc"
-            },
-            0
-          ]
-        }
-      }
+      "timeout_sec": 60
     },
     {
       "id": "deployed_version",
       "if": {
-        "ref": "vars.build_status_ok"
+        "eq": [
+          {
+            "ref": "steps.build_status.rc"
+          },
+          0
+        ]
       },
       "then": [
         {
-          "id": "version",
+          "id": "codex_version",
           "run": [
             "powershell",
             "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
             "-Command",
-            "$s = powershell -ExecutionPolicy Bypass -File scripts\\build-local-codex.ps1 -Mode Status | ConvertFrom-Json; & $s.wrapper_real_exe --version"
+            "$status = powershell -ExecutionPolicy Bypass -File scripts\\build-local-codex.ps1 -Mode Status | ConvertFrom-Json; & $status.wrapper_real_exe --version"
           ],
           "cwd": "${vars.codex_root}",
-          "timeout_sec": 120
+          "timeout_sec": 60
         }
       ],
       "else": [
         {
-          "id": "status_unavailable",
+          "id": "skip_version",
           "run": [
             "python",
             "-c",
             "print('build status unavailable')"
-          ]
+          ],
+          "timeout_sec": 30
         }
       ]
     },
@@ -82,6 +154,15 @@
             "ref": "steps.git_status.stdout"
           }
         },
+        "branch_line": {
+          "get": {
+            "from": {
+              "ref": "vars.git_status_lines"
+            },
+            "key": 0,
+            "default": ""
+          }
+        },
         "dirty_lines": {
           "filter": {
             "items": {
@@ -90,55 +171,668 @@
             "as": "line",
             "if": {
               "not": {
-                "or": [
+                "starts_with": [
                   {
-                    "eq": [
-                      {
-                        "ref": "vars.line"
-                      },
-                      ""
-                    ]
+                    "ref": "vars.line"
                   },
-                  {
-                    "contains": [
-                      {
-                        "ref": "vars.line"
-                      },
-                      "## "
-                    ]
-                  }
+                  "## "
                 ]
               }
             }
           }
         },
         "dirty_count": {
-          "reduce": {
+          "len": {
+            "ref": "vars.dirty_lines"
+          }
+        },
+        "dirty_paths": {
+          "map": {
             "items": {
               "ref": "vars.dirty_lines"
             },
-            "initial": 0,
-            "acc": "count",
             "as": "line",
             "expr": {
-              "add": [
-                {
-                  "ref": "vars.count"
+              "get": {
+                "from": {
+                  "split": [
+                    {
+                      "strip": {
+                        "ref": "vars.line"
+                      }
+                    },
+                    " "
+                  ]
                 },
-                1
+                "key": 1,
+                "default": ""
+              }
+            }
+          }
+        },
+        "status_prefixes": {
+          "unique": {
+            "map": {
+              "items": {
+                "ref": "vars.dirty_lines"
+              },
+              "as": "line",
+              "expr": {
+                "get": {
+                  "from": {
+                    "split": [
+                      {
+                        "strip": {
+                          "ref": "vars.line"
+                        }
+                      },
+                      " "
+                    ]
+                  },
+                  "key": 0,
+                  "default": ""
+                }
+              }
+            }
+          }
+        },
+        "modified_lines": {
+          "filter": {
+            "items": {
+              "ref": "vars.dirty_lines"
+            },
+            "as": "line",
+            "if": {
+              "starts_with": [
+                {
+                  "strip": {
+                    "ref": "vars.line"
+                  }
+                },
+                "M "
               ]
             }
           }
         },
+        "untracked_lines": {
+          "filter": {
+            "items": {
+              "ref": "vars.dirty_lines"
+            },
+            "as": "line",
+            "if": {
+              "starts_with": [
+                {
+                  "strip": {
+                    "ref": "vars.line"
+                  }
+                },
+                "?? "
+              ]
+            }
+          }
+        },
+        "rust_dirty_lines": {
+          "filter": {
+            "items": {
+              "ref": "vars.dirty_lines"
+            },
+            "as": "line",
+            "if": {
+              "matches": [
+                {
+                  "ref": "vars.line"
+                },
+                "\\.rs$"
+              ]
+            }
+          }
+        },
+        "cargo_dirty_lines": {
+          "filter": {
+            "items": {
+              "ref": "vars.dirty_lines"
+            },
+            "as": "line",
+            "if": {
+              "matches": [
+                {
+                  "ref": "vars.line"
+                },
+                "Cargo\\.(toml|lock)$"
+              ]
+            }
+          }
+        },
+        "policy_dirty_lines": {
+          "filter": {
+            "items": {
+              "ref": "vars.dirty_lines"
+            },
+            "as": "line",
+            "if": {
+              "matches": [
+                {
+                  "ref": "vars.line"
+                },
+                "(agent-policy|build-policy|exec_policy|shell|plan|prompt-reducer)"
+              ]
+            }
+          }
+        },
+        "dirty_rust_count": {
+          "len": {
+            "ref": "vars.rust_dirty_lines"
+          }
+        },
+        "dirty_cargo_count": {
+          "len": {
+            "ref": "vars.cargo_dirty_lines"
+          }
+        },
+        "dirty_policy_count": {
+          "len": {
+            "ref": "vars.policy_dirty_lines"
+          }
+        },
+        "sorted_dirty_preview": {
+          "take": [
+            {
+              "sort": {
+                "ref": "vars.dirty_lines"
+              }
+            },
+            12
+          ]
+        },
         "dirty_summary": {
           "join": {
             "items": {
-              "ref": "vars.dirty_lines"
+              "ref": "vars.sorted_dirty_preview"
             },
             "sep": " | "
           }
         }
       }
+    },
+    {
+      "id": "git_diff_name_only",
+      "if": {
+        "gt": [
+          {
+            "ref": "vars.dirty_count"
+          },
+          0
+        ]
+      },
+      "then": [
+        {
+          "id": "diff_names",
+          "run": [
+            "git",
+            "diff",
+            "--name-only"
+          ],
+          "cwd": "${vars.codex_root}",
+          "timeout_sec": 30,
+          "fail_on_nonzero": false
+        }
+      ],
+      "else": [
+        {
+          "id": "clean_tree",
+          "run": [
+            "python",
+            "-c",
+            "print('codex tree clean')"
+          ],
+          "timeout_sec": 30
+        }
+      ]
+    },
+    {
+      "id": "changed_rust_risk_scan",
+      "if": {
+        "gt": [
+          {
+            "ref": "vars.dirty_rust_count"
+          },
+          0
+        ]
+      },
+      "then": [
+        {
+          "id": "risk_scan",
+          "run": [
+            "powershell",
+            "-NoProfile",
+            "-Command",
+            "$files = git diff --name-only -- codex-rs | Where-Object { $_ -like '*.rs' }; if ($files) { rg -n 'TODO|FIXME|panic!|unwrap\\(|expect\\(' -- $files } else { 'no changed rust files' }"
+          ],
+          "cwd": "${vars.codex_root}",
+          "timeout_sec": 60,
+          "fail_on_nonzero": false
+        }
+      ],
+      "else": [
+        {
+          "id": "skip_risk_scan",
+          "run": [
+            "python",
+            "-c",
+            "print('no changed rust files')"
+          ],
+          "timeout_sec": 30
+        }
+      ]
+    },
+    {
+      "id": "probe_sources",
+      "for_each": {
+        "ref": "vars.probe_files"
+      },
+      "as": "probe_file",
+      "index_as": "probe_index",
+      "steps": [
+        {
+          "id": "rg_probe",
+          "run": [
+            "rg",
+            "-n",
+            "${vars.probe_pattern}",
+            "${vars.probe_file}"
+          ],
+          "cwd": "${vars.codex_root}",
+          "timeout_sec": 30
+        }
+      ]
+    },
+    {
+      "id": "cargo_policy_probe",
+      "run": [
+        "rg",
+        "-n",
+        "codex-build-policy|codex-agent-policy|codex-prompt-reducer",
+        "codex-rs/Cargo.toml",
+        "codex-rs/core/Cargo.toml",
+        "codex-rs/Cargo.lock"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30,
+      "fail_on_nonzero": false
+    },
+    {
+      "id": "recent_release_logs",
+      "run": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "Get-ChildItem logs -Filter 'test-local-release-*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 5 Name,Length,LastWriteTime | ConvertTo-Json -Depth 3"
+      ],
+      "cwd": "${vars.codex_root}",
+      "timeout_sec": 30,
+      "fail_on_nonzero": false
+    },
+    {
+      "id": "reset_edit_sandbox",
+      "run": [
+        "powershell",
+        "-NoProfile",
+        "-Command",
+        "Remove-Item -LiteralPath '${vars.edit_sandbox}' -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force -Path '${vars.edit_sandbox}' | Out-Null; 'ready'"
+      ],
+      "timeout_sec": 30
+    },
+    {
+      "id": "copy_edit_files",
+      "for_each": {
+        "ref": "vars.edit_files"
+      },
+      "as": "edit_file",
+      "index_as": "edit_index",
+      "steps": [
+        {
+          "id": "copy_source",
+          "copy_file": {
+            "from": "${vars.codex_root}/${vars.edit_file.src}",
+            "to": "${vars.edit_sandbox}/${vars.edit_file.dst}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "write_python_editor",
+      "write_file": {
+        "path": "${vars.edit_sandbox}/annotate_probe.py",
+        "content": "from pathlib import Path\nimport json\nimport re\nroot = Path('.')\nmarker = '// workflow-batch-edit-sandbox'\nsummary = {}\nfor path in sorted(root.glob('*.rs')):\n    text = path.read_text(encoding='utf-8')\n    hits = len(re.findall(r'\\b(tool|Tool|plan|shell|policy)\\b', text))\n    if marker not in text:\n        path.write_text(f'{marker}: {path.name}; hits={hits}\\n' + text, encoding='utf-8')\n    summary[path.name] = {'hits': hits, 'lines': len(text.splitlines())}\nPath('edit_summary.json').write_text(json.dumps(summary, indent=2, sort_keys=True), encoding='utf-8')\nprint(json.dumps(summary, sort_keys=True))\n"
+      }
+    },
+    {
+      "id": "run_python_editor",
+      "run": [
+        "python",
+        "annotate_probe.py"
+      ],
+      "cwd": "${vars.edit_sandbox}",
+      "timeout_sec": 30
+    },
+    {
+      "id": "append_policy_note",
+      "append_file": {
+        "path": "${vars.edit_sandbox}/agent_policy_lib.rs",
+        "content": "\n// workflow-batch-edit-sandbox: appended policy note\n"
+      }
+    },
+    {
+      "id": "edit_shell_copy_anywhere",
+      "edit_file": {
+        "path": "${vars.edit_sandbox}/shell_command.rs",
+        "operations": [
+          {
+            "op": "insert_at_line",
+            "line": 2,
+            "content": "// workflow-batch-edit-at-line: shell copy\n"
+          },
+          {
+            "op": "replace_span",
+            "start_line": 2,
+            "start_column": 1,
+            "end_line": 2,
+            "end_column": 3,
+            "content": "// workflow-batch-edit-span-prefix"
+          },
+          {
+            "op": "insert_at_position",
+            "line": 2,
+            "column": 1,
+            "content": "// workflow-batch-edit-at-position: shell copy\n"
+          },
+          {
+            "op": "insert_before",
+            "pattern": "pub struct ShellCommandHandler",
+            "content": "// workflow-batch-edit-before-struct\n"
+          },
+          {
+            "op": "insert_after",
+            "pattern": "fn supports_parallel_tool_calls",
+            "content": " /* workflow-batch-edit-after-function-name */"
+          }
+        ]
+      }
+    },
+    {
+      "id": "edit_tool_config_copy_anywhere",
+      "edit_file": {
+        "path": "${vars.edit_sandbox}/tool_config.rs",
+        "operations": [
+          {
+            "op": "insert_before",
+            "pattern": "pub struct ToolsConfig",
+            "content": "// workflow-batch-edit-before-tools-config\n"
+          },
+          {
+            "op": "replace",
+            "pattern": "pub struct ToolsConfig",
+            "content": "pub struct WorkflowBatchToolsConfig",
+            "count": 1
+          },
+          {
+            "op": "insert_after",
+            "pattern": "experimental_supported_tools",
+            "content": " /* workflow-batch-edit-after-field */",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "write_powershell_summarizer",
+      "write_file": {
+        "path": "${vars.edit_sandbox}/summarize-edits.ps1",
+        "content": "$files = Get-ChildItem -Filter *.rs | Sort-Object Name\n$files | ForEach-Object { [pscustomobject]@{ name = $_.Name; lines = (Get-Content -LiteralPath $_.FullName).Count; marker = (Select-String -LiteralPath $_.FullName -Pattern 'workflow-batch-edit-sandbox' -Quiet) } } | ConvertTo-Json -Depth 3\n"
+      }
+    },
+    {
+      "id": "run_powershell_summarizer",
+      "run": [
+        "powershell",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "summarize-edits.ps1"
+      ],
+      "cwd": "${vars.edit_sandbox}",
+      "timeout_sec": 30
+    },
+    {
+      "id": "write_edit_validator",
+      "write_file": {
+        "path": "${vars.edit_sandbox}/validate_edits.py",
+        "content": "from pathlib import Path\nimport json\nimport sys\nsummary = json.loads(Path('edit_summary.json').read_text(encoding='utf-8'))\nmissing = [p.name for p in sorted(Path('.').glob('*.rs')) if 'workflow-batch-edit-sandbox' not in p.read_text(encoding='utf-8')]\nresult = {'files': sorted(summary), 'missing': missing, 'count': len(summary)}\nprint(json.dumps(result, sort_keys=True))\nsys.exit(1 if missing else 0)\n"
+      }
+    },
+    {
+      "id": "run_edit_validator",
+      "run": [
+        "python",
+        "validate_edits.py"
+      ],
+      "cwd": "${vars.edit_sandbox}",
+      "timeout_sec": 30
+    },
+    {
+      "id": "read_edit_summary",
+      "read_file": {
+        "path": "${vars.edit_sandbox}/edit_summary.json",
+        "var": "edit_summary_json"
+      }
+    },
+    {
+      "id": "read_edit_summary_struct",
+      "read_json": {
+        "path": "${vars.edit_sandbox}/edit_summary.json",
+        "var": "edit_summary"
+      }
+    },
+    {
+      "id": "summarize_edit_outputs",
+      "set": {
+        "edit_summary_mentions_shell": {
+          "contains": [
+            {
+              "ref": "vars.edit_summary_json"
+            },
+            "shell_command.rs"
+          ]
+        },
+        "edit_summary_mentions_tool_config": {
+          "contains": [
+            {
+              "ref": "vars.edit_summary_json"
+            },
+            "tool_config.rs"
+          ]
+        },
+        "edited_file_count": {
+          "len": {
+            "ref": "vars.edit_files"
+          }
+        }
+      }
+    },
+    {
+      "id": "summarize_edit_algorithms",
+      "set": {
+        "edit_summary_files": {
+          "keys": {
+            "ref": "vars.edit_summary"
+          }
+        },
+        "edit_summary_round_trip": {
+          "parse_json": {
+            "to_json": {
+              "ref": "vars.edit_summary"
+            }
+          }
+        },
+        "edit_file_partition": {
+          "partition": {
+            "items": {
+              "ref": "vars.edit_files"
+            },
+            "as": "edit_file",
+            "if": {
+              "contains": [
+                {
+                  "get": {
+                    "from": {
+                      "ref": "vars.edit_file"
+                    },
+                    "key": "dst"
+                  }
+                },
+                "shell"
+              ]
+            }
+          }
+        },
+        "edit_file_groups": {
+          "group_by": {
+            "items": {
+              "ref": "vars.edit_files"
+            },
+            "as": "edit_file",
+            "key": {
+              "contains": [
+                {
+                  "get": {
+                    "from": {
+                      "ref": "vars.edit_file"
+                    },
+                    "key": "src"
+                  }
+                },
+                "core"
+              ]
+            }
+          }
+        },
+        "edit_file_scan": {
+          "scan": {
+            "items": {
+              "range": [
+                0,
+                {
+                  "ref": "vars.edited_file_count"
+                }
+              ]
+            },
+            "initial": 0,
+            "acc": "total",
+            "as": "n",
+            "expr": {
+              "add": [
+                {
+                  "ref": "vars.total"
+                },
+                {
+                  "ref": "vars.n"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "assert_edit_algorithms",
+      "assert": {
+        "and": [
+          {
+            "eq": [
+              {
+                "len": {
+                  "ref": "vars.edit_summary_files"
+                }
+              },
+              {
+                "ref": "vars.edited_file_count"
+              }
+            ]
+          },
+          {
+            "set_includes": [
+              {
+                "ref": "vars.edit_summary_files"
+              },
+              [
+                "agent_policy_lib.rs",
+                "shell_command.rs",
+                "tool_config.rs"
+              ]
+            ]
+          },
+          {
+            "eq": [
+              {
+                "len": {
+                  "get": {
+                    "from": {
+                      "ref": "vars.edit_file_partition"
+                    },
+                    "key": "matched"
+                  }
+                }
+              },
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "verify_edit_markers",
+      "for_each": {
+        "ref": "vars.edit_files"
+      },
+      "as": "edit_file",
+      "index_as": "edit_index",
+      "steps": [
+        {
+          "id": "rg_marker",
+          "run": [
+            "rg",
+            "-n",
+            "workflow-batch-edit-sandbox",
+            "${vars.edit_sandbox}/${vars.edit_file.dst}"
+          ],
+          "timeout_sec": 30
+        }
+      ]
+    },
+    {
+      "id": "verify_arbitrary_position_edits",
+      "run": [
+        "rg",
+        "-n",
+        "workflow-batch-edit-(at-line|at-position|span|before|after)",
+        "${vars.edit_sandbox}"
+      ],
+      "timeout_sec": 30
+    },
+    {
+      "id": "diff_edited_policy_copy",
+      "run": [
+        "git",
+        "diff",
+        "--no-index",
+        "--",
+        "${vars.codex_root}/codex-rs/agent-policy/src/lib.rs",
+        "${vars.edit_sandbox}/agent_policy_lib.rs"
+      ],
+      "timeout_sec": 30,
+      "fail_on_nonzero": false
     },
     {
       "id": "check_dirty_whitespace",
@@ -170,7 +864,8 @@
             "python",
             "-c",
             "print('codex tree clean')"
-          ]
+          ],
+          "timeout_sec": 30
         }
       ]
     }

@@ -1,0 +1,407 @@
+{
+  "name": "workflow-batch-canary",
+  "status": "ok",
+  "spec": "cases\\workflow_batch_canary.json",
+  "log": "reports\\workflow_batch_canary_codex_port.jsonl",
+  "vars": {
+    "algorithm_json": {
+      "alpha": 1,
+      "beta": 3,
+      "gamma": 4
+    },
+    "case_groups": {
+      "false": [
+        "default_cases.json",
+        "graphify_hook_use_cases.json",
+        "prompt_reduce_fixtures.json",
+        "prototype_first_cases.json",
+        "serena_benchmark_cases.json",
+        "workflow_batch_canary.json"
+      ],
+      "true": [
+        "workflow_batch_codex_readonly_matrix.json",
+        "workflow_batch_codex_real_tasks.json"
+      ]
+    },
+    "case_lines": [
+      "default_cases.json",
+      "graphify_hook_use_cases.json",
+      "prompt_reduce_fixtures.json",
+      "prototype_first_cases.json",
+      "serena_benchmark_cases.json",
+      "workflow_batch_canary.json",
+      "workflow_batch_codex_readonly_matrix.json",
+      "workflow_batch_codex_real_tasks.json"
+    ],
+    "case_partition": {
+      "matched": [
+        "workflow_batch_canary.json",
+        "workflow_batch_codex_readonly_matrix.json",
+        "workflow_batch_codex_real_tasks.json"
+      ],
+      "rest": [
+        "default_cases.json",
+        "graphify_hook_use_cases.json",
+        "prompt_reduce_fixtures.json",
+        "prototype_first_cases.json",
+        "serena_benchmark_cases.json"
+      ]
+    },
+    "counter": 3,
+    "edited_fixture": "alpha\nbeta-MID\nGAMMA\n",
+    "entries_round_trip": {
+      "beta": 3
+    },
+    "enumerated_probe": [
+      {
+        "index": 0,
+        "value": "left"
+      },
+      {
+        "index": 1,
+        "value": "right"
+      }
+    ],
+    "first_workflow_case": "workflow_batch_canary.json",
+    "json_round_trip": {
+      "beta": 3
+    },
+    "max": 3,
+    "merged_object": {
+      "alpha": 1,
+      "beta": 3,
+      "gamma": 4
+    },
+    "picked_object": {
+      "beta": 3
+    },
+    "python_ok": true,
+    "scan_totals": [
+      1,
+      3,
+      6,
+      10
+    ],
+    "set_difference_probe": [
+      "alpha",
+      "gamma"
+    ],
+    "set_intersection_probe": [
+      "beta"
+    ],
+    "set_union_probe": [
+      "alpha",
+      "beta",
+      "gamma"
+    ],
+    "workflow_case_count": 3,
+    "workflow_case_count_if": 3,
+    "workflow_case_names": "workflow_batch_canary.json,workflow_batch_codex_readonly_matrix.json,workflow_batch_codex_real_tasks.json",
+    "workflow_cases": [
+      "workflow_batch_canary.json",
+      "workflow_batch_codex_readonly_matrix.json",
+      "workflow_batch_codex_real_tasks.json"
+    ],
+    "zipped_probe": [
+      [
+        "a",
+        1
+      ],
+      [
+        "b",
+        2
+      ]
+    ]
+  },
+  "steps_total": 26,
+  "steps_failed": 0,
+  "steps_skipped": 0,
+  "steps": [
+    {
+      "id": "probe_version",
+      "status": "ok",
+      "elapsed_ms": 62,
+      "rc": 0,
+      "stdout_digest": "f61ccc592a7c6c2905382b32f752c97fe4a4a4ab",
+      "stdout_preview": "Python 3.14.4",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "mark_probe",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set [\"python_ok\"]",
+      "iteration": null
+    },
+    {
+      "id": "branch_on_probe.python_ready",
+      "status": "ok",
+      "elapsed_ms": 214,
+      "rc": 0,
+      "stdout_digest": "d633ede0f704771d7ab4aea0d4187424458dcf14",
+      "stdout_preview": "branch:then",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "branch_on_probe",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "then",
+      "iteration": null
+    },
+    {
+      "id": "bounded_counter[1].echo_counter",
+      "status": "ok",
+      "elapsed_ms": 111,
+      "rc": 0,
+      "stdout_digest": "d8448d264289d3289e1a9e8fc7bd43e26f7cc7b9",
+      "stdout_preview": "counter=0",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 1
+    },
+    {
+      "id": "bounded_counter[1].increment",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set [\"counter\"]",
+      "iteration": 1
+    },
+    {
+      "id": "bounded_counter[2].echo_counter",
+      "status": "ok",
+      "elapsed_ms": 53,
+      "rc": 0,
+      "stdout_digest": "10220ceefe91f093768a6f3ad17b8e7ca3718cd0",
+      "stdout_preview": "counter=1",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 2
+    },
+    {
+      "id": "bounded_counter[2].increment",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set [\"counter\"]",
+      "iteration": 2
+    },
+    {
+      "id": "bounded_counter[3].echo_counter",
+      "status": "ok",
+      "elapsed_ms": 53,
+      "rc": 0,
+      "stdout_digest": "fc51e9e2ce74f82908de82b6b4222a92bfe4c37d",
+      "stdout_preview": "counter=2",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 3
+    },
+    {
+      "id": "bounded_counter[3].increment",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set [\"counter\"]",
+      "iteration": 3
+    },
+    {
+      "id": "bounded_counter",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "iterations=3",
+      "iteration": null
+    },
+    {
+      "id": "list_cases",
+      "status": "ok",
+      "elapsed_ms": 106,
+      "rc": 0,
+      "stdout_digest": "7a26855dbdfa59c6b1ee0627b980ce54feaedb51",
+      "stdout_preview": "default_cases.json\ngraphify_hook_use_cases.json\nprompt_reduce_fixtures.json\nprototype_first_cases.json\nserena_benchmark_cases.json\nworkflow_batch_canary.json\nworkflow_batch_codex_r...[truncated]",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "functional_transforms",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set [\"case_lines\", \"workflow_case_count\", \"workflow_case_names\", \"workflow_cases\"]",
+      "iteration": null
+    },
+    {
+      "id": "algorithm_transforms",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set [\"case_groups\", \"case_partition\", \"entries_round_trip\", \"enumerated_probe\", \"first_workflow_case\", \"json_round_trip\", \"merged_object\", \"picked_object\", \"scan_totals\", \"set_difference_probe\", \"set_intersection_probe\", \"set_union_probe\", \"workflow_case_count_if\", \"zipped_probe\"]",
+      "iteration": null
+    },
+    {
+      "id": "assert_algorithm_transforms",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "write_edit_fixture",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "bytes=17",
+      "iteration": null
+    },
+    {
+      "id": "edit_fixture_any_position",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "changes=2",
+      "iteration": null
+    },
+    {
+      "id": "read_edited_fixture",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": "272bad6b481f42fc4bf263df15bffa688914d672",
+      "stdout_preview": "alpha\nbeta-MID\nGAMMA",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "assert_edit_fixture",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "write_algorithm_json",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "read_algorithm_json",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "assert_algorithm_json",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "visit_workflow_cases[0].echo_case",
+      "status": "ok",
+      "elapsed_ms": 56,
+      "rc": 0,
+      "stdout_digest": "575af6f6a1d4c8df9e4a90b1b1877c919f1dbc26",
+      "stdout_preview": "case-0:workflow_batch_canary.json",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 0
+    },
+    {
+      "id": "visit_workflow_cases[1].echo_case",
+      "status": "ok",
+      "elapsed_ms": 58,
+      "rc": 0,
+      "stdout_digest": "3983cd2e8fe5cf515e490dbbc59da91d3e23a2e5",
+      "stdout_preview": "case-1:workflow_batch_codex_readonly_matrix.json",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 1
+    },
+    {
+      "id": "visit_workflow_cases[2].echo_case",
+      "status": "ok",
+      "elapsed_ms": 110,
+      "rc": 0,
+      "stdout_digest": "42ce3eb6785d2ed4458dd02d835fa773cc2954af",
+      "stdout_preview": "case-2:workflow_batch_codex_real_tasks.json",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 2
+    },
+    {
+      "id": "visit_workflow_cases",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "items=3",
+      "iteration": null
+    }
+  ]
+}
