@@ -1,0 +1,7 @@
+[
+  "cold_start --collect_context--> context_loaded",
+  "context_loaded --choose_candidate--> candidate_ready",
+  "candidate_ready --run_candidate--> execution_done",
+  "execution_done --verify--> verified",
+  "verified --finish--> done"
+]

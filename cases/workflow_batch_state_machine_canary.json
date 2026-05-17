@@ -1,0 +1,330 @@
+{
+  "name": "workflow-batch-state-machine-canary",
+  "vars": {
+    "current_state": "cold_start",
+    "total_reward": 0,
+    "trace": [],
+    "transitions_seen": [],
+    "allowed_states": [
+      "cold_start",
+      "context_loaded",
+      "candidate_ready",
+      "execution_done",
+      "verified",
+      "done"
+    ],
+    "expected_transition_keys": [
+      "cold_start|collect_context",
+      "context_loaded|choose_candidate",
+      "candidate_ready|run_candidate",
+      "execution_done|verify",
+      "verified|finish"
+    ],
+    "observations": [
+      {
+        "signal": "need_context"
+      },
+      {
+        "signal": "need_decision"
+      },
+      {
+        "signal": "tool_ready"
+      },
+      {
+        "signal": "evidence_ready"
+      },
+      {
+        "signal": "complete"
+      }
+    ],
+    "policy": {
+      "cold_start|need_context": "collect_context",
+      "context_loaded|need_decision": "choose_candidate",
+      "candidate_ready|tool_ready": "run_candidate",
+      "execution_done|evidence_ready": "verify",
+      "verified|complete": "finish"
+    },
+    "transition_table": {
+      "cold_start|collect_context": {
+        "to": "context_loaded",
+        "reward": 1
+      },
+      "context_loaded|choose_candidate": {
+        "to": "candidate_ready",
+        "reward": 2
+      },
+      "candidate_ready|run_candidate": {
+        "to": "execution_done",
+        "reward": 2
+      },
+      "execution_done|verify": {
+        "to": "verified",
+        "reward": 3
+      },
+      "verified|finish": {
+        "to": "done",
+        "reward": 5
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "walk_machine",
+      "for_each": {
+        "ref": "vars.observations"
+      },
+      "as": "obs",
+      "steps": [
+        {
+          "id": "build_decision_key",
+          "set": {
+            "decision_key": {
+              "add": [
+                {
+                  "add": [
+                    {
+                      "ref": "vars.current_state"
+                    },
+                    "|"
+                  ]
+                },
+                {
+                  "ref": "vars.obs.signal"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "select_action",
+          "set": {
+            "action": {
+              "get": {
+                "from": {
+                  "ref": "vars.policy"
+                },
+                "key": {
+                  "ref": "vars.decision_key"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "build_transition_key",
+          "set": {
+            "transition_key": {
+              "add": [
+                {
+                  "add": [
+                    {
+                      "ref": "vars.current_state"
+                    },
+                    "|"
+                  ]
+                },
+                {
+                  "ref": "vars.action"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "load_transition",
+          "set": {
+            "transition": {
+              "get": {
+                "from": {
+                  "ref": "vars.transition_table"
+                },
+                "key": {
+                  "ref": "vars.transition_key"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "assert_transition_defined",
+          "assert": {
+            "ne": [
+              {
+                "ref": "vars.transition"
+              },
+              null
+            ]
+          }
+        },
+        {
+          "id": "describe_transition",
+          "set": {
+            "trace_label": {
+              "add": [
+                {
+                  "add": [
+                    {
+                      "add": [
+                        {
+                          "ref": "vars.current_state"
+                        },
+                        " --"
+                      ]
+                    },
+                    {
+                      "ref": "vars.action"
+                    }
+                  ]
+                },
+                {
+                  "add": [
+                    "--> ",
+                    {
+                      "get": {
+                        "from": {
+                          "ref": "vars.transition"
+                        },
+                        "key": "to"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "apply_transition",
+          "set": {
+            "current_state": {
+              "get": {
+                "from": {
+                  "ref": "vars.transition"
+                },
+                "key": "to"
+              }
+            },
+            "total_reward": {
+              "add": [
+                {
+                  "ref": "vars.total_reward"
+                },
+                {
+                  "get": {
+                    "from": {
+                      "ref": "vars.transition"
+                    },
+                    "key": "reward"
+                  }
+                }
+              ]
+            },
+            "trace": {
+              "set_union": [
+                {
+                  "ref": "vars.trace"
+                },
+                [
+                  {
+                    "ref": "vars.trace_label"
+                  }
+                ]
+              ]
+            },
+            "transitions_seen": {
+              "set_union": [
+                {
+                  "ref": "vars.transitions_seen"
+                },
+                [
+                  {
+                    "ref": "vars.transition_key"
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "id": "assert_state_allowed",
+          "assert": {
+            "set_includes": [
+              {
+                "ref": "vars.allowed_states"
+              },
+              [
+                {
+                  "ref": "vars.current_state"
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "assert_terminal_state",
+      "assert": {
+        "eq": [
+          {
+            "ref": "vars.current_state"
+          },
+          "done"
+        ]
+      }
+    },
+    {
+      "id": "assert_expected_reward",
+      "assert": {
+        "eq": [
+          {
+            "ref": "vars.total_reward"
+          },
+          13
+        ]
+      }
+    },
+    {
+      "id": "assert_transition_coverage",
+      "assert": {
+        "and": [
+          {
+            "eq": [
+              {
+                "set_difference": [
+                  {
+                    "ref": "vars.expected_transition_keys"
+                  },
+                  {
+                    "ref": "vars.transitions_seen"
+                  }
+                ]
+              },
+              []
+            ]
+          },
+          {
+            "eq": [
+              {
+                "len": {
+                  "ref": "vars.trace"
+                }
+              },
+              5
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "write_trace",
+      "write_json": {
+        "path": "reports/workflow_batch_state_machine_trace.json",
+        "value": {
+          "ref": "vars.trace"
+        },
+        "pretty": true
+      }
+    }
+  ]
+}

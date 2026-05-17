@@ -1,0 +1,593 @@
+{
+  "name": "workflow-batch-state-machine-canary",
+  "status": "ok",
+  "spec": "cases\\workflow_batch_state_machine_canary.json",
+  "log": "reports\\workflow_batch_state_machine_canary.jsonl",
+  "vars": {
+    "current_state": "done",
+    "total_reward": 13,
+    "trace": [
+      "cold_start --collect_context--> context_loaded",
+      "context_loaded --choose_candidate--> candidate_ready",
+      "candidate_ready --run_candidate--> execution_done",
+      "execution_done --verify--> verified",
+      "verified --finish--> done"
+    ],
+    "transitions_seen": [
+      "cold_start|collect_context",
+      "context_loaded|choose_candidate",
+      "candidate_ready|run_candidate",
+      "execution_done|verify",
+      "verified|finish"
+    ],
+    "allowed_states": [
+      "cold_start",
+      "context_loaded",
+      "candidate_ready",
+      "execution_done",
+      "verified",
+      "done"
+    ],
+    "expected_transition_keys": [
+      "cold_start|collect_context",
+      "context_loaded|choose_candidate",
+      "candidate_ready|run_candidate",
+      "execution_done|verify",
+      "verified|finish"
+    ],
+    "observations": [
+      {
+        "signal": "need_context"
+      },
+      {
+        "signal": "need_decision"
+      },
+      {
+        "signal": "tool_ready"
+      },
+      {
+        "signal": "evidence_ready"
+      },
+      {
+        "signal": "complete"
+      }
+    ],
+    "policy": {
+      "cold_start|need_context": "collect_context",
+      "context_loaded|need_decision": "choose_candidate",
+      "candidate_ready|tool_ready": "run_candidate",
+      "execution_done|evidence_ready": "verify",
+      "verified|complete": "finish"
+    },
+    "transition_table": {
+      "cold_start|collect_context": {
+        "to": "context_loaded",
+        "reward": 1
+      },
+      "context_loaded|choose_candidate": {
+        "to": "candidate_ready",
+        "reward": 2
+      },
+      "candidate_ready|run_candidate": {
+        "to": "execution_done",
+        "reward": 2
+      },
+      "execution_done|verify": {
+        "to": "verified",
+        "reward": 3
+      },
+      "verified|finish": {
+        "to": "done",
+        "reward": 5
+      }
+    },
+    "decision_key": "verified|complete",
+    "action": "finish",
+    "transition_key": "verified|finish",
+    "transition": {
+      "to": "done",
+      "reward": 5
+    },
+    "trace_label": "verified --finish--> done"
+  },
+  "steps_total": 45,
+  "steps_failed": 0,
+  "steps_skipped": 0,
+  "steps": [
+    {
+      "id": "walk_machine[0].build_decision_key",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['decision_key']",
+      "iteration": 0
+    },
+    {
+      "id": "walk_machine[0].select_action",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['action']",
+      "iteration": 0
+    },
+    {
+      "id": "walk_machine[0].build_transition_key",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['transition_key']",
+      "iteration": 0
+    },
+    {
+      "id": "walk_machine[0].load_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['transition']",
+      "iteration": 0
+    },
+    {
+      "id": "walk_machine[0].assert_transition_defined",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 0
+    },
+    {
+      "id": "walk_machine[0].describe_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['trace_label']",
+      "iteration": 0
+    },
+    {
+      "id": "walk_machine[0].apply_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['current_state', 'total_reward', 'trace', 'transitions_seen']",
+      "iteration": 0
+    },
+    {
+      "id": "walk_machine[0].assert_state_allowed",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 0
+    },
+    {
+      "id": "walk_machine[1].build_decision_key",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['decision_key']",
+      "iteration": 1
+    },
+    {
+      "id": "walk_machine[1].select_action",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['action']",
+      "iteration": 1
+    },
+    {
+      "id": "walk_machine[1].build_transition_key",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['transition_key']",
+      "iteration": 1
+    },
+    {
+      "id": "walk_machine[1].load_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['transition']",
+      "iteration": 1
+    },
+    {
+      "id": "walk_machine[1].assert_transition_defined",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 1
+    },
+    {
+      "id": "walk_machine[1].describe_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['trace_label']",
+      "iteration": 1
+    },
+    {
+      "id": "walk_machine[1].apply_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['current_state', 'total_reward', 'trace', 'transitions_seen']",
+      "iteration": 1
+    },
+    {
+      "id": "walk_machine[1].assert_state_allowed",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 1
+    },
+    {
+      "id": "walk_machine[2].build_decision_key",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['decision_key']",
+      "iteration": 2
+    },
+    {
+      "id": "walk_machine[2].select_action",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['action']",
+      "iteration": 2
+    },
+    {
+      "id": "walk_machine[2].build_transition_key",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['transition_key']",
+      "iteration": 2
+    },
+    {
+      "id": "walk_machine[2].load_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['transition']",
+      "iteration": 2
+    },
+    {
+      "id": "walk_machine[2].assert_transition_defined",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 2
+    },
+    {
+      "id": "walk_machine[2].describe_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['trace_label']",
+      "iteration": 2
+    },
+    {
+      "id": "walk_machine[2].apply_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['current_state', 'total_reward', 'trace', 'transitions_seen']",
+      "iteration": 2
+    },
+    {
+      "id": "walk_machine[2].assert_state_allowed",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 2
+    },
+    {
+      "id": "walk_machine[3].build_decision_key",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['decision_key']",
+      "iteration": 3
+    },
+    {
+      "id": "walk_machine[3].select_action",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['action']",
+      "iteration": 3
+    },
+    {
+      "id": "walk_machine[3].build_transition_key",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['transition_key']",
+      "iteration": 3
+    },
+    {
+      "id": "walk_machine[3].load_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['transition']",
+      "iteration": 3
+    },
+    {
+      "id": "walk_machine[3].assert_transition_defined",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 3
+    },
+    {
+      "id": "walk_machine[3].describe_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['trace_label']",
+      "iteration": 3
+    },
+    {
+      "id": "walk_machine[3].apply_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['current_state', 'total_reward', 'trace', 'transitions_seen']",
+      "iteration": 3
+    },
+    {
+      "id": "walk_machine[3].assert_state_allowed",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 3
+    },
+    {
+      "id": "walk_machine[4].build_decision_key",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['decision_key']",
+      "iteration": 4
+    },
+    {
+      "id": "walk_machine[4].select_action",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['action']",
+      "iteration": 4
+    },
+    {
+      "id": "walk_machine[4].build_transition_key",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['transition_key']",
+      "iteration": 4
+    },
+    {
+      "id": "walk_machine[4].load_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['transition']",
+      "iteration": 4
+    },
+    {
+      "id": "walk_machine[4].assert_transition_defined",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 4
+    },
+    {
+      "id": "walk_machine[4].describe_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['trace_label']",
+      "iteration": 4
+    },
+    {
+      "id": "walk_machine[4].apply_transition",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "set ['current_state', 'total_reward', 'trace', 'transitions_seen']",
+      "iteration": 4
+    },
+    {
+      "id": "walk_machine[4].assert_state_allowed",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": 4
+    },
+    {
+      "id": "walk_machine",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": "items=5",
+      "iteration": null
+    },
+    {
+      "id": "assert_terminal_state",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "assert_expected_reward",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "assert_transition_coverage",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": "true",
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    },
+    {
+      "id": "write_trace",
+      "status": "ok",
+      "elapsed_ms": 0,
+      "rc": null,
+      "stdout_digest": null,
+      "stdout_preview": null,
+      "stderr_preview": null,
+      "note": null,
+      "iteration": null
+    }
+  ]
+}
