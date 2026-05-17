@@ -411,12 +411,10 @@ fn set_vars(
                 }
             }
         }
-        if !made_progress {
-            if let Some((key, _)) = next.first() {
-                return Err(last_error
-                    .unwrap_or_else(|| anyhow::anyhow!("unknown evaluation failure"))
-                    .context(format!("failed to evaluate `{key}` in `{step_id}`")));
-            }
+        if !made_progress && let Some((key, _)) = next.first() {
+            return Err(last_error
+                .unwrap_or_else(|| anyhow::anyhow!("unknown evaluation failure"))
+                .context(format!("failed to evaluate `{key}` in `{step_id}`")));
         }
         pending = next;
     }
@@ -874,7 +872,7 @@ fn edit_content(
         .get("content")
         .map(|value| eval_expr(ctx, value).map(|value| value_to_string(&value)))
         .transpose()
-        .map(|value| value.unwrap_or_default())
+        .map(std::option::Option::unwrap_or_default)
 }
 
 fn edit_count(ctx: &mut WorkflowContext, operation: &Map<String, Value>) -> anyhow::Result<usize> {
@@ -2141,9 +2139,13 @@ fn render_template(ctx: &WorkflowContext, value: &str) -> anyhow::Result<String>
     let mut rendered = String::with_capacity(value.len());
     let mut last = 0;
     for captures in re.captures_iter(value) {
-        let matched = captures.get(0).expect("full match exists");
+        let Some(matched) = captures.get(0) else {
+            continue;
+        };
         rendered.push_str(&value[last..matched.start()]);
-        let ref_name = captures.get(1).expect("capture exists").as_str();
+        let Some(ref_name) = captures.get(1).map(|capture| capture.as_str()) else {
+            continue;
+        };
         rendered.push_str(&value_to_string(&resolve_ref(ctx, ref_name)?));
         last = matched.end();
     }
