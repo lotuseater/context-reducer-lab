@@ -22,6 +22,20 @@ RG_RE = re.compile(r"(?:^|\s)rg(?:\.exe)?\s+(.+)", re.I | re.S)
 SELECT_STRING_RE = re.compile(r"Select-String\s+(.+)", re.I | re.S)
 PATTERN_RE = re.compile(r"-(?:Pattern|e)\s+['\"]([^'\"]+)['\"]", re.I)
 QUOTED_RE = re.compile(r"['\"]([^'\"]+)['\"]")
+TOKEN_RE = re.compile(r"'([^']*)'|\"([^\"]*)\"|(\S+)")
+RG_VALUE_FLAGS = {
+    "-e",
+    "--regexp",
+    "-g",
+    "--glob",
+    "--iglob",
+    "-t",
+    "--type",
+    "-T",
+    "--type-not",
+}
+SELECT_PATH_FLAGS = {"-path", "-literalpath"}
+SELECT_PATTERN_FLAGS = {"-pattern"}
 
 
 @dataclass(frozen=True)
@@ -95,6 +109,22 @@ def normalize_path(path: str, assignments: dict[str, str]) -> str:
     return path.replace("/", "\\").rstrip(",)")
 
 
+def command_tokens(text: str) -> list[str]:
+    return [next(group for group in match.groups() if group is not None) for match in TOKEN_RE.finditer(text)]
+
+
+def looks_like_path_token(token: str) -> bool:
+    if not token or token.startswith("-"):
+        return False
+    if token in {"|", ";"}:
+        return False
+    if any(char in token for char in ("/", "\\")):
+        return True
+    if re.match(r"^[A-Za-z]:\\", token):
+        return True
+    return Path(token).suffix != ""
+
+
 def extract_get_content(text: str, session: str, source_line: int) -> Iterable[Access]:
     assignments = {name: value for name, value in PS_ASSIGN_RE.findall(text)}
     range_match = PS_RANGE_RE.search(text)
@@ -123,10 +153,23 @@ def extract_select_string(text: str, session: str, source_line: int) -> Iterable
         return
     body = match.group(1)
     pattern = ""
-    pattern_match = PATTERN_RE.search(body)
-    if pattern_match:
-        pattern = pattern_match.group(1)
-    paths = DRIVE_PATH_RE.findall(body)
+    paths: list[str] = []
+    tokens = command_tokens(body)
+    index = 0
+    while index < len(tokens):
+        token = tokens[index]
+        lower = token.lower()
+        if lower in SELECT_PATTERN_FLAGS and index + 1 < len(tokens):
+            pattern = tokens[index + 1]
+            index += 2
+            continue
+        if lower in SELECT_PATH_FLAGS and index + 1 < len(tokens):
+            paths.append(tokens[index + 1])
+            index += 2
+            continue
+        index += 1
+    if not paths:
+        paths = DRIVE_PATH_RE.findall(body)
     for path in paths:
         yield Access("search", normalize_path(path, {}), pattern, None, None, source_line, session)
 
@@ -136,23 +179,30 @@ def extract_rg(text: str, session: str, source_line: int) -> Iterable[Access]:
     if not match:
         return
     body = match.group(1)
-    quoted = QUOTED_RE.findall(body)
-    pattern = quoted[0] if quoted else ""
-    paths = [p for p in DRIVE_PATH_RE.findall(body) if ".jsonl" not in p.lower()]
+    pattern = ""
+    paths: list[str] = []
+    tokens = command_tokens(body)
+    index = 0
+    while index < len(tokens):
+        token = tokens[index]
+        lower = token.lower()
+        if lower in RG_VALUE_FLAGS:
+            if lower in {"-e", "--regexp"} and index + 1 < len(tokens):
+                pattern = tokens[index + 1]
+            index += 2
+            continue
+        if token.startswith("-"):
+            index += 1
+            continue
+        if not pattern:
+            pattern = token
+        elif looks_like_path_token(token):
+            paths.append(token)
+        index += 1
     if not paths:
-        tail = body
-        if quoted:
-            tail = body.split(quoted[0], 1)[-1]
-        paths = [
-            token.strip("'\"")
-            for token in re.split(r"\s+", tail)
-            if token
-            and not token.startswith("-")
-            and not token.startswith("'")
-            and not token.startswith('"')
-            and not token.endswith(".rs'")
-            and token not in {"-S"}
-        ]
+        paths = [p for p in DRIVE_PATH_RE.findall(body) if ".jsonl" not in p.lower()]
+    if not paths:
+        paths = ["(implicit cwd)"]
     for path in paths[:8]:
         if path in {"rg", "rg.exe"} or path.startswith("*."):
             continue
