@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -95,3 +96,42 @@ def test_whole_file_read_overlaps_later_filtered_range():
 
     assert accesses[1].range_text() == "80-120"
     assert report["overlapping_range_pairs"] == 1
+
+
+def test_detects_repeated_workflow_batch_read_file():
+    text = json.dumps(
+        {
+            "spec": {
+                "steps": [
+                    {"read_file": {"path": "src\\lib.rs"}},
+                    {"read_file": {"path": "src\\lib.rs"}},
+                ]
+            }
+        }
+    )
+
+    accesses = list(canary.extract_accesses(text, "fixture.jsonl", 1))
+    report = canary.analyze(accesses)
+
+    assert len(accesses) == 2
+    assert report["exact_repeated_accesses"] == 1
+
+
+def test_detects_repeated_workflow_batch_search_text():
+    text = json.dumps(
+        {
+            "spec": {
+                "steps": [
+                    {"search_text": {"path": "src", "pattern": "token_context"}},
+                    {"search_text": {"path": "src", "pattern": "token_context"}},
+                ]
+            }
+        }
+    )
+
+    accesses = list(canary.extract_accesses(text, "fixture.jsonl", 1))
+    report = canary.analyze(accesses)
+
+    assert len(accesses) == 2
+    assert report["exact_repeated_accesses"] == 1
+    assert report["repeated_searches"] == 1

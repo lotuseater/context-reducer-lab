@@ -214,9 +214,59 @@ def extract_rg(text: str, session: str, source_line: int) -> Iterable[Access]:
 
 
 def extract_accesses(text: str, session: str, source_line: int) -> Iterable[Access]:
+    stripped = text.strip()
+    if stripped.startswith("{"):
+        try:
+            structured = json.loads(stripped)
+        except json.JSONDecodeError:
+            structured = None
+        if isinstance(structured, dict):
+            yield from extract_workflow_batch_accesses(structured, session, source_line)
+
     yield from extract_get_content(text, session, source_line)
     yield from extract_select_string(text, session, source_line)
     yield from extract_rg(text, session, source_line)
+
+
+def extract_workflow_batch_accesses(value: Any, session: str, source_line: int) -> Iterable[Access]:
+    if isinstance(value, dict):
+        for key, payload in value.items():
+            key_lower = key.lower()
+            if key_lower in {"read_file", "read_json"}:
+                path = workflow_path(payload)
+                if path:
+                    yield Access("read", normalize_path(path, {}), "", None, None, source_line, session)
+            elif key_lower in {"search_text", "scoped_search"}:
+                path = workflow_path(payload) or "(implicit cwd)"
+                detail = workflow_pattern(payload)
+                yield Access("search", normalize_path(path, {}), detail, None, None, source_line, session)
+            else:
+                yield from extract_workflow_batch_accesses(payload, session, source_line)
+    elif isinstance(value, list):
+        for item in value:
+            yield from extract_workflow_batch_accesses(item, session, source_line)
+
+
+def workflow_path(payload: Any) -> str | None:
+    if isinstance(payload, str):
+        return payload
+    if not isinstance(payload, dict):
+        return None
+    for key in ("path", "file", "root", "dir"):
+        value = payload.get(key)
+        if isinstance(value, str) and value:
+            return value
+    return None
+
+
+def workflow_pattern(payload: Any) -> str:
+    if not isinstance(payload, dict):
+        return ""
+    for key in ("pattern", "query", "q"):
+        value = payload.get(key)
+        if isinstance(value, str):
+            return value
+    return ""
 
 
 def read_session(path: Path) -> list[Access]:
