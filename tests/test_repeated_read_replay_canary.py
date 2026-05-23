@@ -60,3 +60,38 @@ def test_detects_overlapping_powershell_line_ranges():
 
     assert report["total_accesses"] == 2
     assert report["overlapping_range_pairs"] == 1
+
+
+def test_get_content_raw_literal_path_uses_real_path():
+    accesses = list(
+        canary.extract_accesses(
+            "Get-Content -Raw -LiteralPath 'scripts\\repeated_read_replay_canary.py'",
+            "fixture.jsonl",
+            1,
+        )
+    )
+
+    assert len(accesses) == 1
+    assert accesses[0].target == "scripts\\repeated_read_replay_canary.py"
+
+
+def test_whole_file_read_overlaps_later_filtered_range():
+    accesses = list(
+        canary.extract_accesses(
+            "Get-Content -Raw -LiteralPath 'scripts\\repeated_read_replay_canary.py'",
+            "fixture.jsonl",
+            1,
+        )
+    )
+    accesses.extend(
+        canary.extract_accesses(
+            "$i=0; Get-Content -Path 'scripts\\repeated_read_replay_canary.py' | ForEach-Object { $i++; if ($i -ge 80 -and $i -le 120) { '{0}: {1}' -f $i,$_ } }",
+            "fixture.jsonl",
+            2,
+        )
+    )
+
+    report = canary.analyze(accesses)
+
+    assert accesses[1].range_text() == "80-120"
+    assert report["overlapping_range_pairs"] == 1
