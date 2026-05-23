@@ -1,0 +1,5 @@
+Set-Location 'C:\Users\Oleh\Documents\GitHub\context-reducer-lab'
+& python scripts\run_old_codex_prompt_variant_benchmark.py --matrix cases\batch_programming_prompt_variants_20260519_four_nudges_long.json --old-exe artifacts\codex-builds\no_batch_codex.exe --run-root artifacts\batch-programming-lab-20260519\four-nudge-long-sessions --report-json reports\batch-programming-four-nudges-long-2026-05-19.json --report-md reports\batch-programming-four-nudges-long-2026-05-19.md --timeout-seconds 300 > 'C:\Users\Oleh\Documents\GitHub\context-reducer-lab\artifacts\batch-programming-lab-20260519\four-nudge-long-sessions\driver-logs\full-benchmark.stdout.log' 2> 'C:\Users\Oleh\Documents\GitHub\context-reducer-lab\artifacts\batch-programming-lab-20260519\four-nudge-long-sessions\driver-logs\full-benchmark.stderr.log'
+$code = $LASTEXITCODE
+Set-Content -LiteralPath 'C:\Users\Oleh\Documents\GitHub\context-reducer-lab\artifacts\batch-programming-lab-20260519\four-nudge-long-sessions\driver-logs\full-benchmark.exitcode.txt' -Value $code
+exit $code

@@ -16,6 +16,15 @@ const DEFAULT_PATH_LIST_THRESHOLD: usize = 12;
 const DEFAULT_MIN_SAVED_TOKENS: usize = 128;
 const DEFAULT_PRESERVE_RECENT_ITEMS: usize = 4;
 const EXCERPT_CHARS: usize = 220;
+const SHORT_TOOL_BUNDLE_MIN_ITEMS: usize = 4;
+const SHORT_TOOL_BUNDLE_MIN_TOKENS: usize = 384;
+const SHORT_TOOL_ITEM_MIN_TOKENS: usize = 12;
+const SHORT_TOOL_ITEM_MAX_TOKENS: usize = 160;
+const SHORT_ASSISTANT_STATUS_BUNDLE_MIN_ITEMS: usize = 4;
+const SHORT_ASSISTANT_STATUS_BUNDLE_MIN_TOKENS: usize = 160;
+const SHORT_ASSISTANT_STATUS_ITEM_MIN_TOKENS: usize = 8;
+const SHORT_ASSISTANT_STATUS_ITEM_MAX_TOKENS: usize = 110;
+const TURN_AUDIT_MIN_TOOL_OUTPUT_CHARS: usize = 40;
 
 #[derive(Debug, Clone)]
 pub struct PromptReduceConfig {
@@ -146,12 +155,62 @@ pub struct ReductionDecision {
     pub note: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct PromptTurnAuditReport {
+    pub schema: &'static str,
+    pub sessions_root: String,
+    pub since: String,
+    pub until: String,
+    pub sessions_scanned: usize,
+    pub turns_scanned: usize,
+    pub original_tokens: usize,
+    pub reduced_tokens: usize,
+    pub saved_tokens: isize,
+    pub saved_percent: f64,
+    pub reason_summaries: Vec<PromptTurnAuditReasonSummary>,
+    pub reductions: Vec<PromptTurnAuditEntry>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PromptTurnAuditReasonSummary {
+    pub reason: String,
+    pub count: usize,
+    pub saved_tokens: isize,
+    pub original_tokens: usize,
+    pub reduced_tokens: usize,
+    pub saved_percent: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PromptTurnAuditEntry {
+    pub session: String,
+    pub turn_id: String,
+    pub turn_timestamp: String,
+    pub item_index: usize,
+    pub item_id: String,
+    pub source: String,
+    pub reason: String,
+    pub action: ReductionAction,
+    pub safety_class: String,
+    pub original_tokens: usize,
+    pub reduced_tokens: usize,
+    pub saved_tokens: isize,
+    pub artifact_path: Option<String>,
+    pub evidence_excerpt: String,
+}
+
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ReductionAction {
     Preserved,
     Reduced,
     Omitted,
+}
+
+#[derive(Debug, Copy, Clone)]
+struct CandidateThreshold {
+    min_chars: usize,
+    min_saved_tokens: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -165,6 +224,29 @@ struct CandidateReduction {
 enum CandidateDisposition {
     ArtifactReplacement,
     OmitFromPrompt,
+}
+
+#[derive(Debug)]
+struct PromptTurn {
+    turn_id: String,
+    timestamp: String,
+    items: Vec<PromptPacketItem>,
+}
+
+#[derive(Debug)]
+struct ShortToolOutputBundle {
+    indices: BTreeSet<usize>,
+    first_index: usize,
+    artifact_path: PathBuf,
+    replacement: String,
+}
+
+#[derive(Debug)]
+struct ShortAssistantStatusBundle {
+    indices: BTreeSet<usize>,
+    first_index: usize,
+    artifact_path: PathBuf,
+    replacement: String,
 }
 
 pub fn reduce_prompt_packet(
@@ -183,6 +265,19 @@ pub fn reduce_prompt_packet(
         .items
         .len()
         .saturating_sub(config.preserve_recent_items);
+    let short_tool_bundle = short_tool_output_bundle(packet, config, recent_item_start)?;
+    let short_assistant_status_bundle =
+        short_assistant_status_bundle(packet, config, recent_item_start)?;
+    if let Some(bundle) = &short_tool_bundle {
+        artifact_count += 1;
+        let artifact_text = short_tool_output_bundle_artifact(packet, &bundle.indices);
+        write_artifact(&bundle.artifact_path, &artifact_text)?;
+    }
+    if let Some(bundle) = &short_assistant_status_bundle {
+        artifact_count += 1;
+        let artifact_text = short_assistant_status_bundle_artifact(packet, &bundle.indices);
+        write_artifact(&bundle.artifact_path, &artifact_text)?;
+    }
     for (index, item) in packet.items.iter().enumerate() {
         let original = item.merged_text();
         let sha1 = sha1_hex(&original);
@@ -200,96 +295,168 @@ pub fn reduce_prompt_packet(
             recent_prompt_item,
         );
 
-        let (action, reason, replacement, artifact_path, note, include_in_prompt) =
-            if recent_prompt_item && candidate.is_none() {
+        let (action, reason, replacement, artifact_path, note, include_in_prompt) = if let Some(
+            bundle,
+        ) =
+            short_assistant_status_bundle
+                .as_ref()
+                .filter(|bundle| bundle.indices.contains(&index))
+        {
+            if index == bundle.first_index {
                 (
-                    ReductionAction::Preserved,
-                    "recent_prompt_item".to_string(),
-                    original.clone(),
-                    None,
-                    "kept inline so the next model step can use fresh context".to_string(),
+                    ReductionAction::Reduced,
+                    "short_assistant_status_bundle".to_string(),
+                    bundle.replacement.clone(),
+                    Some(bundle.artifact_path.clone()),
+                    format!(
+                        "stale assistant progress/status update bundled with {} low-utility updates",
+                        bundle.indices.len()
+                    ),
                     true,
                 )
-            } else if let Some(preserve_reason) =
-                exact_preserve_reason.filter(|_| candidate.is_none())
-            {
+            } else {
                 (
-                    ReductionAction::Preserved,
-                    preserve_reason.to_string(),
-                    original.clone(),
-                    None,
-                    "exact evidence must remain inline".to_string(),
+                    ReductionAction::Omitted,
+                    "short_assistant_status_bundle".to_string(),
+                    String::new(),
+                    Some(bundle.artifact_path.clone()),
+                    "bundled stale assistant progress/status update".to_string(),
                     true,
                 )
-            } else if let Some(candidate) = candidate {
-                let artifact_path = artifact_path_for(
-                    &config.artifact_dir,
-                    &packet.case_id,
-                    index,
+            }
+        } else if let Some(
+            bundle,
+        ) =
+            short_tool_bundle
+                .as_ref()
+                .filter(|bundle| bundle.indices.contains(&index))
+        {
+            if index == bundle.first_index {
+                (
+                    ReductionAction::Reduced,
+                    "short_tool_output_bundle".to_string(),
+                    bundle.replacement.clone(),
+                    Some(bundle.artifact_path.clone()),
+                    format!(
+                        "low next-turn utility short tool output bundled with {} recoverable items",
+                        bundle.indices.len()
+                    ),
+                    true,
+                )
+            } else {
+                (
+                    ReductionAction::Omitted,
+                    "short_tool_output_bundle".to_string(),
+                    String::new(),
+                    Some(bundle.artifact_path.clone()),
+                    "low next-turn utility short tool output covered by bundle pointer".to_string(),
+                    false,
+                )
+            }
+        } else if recent_prompt_item && candidate.is_none() {
+            (
+                ReductionAction::Preserved,
+                "recent_prompt_item".to_string(),
+                original.clone(),
+                None,
+                "kept inline so the next model step can use fresh context".to_string(),
+                true,
+            )
+        } else if let Some(preserve_reason) = exact_preserve_reason.filter(|_| candidate.is_none())
+        {
+            (
+                ReductionAction::Preserved,
+                preserve_reason.to_string(),
+                original.clone(),
+                None,
+                "exact evidence must remain inline".to_string(),
+                true,
+            )
+        } else if let Some(candidate) = candidate {
+            let artifact_path = artifact_path_for(
+                &config.artifact_dir,
+                &packet.case_id,
+                index,
+                candidate.reason,
+                &sha1,
+            );
+            if candidate.disposition == CandidateDisposition::OmitFromPrompt {
+                write_artifact(&artifact_path, &original)?;
+                artifact_count += 1;
+                (
+                    ReductionAction::Omitted,
+                    candidate.reason.to_string(),
+                    String::new(),
+                    Some(artifact_path),
+                    format!(
+                        "single-use prompt omitted after immediate-use window; {}",
+                        candidate
+                            .digest
+                            .lines()
+                            .next()
+                            .unwrap_or("single-use digest")
+                    ),
+                    false,
+                )
+            } else {
+                let threshold = candidate_threshold(candidate.reason, config);
+                let replacement = render_replacement(
                     candidate.reason,
+                    &candidate.digest,
+                    &artifact_path,
+                    original_chars,
+                    original_tokens,
                     &sha1,
                 );
-                if candidate.disposition == CandidateDisposition::OmitFromPrompt {
+                let replacement_tokens = approx_tokens(&replacement);
+                let saved_tokens = original_tokens.saturating_sub(replacement_tokens);
+                if original_chars < threshold.min_chars {
+                    (
+                        ReductionAction::Preserved,
+                        "below_min_candidate_chars".to_string(),
+                        original.clone(),
+                        None,
+                        format!(
+                            "candidate has {original_chars} chars below {} char threshold",
+                            threshold.min_chars
+                        ),
+                        true,
+                    )
+                } else if saved_tokens < threshold.min_saved_tokens {
+                    (
+                        ReductionAction::Preserved,
+                        "below_min_saved_tokens".to_string(),
+                        original.clone(),
+                        None,
+                        format!(
+                            "candidate saved {saved_tokens} tokens below {} token threshold",
+                            threshold.min_saved_tokens
+                        ),
+                        true,
+                    )
+                } else {
                     write_artifact(&artifact_path, &original)?;
                     artifact_count += 1;
                     (
-                        ReductionAction::Omitted,
+                        ReductionAction::Reduced,
                         candidate.reason.to_string(),
-                        String::new(),
+                        replacement,
                         Some(artifact_path),
-                        format!(
-                            "single-use prompt omitted after immediate-use window; {}",
-                            candidate
-                                .digest
-                                .lines()
-                                .next()
-                                .unwrap_or("single-use digest")
-                        ),
-                        false,
+                        "artifact-backed prompt replacement".to_string(),
+                        true,
                     )
-                } else {
-                    let replacement = render_replacement(
-                        candidate.reason,
-                        &candidate.digest,
-                        &artifact_path,
-                        original_chars,
-                        original_tokens,
-                        &sha1,
-                    );
-                    let replacement_tokens = approx_tokens(&replacement);
-                    let saved_tokens = original_tokens.saturating_sub(replacement_tokens);
-                    if saved_tokens < config.min_saved_tokens {
-                        (
-                            ReductionAction::Preserved,
-                            "below_min_saved_tokens".to_string(),
-                            original.clone(),
-                            None,
-                            format!("candidate saved {saved_tokens} tokens"),
-                            true,
-                        )
-                    } else {
-                        write_artifact(&artifact_path, &original)?;
-                        artifact_count += 1;
-                        (
-                            ReductionAction::Reduced,
-                            candidate.reason.to_string(),
-                            replacement,
-                            Some(artifact_path),
-                            "artifact-backed prompt replacement".to_string(),
-                            true,
-                        )
-                    }
                 }
-            } else {
-                (
-                    ReductionAction::Preserved,
-                    "unclassified_or_small".to_string(),
-                    original.clone(),
-                    None,
-                    "no conservative classifier matched".to_string(),
-                    true,
-                )
-            };
+            }
+        } else {
+            (
+                ReductionAction::Preserved,
+                "unclassified_or_small".to_string(),
+                original.clone(),
+                None,
+                "no conservative classifier matched".to_string(),
+                true,
+            )
+        };
 
         seen_hashes.insert(sha1.clone(), item.id.clone());
 
@@ -499,6 +666,197 @@ pub fn recent_session_files(root: &Path, max_sessions: usize) -> anyhow::Result<
     Ok(files)
 }
 
+pub fn prompt_turn_audit_from_sessions(
+    root: &Path,
+    since: &str,
+    until: &str,
+    max_sessions: usize,
+    config: &PromptReduceConfig,
+) -> anyhow::Result<PromptTurnAuditReport> {
+    let mut files = session_files_in_date_range(root, since, until, max_sessions)?;
+    files.retain(|path| {
+        fs::read_to_string(path)
+            .map(|text| prompt_reduction_related_text(&text))
+            .unwrap_or(false)
+    });
+
+    let mut reductions = Vec::new();
+    let mut turns_scanned = 0;
+    let mut original_tokens = 0usize;
+    let mut reduced_tokens = 0usize;
+    for session in &files {
+        let text = fs::read_to_string(session)
+            .with_context(|| format!("failed to read {}", session.display()))?;
+        for turn in prompt_turn_packets_from_session_text(session, &text) {
+            let PromptTurn {
+                turn_id,
+                timestamp,
+                items,
+            } = turn;
+            turns_scanned += 1;
+            let packet = PromptPacket {
+                case_id: format!(
+                    "turn-audit-{}-{}",
+                    safe_label(&session_label(session)),
+                    safe_label(&turn_id)
+                ),
+                items,
+            };
+            let (_reduced, report) = reduce_prompt_packet(&packet, config)?;
+            original_tokens = original_tokens.saturating_add(report.original_tokens);
+            reduced_tokens = reduced_tokens.saturating_add(report.reduced_tokens);
+            for (item_index, decision) in report
+                .decisions
+                .iter()
+                .enumerate()
+                .filter(|(_, decision)| decision.action != ReductionAction::Preserved)
+            {
+                let Some(item) = packet.items.get(item_index) else {
+                    continue;
+                };
+                reductions.push(PromptTurnAuditEntry {
+                    session: session.display().to_string(),
+                    turn_id: turn_id.clone(),
+                    turn_timestamp: timestamp.clone(),
+                    item_index,
+                    item_id: decision.item_id.clone(),
+                    source: decision.source.clone(),
+                    reason: decision.reason.clone(),
+                    action: decision.action,
+                    safety_class: safety_class_for_reason(&decision.reason).to_string(),
+                    original_tokens: decision.original_tokens,
+                    reduced_tokens: decision.reduced_tokens,
+                    saved_tokens: decision.saved_tokens,
+                    artifact_path: decision.artifact_path.clone(),
+                    evidence_excerpt: excerpt(&item.merged_text()),
+                });
+            }
+        }
+    }
+    let saved_tokens = original_tokens as isize - reduced_tokens as isize;
+    let saved_percent = if original_tokens == 0 {
+        0.0
+    } else {
+        saved_tokens as f64 * 100.0 / original_tokens as f64
+    };
+    let reason_summaries = turn_audit_reason_summaries(&reductions);
+
+    Ok(PromptTurnAuditReport {
+        schema: "prompt_turn_audit_v1",
+        sessions_root: root.display().to_string(),
+        since: since.to_string(),
+        until: until.to_string(),
+        sessions_scanned: files.len(),
+        turns_scanned,
+        original_tokens,
+        reduced_tokens,
+        saved_tokens,
+        saved_percent,
+        reason_summaries,
+        reductions,
+    })
+}
+
+fn turn_audit_reason_summaries(
+    reductions: &[PromptTurnAuditEntry],
+) -> Vec<PromptTurnAuditReasonSummary> {
+    let mut by_reason = BTreeMap::<String, (usize, isize, usize, usize)>::new();
+    for entry in reductions {
+        let summary = by_reason.entry(entry.reason.clone()).or_default();
+        summary.0 += 1;
+        summary.1 += entry.saved_tokens;
+        summary.2 += entry.original_tokens;
+        summary.3 += entry.reduced_tokens;
+    }
+    let mut summaries = by_reason
+        .into_iter()
+        .map(
+            |(reason, (count, saved_tokens, original_tokens, reduced_tokens))| {
+                let saved_percent = if original_tokens == 0 {
+                    0.0
+                } else {
+                    saved_tokens as f64 * 100.0 / original_tokens as f64
+                };
+                PromptTurnAuditReasonSummary {
+                    reason,
+                    count,
+                    saved_tokens,
+                    original_tokens,
+                    reduced_tokens,
+                    saved_percent,
+                }
+            },
+        )
+        .collect::<Vec<_>>();
+    summaries.sort_by(|left, right| {
+        right
+            .saved_tokens
+            .cmp(&left.saved_tokens)
+            .then_with(|| right.count.cmp(&left.count))
+            .then_with(|| left.reason.cmp(&right.reason))
+    });
+    summaries
+}
+
+pub fn markdown_turn_audit_report(report: &PromptTurnAuditReport) -> String {
+    let mut lines = vec![
+        "# Prompt Reduction Turn Audit".to_string(),
+        String::new(),
+        format!("- sessions root: `{}`", report.sessions_root),
+        format!("- date range: `{}` to `{}`", report.since, report.until),
+        format!("- sessions scanned: {}", report.sessions_scanned),
+        format!("- turns scanned: {}", report.turns_scanned),
+        format!("- reductions found: {}", report.reductions.len()),
+        format!("- original tokens estimate: {}", report.original_tokens),
+        format!("- reduced tokens estimate: {}", report.reduced_tokens),
+        format!("- saved tokens estimate: {}", report.saved_tokens),
+        format!("- saved percent: {:.2}%", report.saved_percent),
+        String::new(),
+        "## Reasons".to_string(),
+        "| Reason | Count | Saved | Original | Reduced | Saved % |".to_string(),
+        "| --- | ---: | ---: | ---: | ---: | ---: |".to_string(),
+    ];
+    for summary in &report.reason_summaries {
+        lines.push(format!(
+            "| `{}` | {} | {} | {} | {} | {:.2}% |",
+            summary.reason,
+            summary.count,
+            summary.saved_tokens,
+            summary.original_tokens,
+            summary.reduced_tokens,
+            summary.saved_percent
+        ));
+    }
+    lines.extend([
+        String::new(),
+        "## Reductions".to_string(),
+        "| Session | Turn | Item | Source | Reason | Action | Safety | Saved | Evidence | Artifact |"
+            .to_string(),
+        "| --- | --- | ---: | --- | --- | --- | --- | ---: | --- | --- |".to_string(),
+    ]);
+    for entry in &report.reductions {
+        lines.push(format!(
+            "| `{}` | `{}` | {} | `{}` | `{}` | {:?} | `{}` | {} | {} | {} |",
+            truncate(&entry.session, 80),
+            truncate(&entry.turn_id, 48),
+            entry.item_index,
+            truncate(&entry.source, 64),
+            entry.reason,
+            entry.action,
+            entry.safety_class,
+            entry.saved_tokens,
+            markdown_cell(&truncate(&entry.evidence_excerpt, 120)),
+            entry
+                .artifact_path
+                .as_deref()
+                .map(|path| format!("`{}`", truncate(path, 80)))
+                .unwrap_or_else(|| "(none)".to_string())
+        ));
+    }
+    lines.push(String::new());
+    lines.join("\n")
+}
+
 pub fn markdown_report(reports: &[PromptReduceReport], artifact_dir: &Path) -> String {
     let total_original = reports
         .iter()
@@ -597,32 +955,15 @@ fn classify_candidate(
         });
     }
 
-    let char_count = text.chars().count();
-    let old_source_read_candidate =
-        exact_preserve_reason == Some("source_read") && char_count >= config.min_reduce_chars / 2;
-    if recent_prompt_item {
-        if exact_preserve_reason.is_none()
-            && let Some(candidate) = recent_tool_output_candidate(source, text, config)
-        {
-            return Some(candidate);
-        }
-        return None;
-    }
-
-    if exact_preserve_reason.is_none()
-        && let Some(candidate) = single_use_prompt_candidate(source, text)
+    if !recent_prompt_item
+        && exact_preserve_reason.is_none()
+        && let Some(digest) = workflow_batch_success_digest(source, text)
     {
-        return Some(candidate);
-    }
-
-    if char_count < config.min_reduce_chars
-        && (char_count < config.min_reduce_chars / 2
-            || (exact_preserve_reason.is_some() && !old_source_read_candidate)
-            || !(is_medium_sized_message_reduction_candidate(text)
-                || is_medium_sized_tool_output_reduction_candidate(source, text, config)
-                || old_source_read_candidate))
-    {
-        return None;
+        return Some(CandidateReduction {
+            reason: "workflow_batch_success_digest",
+            digest,
+            disposition: CandidateDisposition::ArtifactReplacement,
+        });
     }
 
     if exact_preserve_reason == Some("source_read") {
@@ -645,6 +986,21 @@ fn classify_candidate(
             digest: source_read_digest(source, text),
             disposition: CandidateDisposition::ArtifactReplacement,
         });
+    }
+
+    if recent_prompt_item {
+        if exact_preserve_reason.is_none()
+            && let Some(candidate) = recent_tool_output_candidate(source, text, config)
+        {
+            return Some(candidate);
+        }
+        return None;
+    }
+
+    if exact_preserve_reason.is_none()
+        && let Some(candidate) = single_use_prompt_candidate(source, text)
+    {
+        return Some(candidate);
     }
 
     if exact_preserve_reason == Some("diff_hunk") {
@@ -688,6 +1044,14 @@ fn classify_candidate(
             reason: "completed_plan_checkpoint",
             digest: completed_plan_checkpoint_digest(text),
             disposition: CandidateDisposition::ArtifactReplacement,
+        });
+    }
+
+    if is_single_use_helper_prompt(text) {
+        return Some(CandidateReduction {
+            reason: "single_use_helper_prompt",
+            digest: helper_prompt_digest(text),
+            disposition: CandidateDisposition::OmitFromPrompt,
         });
     }
 
@@ -772,7 +1136,471 @@ fn classify_candidate(
         });
     }
 
+    if !recent_prompt_item
+        && exact_preserve_reason.is_none()
+        && let Some(digest) = recoverable_prior_context_digest(source, text)
+    {
+        return Some(CandidateReduction {
+            reason: "recoverable_prior_context",
+            digest,
+            disposition: CandidateDisposition::ArtifactReplacement,
+        });
+    }
+
     None
+}
+
+fn candidate_threshold(reason: &str, config: &PromptReduceConfig) -> CandidateThreshold {
+    match reason {
+        "duplicate_block" => CandidateThreshold {
+            min_chars: 256,
+            min_saved_tokens: 24,
+        },
+        "source_read_digest"
+        | "diff_hunk_digest"
+        | "compiler_diagnostic_digest"
+        | "build_status_digest"
+        | "search_result_digest"
+        | "path_inventory"
+        | "json_digest"
+        | "command_log_digest"
+        | "recent_build_status_digest"
+        | "recent_search_result_digest"
+        | "recent_path_inventory"
+        | "recent_json_digest"
+        | "recent_command_log_digest" => CandidateThreshold {
+            min_chars: 600,
+            min_saved_tokens: 32,
+        },
+        "self_review_inventory"
+        | "plan_review_prompt"
+        | "completed_plan_checkpoint"
+        | "proposed_plan_digest"
+        | "review_result_digest"
+        | "subagent_notification_digest"
+        | "assistant_findings_digest"
+        | "context_pack_digest" => CandidateThreshold {
+            min_chars: 900,
+            min_saved_tokens: 48,
+        },
+        "recoverable_prior_context" => CandidateThreshold {
+            min_chars: 1_200,
+            min_saved_tokens: 64,
+        },
+        "workflow_batch_success_digest" => CandidateThreshold {
+            min_chars: 320,
+            min_saved_tokens: 8,
+        },
+        _ => CandidateThreshold {
+            min_chars: config.min_reduce_chars,
+            min_saved_tokens: config.min_saved_tokens,
+        },
+    }
+}
+
+fn short_tool_output_bundle(
+    packet: &PromptPacket,
+    config: &PromptReduceConfig,
+    recent_item_start: usize,
+) -> anyhow::Result<Option<ShortToolOutputBundle>> {
+    let mut indices = BTreeSet::new();
+    let mut total_tokens = 0usize;
+    for (index, item) in packet.items.iter().enumerate() {
+        if index >= recent_item_start {
+            continue;
+        }
+        let text = item.merged_text();
+        if !is_short_recoverable_tool_output(&item.source, &text) {
+            continue;
+        }
+        let tokens = approx_tokens(&text);
+        if !(SHORT_TOOL_ITEM_MIN_TOKENS..=SHORT_TOOL_ITEM_MAX_TOKENS).contains(&tokens) {
+            continue;
+        }
+        indices.insert(index);
+        total_tokens += tokens;
+    }
+    if indices.len() < SHORT_TOOL_BUNDLE_MIN_ITEMS || total_tokens < SHORT_TOOL_BUNDLE_MIN_TOKENS {
+        return Ok(None);
+    }
+
+    let artifact_text = short_tool_output_bundle_artifact(packet, &indices);
+    let sha1 = sha1_hex(&artifact_text);
+    let artifact_path = artifact_path_for(
+        &config.artifact_dir,
+        &packet.case_id,
+        *indices.first().unwrap_or(&0),
+        "short_tool_output_bundle",
+        &sha1,
+    );
+    let replacement = render_short_tool_output_bundle_replacement(
+        packet,
+        &indices,
+        &artifact_path,
+        total_tokens,
+        &sha1,
+    );
+
+    Ok(Some(ShortToolOutputBundle {
+        first_index: *indices.first().unwrap_or(&0),
+        indices,
+        artifact_path,
+        replacement,
+    }))
+}
+
+fn short_assistant_status_bundle(
+    packet: &PromptPacket,
+    config: &PromptReduceConfig,
+    recent_item_start: usize,
+) -> anyhow::Result<Option<ShortAssistantStatusBundle>> {
+    let mut indices = BTreeSet::new();
+    let mut total_tokens = 0usize;
+    for (index, item) in packet.items.iter().enumerate() {
+        if index >= recent_item_start {
+            continue;
+        }
+        let text = item.merged_text();
+        if !is_short_assistant_status_update(&item.source, &text) {
+            continue;
+        }
+        let tokens = approx_tokens(&text);
+        if !(SHORT_ASSISTANT_STATUS_ITEM_MIN_TOKENS..=SHORT_ASSISTANT_STATUS_ITEM_MAX_TOKENS)
+            .contains(&tokens)
+        {
+            continue;
+        }
+        indices.insert(index);
+        total_tokens += tokens;
+    }
+    if indices.len() < SHORT_ASSISTANT_STATUS_BUNDLE_MIN_ITEMS
+        || total_tokens < SHORT_ASSISTANT_STATUS_BUNDLE_MIN_TOKENS
+    {
+        return Ok(None);
+    }
+    let bundle_text = indices
+        .iter()
+        .filter_map(|index| packet.items.get(*index))
+        .map(PromptPacketItem::merged_text)
+        .collect::<Vec<_>>()
+        .join("\n\n---\n\n");
+    let sha1 = sha1_hex(&bundle_text);
+    let artifact_path = artifact_path_for(
+        &config.artifact_dir,
+        &packet.case_id,
+        *indices.first().unwrap_or(&0),
+        "short_assistant_status_bundle",
+        &sha1,
+    );
+    let replacement =
+        render_short_assistant_status_bundle_replacement(packet, &indices, &artifact_path, total_tokens);
+
+    Ok(Some(ShortAssistantStatusBundle {
+        first_index: *indices.first().unwrap_or(&0),
+        indices,
+        artifact_path,
+        replacement,
+    }))
+}
+
+fn is_short_recoverable_tool_output(source: &str, text: &str) -> bool {
+    let lower_source = source.to_ascii_lowercase();
+    if !(lower_source.starts_with("shell_output:")
+        || lower_source.starts_with("tool_output:")
+        || lower_source.starts_with("message:tool"))
+    {
+        return false;
+    }
+    if exact_preserve_reason(source, text).is_some()
+        || (high_next_turn_utility_tool_output(text)
+            && !is_successful_workflow_batch_output(source, text))
+    {
+        return false;
+    }
+    true
+}
+
+fn high_next_turn_utility_tool_output(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    lower.contains("exit code: 1")
+        || lower.contains("exit code: 101")
+        || lower.contains("error:")
+        || lower.contains("panicked at")
+        || lower.contains("failed")
+        || lower.contains("test result: failed")
+        || lower.contains("git status")
+        || lower.contains("changes not staged")
+        || lower.contains("untracked files")
+        || lower.contains("conflict")
+        || lower.contains("merge ")
+}
+
+fn short_tool_output_bundle_artifact(packet: &PromptPacket, indices: &BTreeSet<usize>) -> String {
+    let mut lines = vec![
+        "short_tool_output_bundle_artifact".to_string(),
+        format!("case_id: {}", packet.case_id),
+        format!("items: {}", indices.len()),
+        "utility_estimate: low next-turn utility; older successful short tool outputs are recoverable if a later prompt needs exact evidence".to_string(),
+        String::new(),
+    ];
+    for index in indices {
+        let Some(item) = packet.items.get(*index) else {
+            continue;
+        };
+        let text = item.merged_text();
+        lines.extend([
+            format!("## item {index}: {}", item.id),
+            format!("source: {}", item.source),
+            format!("tokens_estimate: {}", approx_tokens(&text)),
+            format!("sha1: {}", sha1_hex(&text)),
+            "content:".to_string(),
+            text,
+            String::new(),
+        ]);
+    }
+    lines.join("\n")
+}
+
+fn render_short_tool_output_bundle_replacement(
+    packet: &PromptPacket,
+    indices: &BTreeSet<usize>,
+    artifact_path: &Path,
+    original_tokens: usize,
+    sha1: &str,
+) -> String {
+    let sources = indices
+        .iter()
+        .filter_map(|index| packet.items.get(*index))
+        .map(|item| truncate(&item.source, 80))
+        .take(8)
+        .collect::<Vec<_>>();
+    format!(
+        "[prompt reduction: short_tool_output_bundle]\noriginal_items: {}\noriginal_tokens_estimate: {original_tokens}\nsha1: {sha1}\nartifact: `{}`\nrecovery: read artifact before using exact short tool outputs.\n\nshort_tool_output_bundle\nutility_estimate: low next-turn utility\nselection: older successful short tool/command outputs; recent, failing, exact-evidence, and user/developer/system items preserved\nsources: {}",
+        indices.len(),
+        artifact_path.display(),
+        if sources.is_empty() {
+            "(unknown)".to_string()
+        } else {
+            sources.join(" | ")
+        }
+    )
+}
+
+fn short_assistant_status_bundle_artifact(
+    packet: &PromptPacket,
+    indices: &BTreeSet<usize>,
+) -> String {
+    let mut lines = vec![
+        "short_assistant_status_bundle_artifact".to_string(),
+        format!("case_id: {}", packet.case_id),
+        format!("items: {}", indices.len()),
+        "selection: stale assistant progress/status messages with low next-turn utility".to_string(),
+        String::new(),
+    ];
+    for index in indices {
+        if let Some(item) = packet.items.get(*index) {
+            let text = item.merged_text();
+            lines.extend([
+                format!("--- item {index} {}", item.id),
+                format!("source: {}", item.source),
+                format!("tokens_estimate: {}", approx_tokens(&text)),
+                format!("sha1: {}", sha1_hex(&text)),
+                "content:".to_string(),
+                text,
+                String::new(),
+            ]);
+        }
+    }
+    lines.join("\n")
+}
+
+fn render_short_assistant_status_bundle_replacement(
+    packet: &PromptPacket,
+    indices: &BTreeSet<usize>,
+    artifact_path: &Path,
+    original_tokens: usize,
+) -> String {
+    let samples = indices
+        .iter()
+        .filter_map(|index| packet.items.get(*index))
+        .map(|item| truncate(item.merged_text().trim(), 96))
+        .take(4)
+        .collect::<Vec<_>>();
+    format!(
+        "[prompt reduction: short_assistant_status_bundle]\noriginal_items: {}\noriginal_tokens_estimate: {original_tokens}\nartifact: `{}`\nrecovery: read artifact before using exact progress/status updates.\n\nshort_assistant_status_bundle\nutility_estimate: low next-turn utility\nselection: older assistant progress/status updates; recent, findings, handoffs, plans, failures, and user/developer/system items preserved\nsamples: {}",
+        indices.len(),
+        artifact_path.display(),
+        if samples.is_empty() {
+            "(none)".to_string()
+        } else {
+            samples.join(" | ")
+        }
+    )
+}
+
+fn is_short_assistant_status_update(source: &str, text: &str) -> bool {
+    let lower_source = source.to_ascii_lowercase();
+    if !lower_source.starts_with("message:assistant") {
+        return false;
+    }
+    if exact_preserve_reason(source, text).is_some() {
+        return false;
+    }
+    let trimmed = text.trim();
+    if trimmed.chars().count() > 520 || trimmed.lines().count() > 4 {
+        return false;
+    }
+    let lower = trimmed
+        .to_ascii_lowercase()
+        .replace('\u{2019}', "'")
+        .replace('\u{2018}', "'");
+    if has_durable_status_marker(&lower) {
+        return false;
+    }
+    let first_person_progress = [
+        "i'm ", "i am ", "i'll ", "i will ", "i've ", "i have ", "i started ",
+    ]
+    .iter()
+    .any(|prefix| lower.starts_with(prefix))
+        && [
+            "checking",
+            "reading",
+            "inspecting",
+            "looking",
+            "running",
+            "rerunning",
+            "watching",
+            "waiting",
+            "continuing",
+            "updating",
+            "testing",
+            "verifying",
+            "measuring",
+            "simulating",
+            "porting",
+            "working",
+            "gathering",
+            "building",
+            "starting",
+            "keeping",
+            "using",
+            "folding",
+        ]
+        .iter()
+        .any(|word| lower.contains(word));
+    let process_progress = lower.starts_with("the ")
+        && (lower.contains(" is still running")
+            || lower.contains(" is running")
+            || lower.contains(" is still working"));
+    first_person_progress || process_progress
+}
+
+fn has_durable_status_marker(lower: &str) -> bool {
+    [
+        "<proposed_plan",
+        "finding",
+        "blocker",
+        "failed",
+        "failure",
+        "error",
+        "panic",
+        "passed",
+        "verified",
+        "verification",
+        "handoff",
+        "final answer",
+        "artifact:",
+        "report:",
+        "committed",
+        "commit ",
+        "diff --git",
+        "*** begin patch",
+        "assert_eq!",
+    ]
+    .iter()
+    .any(|marker| lower.contains(marker))
+}
+
+fn workflow_batch_success_digest(source: &str, text: &str) -> Option<String> {
+    if !is_successful_workflow_batch_output(source, text) {
+        return None;
+    }
+    let summary = workflow_batch_summary_lines(text);
+    Some(format!(
+        "workflow_batch_success_digest\n{}\nlines_total: {}\nexcerpt:\n{}",
+        if summary.is_empty() {
+            "summary: successful workflow_batch output; exact step details are recoverable from the artifact"
+                .to_string()
+        } else {
+            summary.join("\n")
+        },
+        text.lines().count(),
+        excerpt(text)
+    ))
+}
+
+fn is_successful_workflow_batch_output(source: &str, text: &str) -> bool {
+    let lower_source = source.to_ascii_lowercase();
+    if !lower_source.contains("workflow_batch") {
+        return false;
+    }
+    if let Ok(Value::Object(map)) = serde_json::from_str::<Value>(text) {
+        let status_success = map
+            .get("status")
+            .and_then(Value::as_str)
+            .is_some_and(|status| status.eq_ignore_ascii_case("success"));
+        let steps_failed = map
+            .get("steps_failed")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
+        if status_success && steps_failed == 0 {
+            return true;
+        }
+    }
+    let lower = text.to_ascii_lowercase();
+    let compact = lower.split_whitespace().collect::<String>();
+    (compact.contains("\"status\":\"success\"")
+        || lower.contains("status: success")
+        || lower.contains("status = success"))
+        && !compact.contains("\"status\":\"failed\"")
+        && !lower.contains("status: failed")
+        && !workflow_batch_steps_failed_nonzero(text)
+}
+
+fn workflow_batch_steps_failed_nonzero(text: &str) -> bool {
+    text.lines().any(|line| {
+        let lower = line.to_ascii_lowercase();
+        lower.contains("steps_failed")
+            && line
+                .chars()
+                .any(|ch| ch.is_ascii_digit() && ch != '0')
+    })
+}
+
+fn workflow_batch_summary_lines(text: &str) -> Vec<String> {
+    text.lines()
+        .filter_map(|line| {
+            let trimmed = line.trim();
+            let lower = trimmed.to_ascii_lowercase();
+            if [
+                "status",
+                "report_path",
+                "log_path",
+                "steps_total",
+                "steps_failed",
+                "steps_skipped",
+                "vars",
+            ]
+            .iter()
+            .any(|marker| lower.contains(marker))
+            {
+                Some(truncate(trimmed, 160))
+            } else {
+                None
+            }
+        })
+        .take(16)
+        .collect()
 }
 
 fn recent_tool_output_candidate(
@@ -1009,6 +1837,56 @@ fn single_use_prompt_candidate(source: &str, text: &str) -> Option<CandidateRedu
     None
 }
 
+fn is_single_use_helper_prompt(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    if !(lower.contains("helper") || lower.contains("worker") || lower.contains("agent")) {
+        return false;
+    }
+    [
+        "context_area:",
+        "do_not_inspect:",
+        "scout_evidence:",
+        "why_agent / roi:",
+        "first_reads:",
+        "tool_hints:",
+        "token_tip:",
+        "verification:",
+        "handoff:",
+    ]
+    .iter()
+    .filter(|marker| lower.contains(*marker))
+    .count()
+        >= 6
+}
+
+fn helper_prompt_digest(text: &str) -> String {
+    let markers = [
+        "CONTEXT_AREA:",
+        "DO_NOT_INSPECT:",
+        "SCOUT_EVIDENCE:",
+        "WHY_AGENT / ROI:",
+        "FIRST_READS:",
+        "TOOL_HINTS:",
+        "TOKEN_TIP:",
+        "VERIFICATION:",
+        "HANDOFF:",
+    ]
+    .iter()
+    .filter(|marker| text.contains(*marker))
+    .copied()
+    .collect::<Vec<_>>();
+    format!(
+        "single_use_helper_prompt_digest\nmarkers: {}\nlines_total: {}\nexcerpt:\n{}",
+        if markers.is_empty() {
+            "(none)".to_string()
+        } else {
+            markers.join(", ")
+        },
+        text.lines().count(),
+        excerpt(text)
+    )
+}
+
 fn is_prompt_reduction_status_notice(source: &str, text: &str) -> bool {
     let lower_source = source.to_ascii_lowercase();
     let lower = text.trim_start().to_ascii_lowercase();
@@ -1127,33 +2005,6 @@ fn proposed_plan_digest(text: &str) -> String {
         text.lines().count(),
         excerpt(text)
     )
-}
-
-fn is_medium_sized_message_reduction_candidate(text: &str) -> bool {
-    is_self_review_anchor(text)
-        || is_plan_review_prompt(text)
-        || is_completed_plan_checkpoint(text)
-        || is_proposed_plan_message(text)
-        || is_review_result_message(text)
-        || is_subagent_notification_message(text)
-        || is_assistant_findings_message(text)
-}
-
-fn is_medium_sized_tool_output_reduction_candidate(
-    source: &str,
-    text: &str,
-    config: &PromptReduceConfig,
-) -> bool {
-    let lower_source = source.to_ascii_lowercase();
-    if !(lower_source.starts_with("shell_output:") || lower_source.starts_with("tool_output:")) {
-        return false;
-    }
-
-    build_status_digest(text).is_some()
-        || search_result_digest(source, text, config.path_list_threshold).is_some()
-        || inventory_paths(text).len() >= config.path_list_threshold
-        || json_digest(text).is_some()
-        || command_log_candidate(source, text)
 }
 
 fn is_review_result_message(text: &str) -> bool {
@@ -1527,6 +2378,30 @@ fn command_log_digest(text: &str) -> String {
     )
 }
 
+fn recoverable_prior_context_digest(source: &str, text: &str) -> Option<String> {
+    let lower_source = source.to_ascii_lowercase();
+    let recoverable_source = lower_source.starts_with("message:assistant")
+        || lower_source.starts_with("shell_output:")
+        || lower_source.starts_with("tool_output:")
+        || lower_source.starts_with("message:tool");
+    if !recoverable_source
+        || lower_source.starts_with("message:user")
+        || lower_source.starts_with("message:developer")
+        || lower_source.starts_with("message:system")
+        || looks_like_durable_instruction_block(text)
+    {
+        return None;
+    }
+
+    Some(format!(
+        "recoverable_prior_context_digest\nsource: {}\nlines_total: {}\nchars_total: {}\nsafety: recoverable artifact for prior non-user context unlikely to be needed next\nexcerpt:\n{}",
+        truncate(source, 160),
+        text.lines().count(),
+        text.chars().count(),
+        excerpt(text)
+    ))
+}
+
 fn search_result_digest(source: &str, text: &str, threshold: usize) -> Option<String> {
     let source_lower = source.to_ascii_lowercase();
     let source_suggests_search = source_lower.contains("rg ")
@@ -1749,6 +2624,200 @@ fn shell_command_from_arguments(payload: &Value) -> Option<String> {
         .map(ToString::to_string)
 }
 
+fn prompt_turn_packets_from_session_text(path: &Path, text: &str) -> Vec<PromptTurn> {
+    let mut pending_calls = HashMap::<String, String>::new();
+    let mut turns = Vec::<PromptTurn>::new();
+    let mut current = None::<PromptTurn>;
+    for (line_index, line) in text.lines().enumerate() {
+        let Ok(value) = serde_json::from_str::<Value>(line) else {
+            continue;
+        };
+        if value.get("type").and_then(Value::as_str) != Some("response_item") {
+            continue;
+        }
+        let timestamp = value
+            .get("timestamp")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string();
+        let Some(payload) = value.get("payload") else {
+            continue;
+        };
+        match payload.get("type").and_then(Value::as_str) {
+            Some("message") => {
+                let role = payload
+                    .get("role")
+                    .and_then(Value::as_str)
+                    .unwrap_or("message");
+                if role == "user" {
+                    if let Some(turn) = current.take()
+                        && !turn.items.is_empty()
+                    {
+                        turns.push(turn);
+                    }
+                    current = Some(PromptTurn {
+                        turn_id: format!("turn-{line_index}-user"),
+                        timestamp: timestamp.clone(),
+                        items: Vec::new(),
+                    });
+                }
+                if let Some(text) = message_text(payload)
+                    && text.chars().count() >= 500
+                {
+                    current
+                        .get_or_insert_with(|| PromptTurn {
+                            turn_id: format!("turn-{line_index}-prelude"),
+                            timestamp: timestamp.clone(),
+                            items: Vec::new(),
+                        })
+                        .items
+                        .push(PromptPacketItem {
+                            id: format!("line-{line_index}-{role}"),
+                            source: format!("message:{role}"),
+                            text,
+                            text_lines: Vec::new(),
+                        });
+                }
+            }
+            Some("function_call") => {
+                if let Some(call_id) = payload.get("call_id").and_then(Value::as_str) {
+                    let source = shell_command_from_arguments(payload)
+                        .map(|command| format!("shell_output:{command}"))
+                        .or_else(|| {
+                            payload
+                                .get("name")
+                                .and_then(Value::as_str)
+                                .map(|name| format!("tool_output:{name}"))
+                        })
+                        .unwrap_or_else(|| "tool_output:unknown".to_string());
+                    pending_calls.insert(call_id.to_string(), source);
+                }
+            }
+            Some("function_call_output") => {
+                let Some(text) = function_output_text(payload) else {
+                    continue;
+                };
+                if text.chars().count() < TURN_AUDIT_MIN_TOOL_OUTPUT_CHARS {
+                    continue;
+                }
+                let source = payload
+                    .get("call_id")
+                    .and_then(Value::as_str)
+                    .and_then(|call_id| pending_calls.remove(call_id))
+                    .unwrap_or_else(|| "tool_output:unknown".to_string());
+                current
+                    .get_or_insert_with(|| PromptTurn {
+                        turn_id: format!("turn-{line_index}-prelude"),
+                        timestamp: timestamp.clone(),
+                        items: Vec::new(),
+                    })
+                    .items
+                    .push(PromptPacketItem {
+                        id: format!("line-{line_index}-function-output"),
+                        source,
+                        text,
+                        text_lines: Vec::new(),
+                    });
+            }
+            _ => {}
+        }
+    }
+    if let Some(turn) = current
+        && !turn.items.is_empty()
+    {
+        turns.push(turn);
+    }
+    for turn in &mut turns {
+        if turn.timestamp.is_empty() {
+            turn.timestamp = session_label(path);
+        }
+    }
+    turns
+}
+
+fn session_files_in_date_range(
+    root: &Path,
+    since: &str,
+    until: &str,
+    max_sessions: usize,
+) -> anyhow::Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    collect_jsonl_files(root, &mut files)?;
+    files.retain(|path| {
+        session_date_key(path)
+            .map(|date| date.as_str() >= since && date.as_str() < until)
+            .unwrap_or(false)
+    });
+    files.sort_by_key(|path| path.display().to_string());
+    if max_sessions > 0 && files.len() > max_sessions {
+        files = files.split_off(files.len() - max_sessions);
+    }
+    Ok(files)
+}
+
+fn session_date_key(path: &Path) -> Option<String> {
+    let name = path.file_name()?.to_str()?;
+    let start = name.find("20")?;
+    name.get(start..start + 10).map(ToString::to_string)
+}
+
+fn prompt_reduction_related_text(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    [
+        "prompt reduction",
+        "prompt-reducer",
+        "codex-prompt-reducer",
+        "context-reducer-lab",
+        "source_read_digest",
+        "command_log_digest",
+        "json_digest",
+        "path_inventory",
+    ]
+    .iter()
+    .any(|needle| lower.contains(needle))
+}
+
+fn session_label(path: &Path) -> String {
+    path.file_stem()
+        .and_then(|stem| stem.to_str())
+        .unwrap_or("session")
+        .to_string()
+}
+
+fn safety_class_for_reason(reason: &str) -> &'static str {
+    match reason {
+        "duplicate_block" => "recoverable_duplicate",
+        "short_tool_output_bundle" => "artifact_backed_low_next_turn_utility_bundle",
+        "recoverable_prior_context" => "artifact_backed_unlikely_next",
+        "source_read_digest"
+        | "diff_hunk_digest"
+        | "compiler_diagnostic_digest"
+        | "build_status_digest"
+        | "search_result_digest"
+        | "path_inventory"
+        | "json_digest"
+        | "command_log_digest"
+        | "recent_build_status_digest"
+        | "recent_search_result_digest"
+        | "recent_path_inventory"
+        | "recent_json_digest"
+        | "recent_command_log_digest" => "artifact_backed_structured",
+        "self_review_inventory"
+        | "plan_review_prompt"
+        | "completed_plan_checkpoint"
+        | "proposed_plan_digest"
+        | "review_result_digest"
+        | "subagent_notification_digest"
+        | "assistant_findings_digest"
+        | "context_pack_digest" => "artifact_backed_summary",
+        _ => "artifact_backed_general",
+    }
+}
+
+fn markdown_cell(text: &str) -> String {
+    text.replace('|', "\\|").replace('\n', "<br>")
+}
+
 fn collect_jsonl_files(dir: &Path, files: &mut Vec<PathBuf>) -> anyhow::Result<()> {
     if !dir.exists() {
         return Ok(());
@@ -1783,6 +2852,269 @@ mod tests {
                 text_lines: Vec::new(),
             }],
         }
+    }
+
+    #[test]
+    fn reduces_small_duplicate_block_below_global_threshold() {
+        let text = "duplicate but recoverable evidence line\n".repeat(30);
+        let packet = PromptPacket {
+            case_id: "small-duplicate".to_string(),
+            items: vec![
+                PromptPacketItem {
+                    id: "first".to_string(),
+                    source: "message:user".to_string(),
+                    text: text.clone(),
+                    text_lines: Vec::new(),
+                },
+                PromptPacketItem {
+                    id: "second".to_string(),
+                    source: "message:user".to_string(),
+                    text,
+                    text_lines: Vec::new(),
+                },
+            ],
+        };
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("small-duplicate"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 12,
+            min_saved_tokens: 128,
+            preserve_recent_items: 0,
+        };
+
+        let (_reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert_eq!(report.decisions[1].action, ReductionAction::Reduced);
+        assert_eq!(report.decisions[1].reason, "duplicate_block");
+    }
+
+    #[test]
+    fn reduces_small_structured_command_log_below_global_threshold() {
+        let text = format!(
+            "Exit code: 0\nWall time: 0.4 seconds\nOutput:\n{}",
+            (0..36)
+                .map(|index| format!("line {index}: prompt reduction audit output"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        let packet = single_item_packet(
+            "small-command-log",
+            "cmd",
+            "shell_output:rg prompt reduction",
+            text,
+        );
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("small-command-log"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 12,
+            min_saved_tokens: 128,
+            preserve_recent_items: 0,
+        };
+
+        let (_reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert_eq!(report.decisions[0].action, ReductionAction::Reduced);
+        assert_eq!(report.decisions[0].reason, "command_log_digest");
+    }
+
+    #[test]
+    fn preserves_structured_candidate_below_candidate_threshold() {
+        let text = format!(
+            "Exit code: 0\nWall time: 0.1 seconds\nOutput:\n{}",
+            (0..8)
+                .map(|index| format!("line {index}: short output"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        let packet = single_item_packet(
+            "tiny-command-log",
+            "cmd",
+            "shell_output:rg prompt reduction",
+            text,
+        );
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("tiny-command-log"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 12,
+            min_saved_tokens: 128,
+            preserve_recent_items: 0,
+        };
+
+        let (_reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert_eq!(report.decisions[0].action, ReductionAction::Preserved);
+        assert_eq!(report.decisions[0].reason, "below_min_candidate_chars");
+    }
+
+    #[test]
+    fn reduces_recoverable_prior_context_unlikely_next_prompt() {
+        let text = "Earlier assistant progress update with local observations. ".repeat(40);
+        let packet = single_item_packet(
+            "recoverable-prior-context",
+            "assistant-old",
+            "message:assistant",
+            text,
+        );
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("recoverable-prior-context"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 12,
+            min_saved_tokens: 128,
+            preserve_recent_items: 0,
+        };
+
+        let (reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert_eq!(report.decisions[0].action, ReductionAction::Reduced);
+        assert_eq!(report.decisions[0].reason, "recoverable_prior_context");
+        assert!(
+            reduced.items[0]
+                .text
+                .contains("recoverable_prior_context_digest")
+        );
+    }
+
+    #[test]
+    fn bundles_many_short_low_utility_tool_outputs() {
+        let items = (0..12)
+            .map(|index| PromptPacketItem {
+                id: format!("cmd-{index}"),
+                source: format!("shell_output:echo short-{index}"),
+                text: format!(
+                    "Exit code: 0\nWall time: 0.{index} seconds\nOutput:\n{}",
+                    "successful short command output with no next-step signal\n".repeat(4)
+                ),
+                text_lines: Vec::new(),
+            })
+            .collect::<Vec<_>>();
+        let packet = PromptPacket {
+            case_id: "short-tool-bundle".to_string(),
+            items,
+        };
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("short-tool-bundle"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 12,
+            min_saved_tokens: 128,
+            preserve_recent_items: 0,
+        };
+
+        let (reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert_eq!(report.decisions[0].action, ReductionAction::Reduced);
+        assert_eq!(report.decisions[0].reason, "short_tool_output_bundle");
+        assert!(
+            report
+                .decisions
+                .iter()
+                .skip(1)
+                .all(|decision| decision.action == ReductionAction::Omitted
+                    && decision.reason == "short_tool_output_bundle")
+        );
+        assert_eq!(reduced.items.len(), 1);
+        assert!(
+            reduced.items[0]
+                .text
+                .contains("utility_estimate: low next-turn utility")
+        );
+        assert_eq!(report.artifacts, 1);
+    }
+
+    #[test]
+    fn does_not_bundle_short_failed_tool_outputs() {
+        let items = (0..12)
+            .map(|index| PromptPacketItem {
+                id: format!("cmd-{index}"),
+                source: format!("shell_output:test-command-{index}"),
+                text: format!(
+                    "Exit code: 1\nWall time: 0.{index} seconds\nOutput:\nerror: important failure {index}"
+                ),
+                text_lines: Vec::new(),
+            })
+            .collect::<Vec<_>>();
+        let packet = PromptPacket {
+            case_id: "short-failed-tools".to_string(),
+            items,
+        };
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("short-failed-tools"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 12,
+            min_saved_tokens: 128,
+            preserve_recent_items: 0,
+        };
+
+        let (_reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert!(
+            report
+                .decisions
+                .iter()
+                .all(|decision| decision.reason != "short_tool_output_bundle")
+        );
+    }
+
+    #[test]
+    fn turn_audit_records_prompt_reduction_session_entries() {
+        let root = temp_artifact_dir("turn-audit-root");
+        fs::create_dir_all(&root).unwrap();
+        let session = root.join("rollout-2026-05-16T00-00-00-test.jsonl");
+        let command_output = format!(
+            "Exit code: 0\nWall time: 0.2 seconds\nOutput:\n{}",
+            (0..40)
+                .map(|index| format!("line {index}: prompt reduction command output"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        let lines = vec![
+            serde_json::json!({
+                "timestamp": "2026-05-16T00:00:00Z",
+                "type": "response_item",
+                "payload": {
+                    "type": "message",
+                    "role": "user",
+                    "content": [{"type": "input_text", "text": "prompt reduction audit"}]
+                }
+            })
+            .to_string(),
+            serde_json::json!({
+                "timestamp": "2026-05-16T00:00:01Z",
+                "type": "response_item",
+                "payload": {
+                    "type": "function_call",
+                    "name": "shell_command",
+                    "call_id": "call-1",
+                    "arguments": "{\"command\":\"rg prompt reduction\"}"
+                }
+            })
+            .to_string(),
+            serde_json::json!({
+                "timestamp": "2026-05-16T00:00:02Z",
+                "type": "response_item",
+                "payload": {
+                    "type": "function_call_output",
+                    "call_id": "call-1",
+                    "output": command_output
+                }
+            })
+            .to_string(),
+        ];
+        fs::write(&session, lines.join("\n")).unwrap();
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("turn-audit-artifacts"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 12,
+            min_saved_tokens: 128,
+            preserve_recent_items: 0,
+        };
+
+        let report =
+            prompt_turn_audit_from_sessions(&root, "2026-05-16", "2026-05-18", 10, &config)
+                .unwrap();
+
+        assert_eq!(report.sessions_scanned, 1);
+        assert_eq!(report.turns_scanned, 1);
+        assert_eq!(report.reductions[0].reason, "command_log_digest");
     }
 
     #[test]
@@ -2355,7 +3687,7 @@ mod tests {
         let (reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
 
         assert_eq!(report.decisions[0].action, ReductionAction::Preserved);
-        assert_eq!(report.decisions[0].reason, "unclassified_or_small");
+        assert_eq!(report.decisions[0].reason, "below_min_candidate_chars");
         assert_eq!(reduced.items[0].text, output);
     }
 
@@ -2733,5 +4065,200 @@ mod tests {
 
         assert!(raw_tokens > 190_000);
         assert!(text_tokens < 200);
+    }
+
+    #[test]
+    fn bundles_many_stale_assistant_status_updates() {
+        let packet = PromptPacket {
+            case_id: "assistant-status".to_string(),
+            items: (0..5)
+                .map(|index| PromptPacketItem {
+                    id: format!("status-{index}"),
+                    source: "message:assistant".to_string(),
+                    text: format!(
+                        "I'm checking prompt reducer batch {index} and reading the current \
+                         status output before the next targeted pass."
+                    ),
+                    text_lines: Vec::new(),
+                })
+                .chain(std::iter::once(PromptPacketItem {
+                    id: "tail-user".to_string(),
+                    source: "message:user".to_string(),
+                    text: "keep going".to_string(),
+                    text_lines: Vec::new(),
+                }))
+                .collect(),
+        };
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("assistant-status-bundle"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 8,
+            min_saved_tokens: 128,
+            preserve_recent_items: 1,
+        };
+
+        let (reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert_eq!(report.decisions[0].reason, "short_assistant_status_bundle");
+        assert_eq!(report.decisions[0].action, ReductionAction::Reduced);
+        assert_eq!(report.decisions[1].action, ReductionAction::Omitted);
+        assert!(reduced.items[0]
+            .text
+            .contains("short_assistant_status_bundle"));
+        assert!(reduced.items[5].text.contains("keep going"));
+    }
+
+    #[test]
+    fn keeps_recent_or_durable_assistant_status_updates() {
+        let packet = PromptPacket {
+            case_id: "assistant-status-keep".to_string(),
+            items: vec![
+                PromptPacketItem {
+                    id: "finding".to_string(),
+                    source: "message:assistant".to_string(),
+                    text: "Finding: the workflow_batch report failed and needs inspection."
+                        .to_string(),
+                    text_lines: Vec::new(),
+                },
+                PromptPacketItem {
+                    id: "recent-status".to_string(),
+                    source: "message:assistant".to_string(),
+                    text: "I'm checking the final report before answering.".to_string(),
+                    text_lines: Vec::new(),
+                },
+            ],
+        };
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("assistant-status-keep"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 8,
+            min_saved_tokens: 128,
+            preserve_recent_items: 2,
+        };
+
+        let (reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert!(report
+            .decisions
+            .iter()
+            .all(|decision| decision.action == ReductionAction::Preserved));
+        assert!(reduced.items[0].text.contains("failed"));
+        assert!(reduced.items[1].text.contains("final report"));
+    }
+
+    #[test]
+    fn reduces_stale_workflow_batch_success_summary() {
+        let summary = serde_json::json!({
+            "status": "success",
+            "report_path": "reports/workflow_batch_codex_reacher_matrix.json",
+            "log_path": "reports/workflow_batch_codex_reacher_matrix.jsonl",
+            "steps_total": 7,
+            "steps_failed": 0,
+            "steps_skipped": 0,
+            "vars": {
+                "matrix": "current-codex",
+                "notes": "successful workflow_batch summary ".repeat(24)
+            }
+        })
+        .to_string();
+        let packet = PromptPacket {
+            case_id: "workflow-batch-success".to_string(),
+            items: vec![PromptPacketItem {
+                id: "batch-output".to_string(),
+                source: "tool_output:workflow_batch".to_string(),
+                text: summary,
+                text_lines: Vec::new(),
+            }],
+        };
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("workflow-batch-success"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 8,
+            min_saved_tokens: 128,
+            preserve_recent_items: 0,
+        };
+
+        let (reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert_eq!(report.decisions[0].reason, "workflow_batch_success_digest");
+        assert!(reduced.items[0]
+            .text
+            .contains("workflow_batch_success_digest"));
+        assert!(reduced.items[0].text.contains("report_path"));
+    }
+
+    #[test]
+    fn preserves_workflow_batch_failed_summary() {
+        let summary = serde_json::json!({
+            "status": "failed",
+            "report_path": "reports/workflow_batch_codex_reacher_matrix.json",
+            "steps_total": 7,
+            "steps_failed": 1,
+            "error": "assertion failed"
+        })
+        .to_string();
+        let packet = PromptPacket {
+            case_id: "workflow-batch-failed".to_string(),
+            items: vec![PromptPacketItem {
+                id: "batch-output".to_string(),
+                source: "tool_output:workflow_batch".to_string(),
+                text: summary,
+                text_lines: Vec::new(),
+            }],
+        };
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("workflow-batch-failed"),
+            min_reduce_chars: 1,
+            path_list_threshold: 8,
+            min_saved_tokens: 1,
+            preserve_recent_items: 0,
+        };
+
+        let (reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert!(report
+            .decisions
+            .iter()
+            .all(|decision| decision.action == ReductionAction::Preserved));
+        assert!(reduced.items[0].text.contains("assertion failed"));
+    }
+
+    #[test]
+    fn omits_stale_single_use_helper_prompt() {
+        let helper_prompt = [
+            "You are a bounded helper for prompt reducer work.",
+            "CONTEXT_AREA: codex-rs/prompt-reducer/src/lib.rs only.",
+            "DO_NOT_INSPECT: unrelated UI code.",
+            "SCOUT_EVIDENCE: root already inspected first moves.",
+            "WHY_AGENT / ROI: bounded review saves root context.",
+            "FIRST_READS: read the reducer tests.",
+            "TOOL_HINTS: use rg and small file slices.",
+            "TOKEN_TIP: stay narrow.",
+            "VERIFICATION: report the smallest proof.",
+            "HANDOFF: summarize files read and blockers.",
+        ]
+        .join("\n");
+        let packet = PromptPacket {
+            case_id: "helper-prompt".to_string(),
+            items: vec![PromptPacketItem {
+                id: "helper".to_string(),
+                source: "message:user".to_string(),
+                text: helper_prompt,
+                text_lines: Vec::new(),
+            }],
+        };
+        let config = PromptReduceConfig {
+            artifact_dir: temp_artifact_dir("helper-prompt"),
+            min_reduce_chars: 2_000,
+            path_list_threshold: 8,
+            min_saved_tokens: 128,
+            preserve_recent_items: 0,
+        };
+
+        let (reduced, report) = reduce_prompt_packet(&packet, &config).unwrap();
+
+        assert_eq!(report.decisions[0].reason, "single_use_helper_prompt");
+        assert_eq!(report.decisions[0].action, ReductionAction::Omitted);
+        assert!(reduced.items.is_empty());
     }
 }

@@ -2,7 +2,8 @@ use anyhow::Context;
 use clap::Parser;
 use context_reducer_lab::prompt_reduce::{
     PromptPacket, PromptReduceConfig, PromptReduceReport, load_fixture_packets, markdown_report,
-    prompt_packets_from_session, recent_session_files, reduce_prompt_packet, write_reduced_packet,
+    markdown_turn_audit_report, prompt_packets_from_session, prompt_turn_audit_from_sessions,
+    recent_session_files, reduce_prompt_packet, write_reduced_packet,
 };
 use context_reducer_lab::{
     current_lab_root, timestamp_label, write_json_report, write_markdown_report,
@@ -25,6 +26,15 @@ struct Args {
 
     #[arg(long, default_value_t = 0)]
     max_sessions: usize,
+
+    #[arg(long, default_value = "2026-05-16")]
+    since: String,
+
+    #[arg(long, default_value = "2026-05-18")]
+    until: String,
+
+    #[arg(long)]
+    audit_turns: bool,
 
     #[arg(long)]
     artifact_dir: Option<PathBuf>,
@@ -70,6 +80,25 @@ fn main() -> anyhow::Result<()> {
         min_saved_tokens: args.min_saved_tokens,
         preserve_recent_items: args.preserve_recent_items,
     };
+
+    if args.audit_turns {
+        let audit = prompt_turn_audit_from_sessions(
+            &args.sessions_root,
+            &args.since,
+            &args.until,
+            args.max_sessions,
+            &config,
+        )?;
+        write_json_report(&lab_root, &args.report_name, &audit)?;
+        let markdown = markdown_turn_audit_report(&audit);
+        write_markdown_report(&lab_root, &args.report_name, &markdown)?;
+        if args.json {
+            println!("{}", serde_json::to_string_pretty(&audit)?);
+        } else {
+            println!("{markdown}");
+        }
+        return Ok(());
+    }
 
     let mut packets = Vec::<PromptPacket>::new();
     if args.fixtures.exists() {

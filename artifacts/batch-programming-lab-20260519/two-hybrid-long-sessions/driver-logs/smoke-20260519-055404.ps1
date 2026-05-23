@@ -1,0 +1,5 @@
+Set-Location 'C:\Users\Oleh\Documents\GitHub\context-reducer-lab'
+python scripts\run_old_codex_prompt_variant_benchmark.py --matrix cases\batch_programming_prompt_variants_20260519_two_hybrids_long.json --old-exe artifacts\codex-builds\no_batch_codex.exe --run-root artifacts\batch-programming-lab-20260519\two-hybrid-long-sessions --report-json reports\batch-programming-two-hybrids-long-2026-05-19.json --report-md reports\batch-programming-two-hybrids-long-2026-05-19.md --timeout-seconds 300 --limit-tasks 1 --force > 'C:\Users\Oleh\Documents\GitHub\context-reducer-lab\artifacts\batch-programming-lab-20260519\two-hybrid-long-sessions\driver-logs\smoke-20260519-055404.stdout.log' 2> 'C:\Users\Oleh\Documents\GitHub\context-reducer-lab\artifacts\batch-programming-lab-20260519\two-hybrid-long-sessions\driver-logs\smoke-20260519-055404.stderr.log'
+$code = $LASTEXITCODE
+Set-Content -LiteralPath 'C:\Users\Oleh\Documents\GitHub\context-reducer-lab\artifacts\batch-programming-lab-20260519\two-hybrid-long-sessions\driver-logs\smoke-20260519-055404.exit.txt' -Value $code
+exit $code
